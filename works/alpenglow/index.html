@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101726">
+  <title>Alpenglow — An interactive mountain range</title>
+  <link rel="icon" href="assets/summit.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="view" aria-label="Interactive mountain range. Drag to orbit, scroll to zoom. Press H to toggle controls."></canvas>
+  <div id="loading" role="status"><div class="brand"><img src="assets/summit.svg" alt="">Alpenglow</div></div>
+  <main id="ui" hidden>
+    <header>
+      <div class="brand"><img src="assets/summit.svg" alt="">Alpenglow</div>
+      <div id="tools">
+        <output id="fps" hidden></output>
+        <button id="motion" aria-label="Pause" title="Pause (Space)">
+          <svg viewBox="0 0 24 24" class="playing"><path d="M8.5 5.5v13m7-13v13" stroke-width="3.1"/></svg>
+          <svg viewBox="0 0 24 24" class="paused"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor"/></svg>
+        </button>
+        <button id="photo" aria-label="Save image" title="Save image (P)">
+          <svg viewBox="0 0 24 24"><path d="M8 7 9.6 4.5h4.8L16 7h3.5A1.5 1.5 0 0 1 21 8.5V18a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V8.5A1.5 1.5 0 0 1 4.5 7Z"/><circle cx="12" cy="13" r="3.65"/></svg>
+        </button>
+        <button id="tune" aria-expanded="false" aria-controls="panel" aria-label="Scene controls" title="Scene controls (S)">
+          <svg viewBox="0 0 24 24"><path d="M3 7.5h4m5 0h9m-18 9h10m5 0h3"/><circle cx="9.5" cy="7.5" r="2.5"/><circle cx="15.5" cy="16.5" r="2.5"/></svg>
+        </button>
+        <span class="rule"></span>
+        <button id="expand" title="Fullscreen (F)" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        </button>
+      </div>
+    </header>
+    <section id="panel" aria-label="Scene controls" hidden>
+      <div class="row heading">
+        <h2>Scene controls</h2>
+        <button id="reset" title="Reset this view (R)">Reset</button>
+      </div>
+      <label for="sun" class="row">Sun elevation <output id="angle"></output></label>
+      <input id="sun" type="range" min="-5" max="24" step=".1" value="4.4">
+      <label for="fog" class="row">Cloud height <output id="metres"></output></label>
+      <input id="fog" type="range" min="1650" max="3850" step="10" value="2760">
+      <label for="ev" class="row">Exposure <output id="stops"></output></label>
+      <input id="ev" type="range" min="-1.5" max="1.5" step=".1" value="0">
+      <div class="row">
+        <label for="quality">Quality</label>
+        <select id="quality">
+          <option value="auto">Adaptive</option>
+          <option value="0">Low</option>
+          <option value="1">Balanced</option>
+          <option value="2">High</option>
+          <option value="3">Ultra</option>
+        </select>
+      </div>
+      <label class="row" for="glide">Camera glide <input type="checkbox" id="glide" checked></label>
+      <label class="row" for="meter">Show FPS <input type="checkbox" id="meter"></label>
+      <div class="instructions">
+        <span>Orbit</span><span>Drag</span>
+        <span>Zoom</span><span>Scroll or pinch</span>
+        <span>Switch view</span><span>1 – 4</span>
+      </div>
+      <button id="hide">Hide controls <kbd>H</kbd></button>
+    </section>
+    <footer>
+      <div id="caption" aria-live="polite">
+        <div id="counter"><span id="index"></span><span class="track"></span>04</div>
+        <h1 id="title"></h1>
+      </div>
+      <nav id="views" aria-label="Camera presets"></nav>
+    </footer>
+    <div role="status" id="notice" hidden></div>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

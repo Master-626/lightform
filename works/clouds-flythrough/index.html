@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#191726" />
+    <meta
+      name="description"
+      content="A real-time WebGL flight through sunlit clouds. Follow the camera or take the controls."
+    />
+    <title>Strata — Cloud Flight</title>
+    <link rel="icon" href="assets/wing.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <canvas id="scene" aria-label="Real-time flight through volumetric clouds"></canvas>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-camera" viewBox="0 0 24 24">
+        <rect x="2.5" y="5.5" width="13" height="13" rx="2.4" />
+        <path d="m15.5 10 6-3.4v10.8l-6-3.4" />
+      </symbol>
+      <symbol id="i-tune" viewBox="0 0 24 24">
+        <path d="M3 7.5h8m5 0h5M3 16.5h4m5 0h9" />
+        <circle cx="13.5" cy="7.5" r="2.5" />
+        <circle cx="9.5" cy="16.5" r="2.5" />
+      </symbol>
+      <symbol id="i-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" /></symbol>
+      <symbol id="i-exit" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5" /></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+        <rect x="5.6" y="4" width="4.2" height="16" rx="1.1" />
+        <rect x="14.2" y="4" width="4.2" height="16" rx="1.1" />
+      </symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+        <path d="M6.5 4.9q0-2.2 2-1.1l12 7.1q1.8 1.1 0 2.2l-12 7.1q-2 1.1-2-1.1Z" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m5.5 9 6.5 6.5L18.5 9" /></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.7" />
+        <rect x="14" y="3" width="7" height="7" rx="1.7" />
+        <rect x="3" y="14" width="7" height="7" rx="1.7" />
+        <rect x="14" y="14" width="7" height="7" rx="1.7" />
+      </symbol>
+      <symbol id="i-orbit" viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.6 2.9L13.5 21 21 3Z" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <path d="M1 16h22M5 20h14M6.5 16a5.5 5.5 0 0 1 11 0M12 3v3.5M2.9 7l2.5 2.5M21.1 7l-2.5 2.5" />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20 14A9 9 0 0 1 10 3 9 9 0 1 0 20 14Z" />
+        <path d="M18 3v6m-3-3h6" />
+      </symbol>
+      <symbol id="i-day" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5" />
+        <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.2 2.2M17.8 17.8 20 20M20 4l-2.2 2.2M6.2 17.8 4 20" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6" /></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24">
+        <path d="M7 19a5 5 0 1 1-.3-10A6.5 6.5 0 0 1 19 11a4 4 0 0 1-.6 8Z" />
+      </symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24">
+        <path d="M3 8h9a3 3 0 1 0-3-3M2 12h17a2.5 2.5 0 1 0-2.5-2.5M5 16h9a2.5 2.5 0 1 1-2.5 2.5" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+    </svg>
+    <div id="load" role="status" aria-label="Preparing the flight"></div>
+    <main id="interface" aria-label="Flight controls">
+      <header>
+        <div class="wordmark"><img src="assets/wing.svg" width="42" height="30" alt="" />STRATA</div>
+        <div class="tools">
+          <button
+            id="mode"
+            class="glass"
+            aria-controls="modes"
+            aria-expanded="false"
+            title="Camera mode (F)"
+          >
+            <svg><use href="#i-camera" /></svg><span>Cinematic</span
+            ><svg class="small"><use href="#i-down" /></svg>
+          </button>
+          <button
+            id="tune"
+            class="glass circle"
+            aria-label="Scene settings"
+            title="Scene settings (M)"
+            aria-controls="settings"
+            aria-expanded="false"
+          >
+            <svg><use href="#i-tune" /></svg>
+          </button>
+          <button id="full" class="glass circle" aria-label="Full screen" title="Full screen">
+            <svg><use href="#i-full" /></svg>
+          </button>
+        </div>
+      </header>
+      <div id="modes" class="popup" hidden>
+        <button id="pilot" aria-pressed="true">
+          <svg><use href="#i-camera" /></svg>Cinematic<svg class="check"><use href="#i-check" /></svg>
+        </button>
+        <button id="free" aria-pressed="false">
+          <svg><use href="#i-orbit" /></svg>Free flight<svg class="check"><use href="#i-check" /></svg>
+        </button>
+      </div>
+      <section id="settings" class="popup" aria-label="Scene settings" hidden>
+        <div class="row panel-title">
+          Scene settings<button id="close" aria-label="Close settings">
+            <svg><use href="#i-x" /></svg>
+          </button>
+        </div>
+        <label class="row" for="time"
+          ><svg><use href="#i-sun" /></svg>Time of day<output id="timeOut" for="time"></output
+        ></label>
+        <input type="range" id="time" step="1" min="720" max="1164" />
+        <label class="row" for="coverage"
+          ><svg><use href="#i-cloud" /></svg>Coverage<output id="coverageOut" for="coverage"></output
+        ></label>
+        <input type="range" id="coverage" min="0" max="100" />
+        <label class="row" for="wind"
+          ><svg><use href="#i-wind" /></svg>Wind<output id="windOut" for="wind"></output
+        ></label>
+        <input type="range" id="wind" min="0" max="48" />
+        <div class="row select-row">
+          <label for="quality">Quality</label>
+          <select id="quality">
+            <option value="auto">Auto</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="ultra">Ultra</option>
+          </select>
+        </div>
+        <div class="row panel-foot">
+          <button id="reset">Reset scene</button>
+          <button id="hide">
+            <svg><use href="#i-eye" /></svg>Hide UI <kbd>H</kbd>
+          </button>
+        </div>
+      </section>
+      <div id="instructions" class="glass" hidden>
+        <span class="desktop"
+          >Drag to look &nbsp; · &nbsp; WASD to move &nbsp; · &nbsp; Q / E for altitude &nbsp; · &nbsp;
+          Shift to boost</span
+        >
+        <span class="mobile">Drag to look &nbsp; · &nbsp; Hold arrows to fly</span>
+      </div>
+      <div id="stick" hidden>
+        <button class="glass circle" data-code="KeyW" aria-label="Move forward">
+          <svg class="up"><use href="#i-down" /></svg>
+        </button>
+        <button class="glass circle" data-code="KeyS" aria-label="Move backward">
+          <svg><use href="#i-down" /></svg>
+        </button>
+      </div>
+      <footer>
+        <section class="scene-label">
+          <div class="eyebrow">
+            <svg id="weatherIcon"><use href="#i-sun" /></svg><span id="stamp"></span><i></i
+            ><span id="altitude"></span>
+          </div>
+          <div class="scene-row">
+            <h1 id="name" aria-live="polite">Golden Hour</h1>
+            <div class="arrows glass" role="group" aria-label="Scenes">
+              <button
+                id="prev"
+                title="Previous scene (←)"
+                aria-label="Previous scene"
+              >
+                <svg><use href="#i-left" /></svg>
+              </button>
+              <button id="browse" title="Choose a scene (1–4)" aria-controls="scenes"
+                aria-label="Choose a scene" aria-expanded="false">
+                <svg><use href="#i-grid" /></svg>
+              </button>
+              <button id="next" title="Next scene (→)" aria-label="Next scene">
+                <svg><use href="#i-right" /></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+        <section id="scenes" class="popup" aria-label="Choose a scene" hidden></section>
+        <div id="transport">
+          <button id="play" class="circle glass" aria-label="Pause" title="Pause (Space)">
+            <svg><use href="#i-pause" /></svg>
+          </button>
+          <div class="timeline">
+            <div class="track">
+              <input type="range" id="seek" min="0" max="144" step=".05" aria-label="Flight position" />
+              <span id="pointerTime" aria-hidden="true" hidden></span>
+            </div>
+            <span class="timer"><span id="counter">0:00</span><span id="endTime">2:24</span></span>
+          </div>
+        </div>
+      </footer>
+    </main>
+    <div id="hint" class="glass" hidden>Press H or tap to show controls</div>
+    <div id="error" role="alert" hidden></div>
+  </body>
+</html>

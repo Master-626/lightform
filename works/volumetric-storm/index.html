@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a121d">
+  <title>Stormglass — Volumetric supercell</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="lake-view" aria-label="Interactive storm over a highland lake. Drag to orbit, scroll to zoom and double-click to reset."></canvas>
+<div id="loading" role="status"><img alt="" src="./mark.svg">Forming storm</div>
+<main id="hud" hidden>
+  <header>
+    <div class="wordmark"><img src="./mark.svg" alt="">Stormglass</div>
+    <div class="tools">
+      <div class="select">
+        <button id="quality" class="pill" aria-label="Rendering quality" aria-expanded="false" aria-controls="levels" title="Rendering quality (Q)">
+          <svg viewBox="0 0 24 24" class="bars"><path d="M5 19v-4m7 4V9m7 10V4"/></svg>
+          <span>Auto</span>
+          <svg viewBox="0 0 24 24" class="chevron"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="menu" id="levels" hidden aria-label="Rendering quality">
+          <button data-quality="auto">Auto</button>
+          <button data-quality="eco">Eco</button>
+          <button data-quality="high">High</button>
+        </div>
+      </div>
+      <button class="round" id="photo" aria-label="Save image" title="Save image (P)">
+        <svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.8"/></svg>
+      </button>
+      <button class="round" id="screen" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></svg>
+      </button>
+      <button class="round" id="hide" aria-label="Hide controls" title="Hide controls (H)">
+        <svg viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.8c1-.36 2-.51 3-.51 5.5 0 9.8 6.71 9.8 6.71s-.87 1.52-2.28 3.1M6 7.5A20 20 0 0 0 2.2 12s4.3 6.7 9.8 6.7c1.82 0 3.54-.74 5.03-1.74M10 10a2.83 2.83 0 0 0 4 4"/></svg>
+      </button>
+    </div>
+  </header>
+  <footer>
+    <div class="select">
+      <div id="choices" class="menu" hidden aria-label="Scenes"></div>
+      <button id="scene" aria-expanded="false" aria-controls="choices" title="Choose a scene (1–4)">
+        <span class="counter"><span id="number">01</span><i></i><i></i><i></i><i></i><span>04</span></span>
+        <span id="title" aria-live="polite"></span>
+        <svg viewBox="0 0 24 24" class="chevron"><path d="m5 15 7-7 7 7"/></svg>
+      </button>
+    </div>
+    <nav aria-label="Playback">
+      <button id="strike" class="pill" aria-label="Trigger lightning" title="Trigger lightning (L)">
+        <svg viewBox="0 0 24 24"><path d="M13.8 2 4 14h7l-1 8 10-13h-7z"/></svg><span>Strike</span>
+      </button>
+      <span class="separator"></span>
+      <button class="round" id="prev" aria-label="Previous scene" title="Previous scene (←)">
+        <svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>
+      </button>
+      <button class="round" id="play" aria-label="Pause" title="Pause (Space)">
+        <svg viewBox="0 0 24 24" class="pause"><rect x="5.4" y="4" width="4.5" height="16" rx="1.1"/><rect x="14.1" y="4" width="4.5" height="16" rx="1.1"/></svg>
+        <svg viewBox="0 0 24 24" class="play"><path d="M6 4Q6 2 8 3L21 11Q22 12 21 13L8 21Q6 22 6 20Z"/></svg>
+      </button>
+      <button class="round" id="next" aria-label="Next scene" title="Next scene (→)">
+        <svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg>
+      </button>
+    </nav>
+  </footer>
+</main>
+<div id="notice" role="status"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

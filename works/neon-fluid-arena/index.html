@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#04051a">
+<title>Neon Fluid Arena · 霓虹流体大乱斗</title>
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff" href="art/circuit.woff" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+<svg id="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8.5q3.5 3.5 0 7M19 5q7 7 0 14"/></symbol>
+ <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+ <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="exitFull" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+ <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 4H2v3q0 5 6 5M18 4h4v3q0 5-6 5M12 14v5m-4 2h8m-6-1h4"/><path d="M6 3h12v4q0 7-6 7T6 7Z" fill="currentColor"/></symbol>
+ <symbol id="bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13 1 3 14h7l-2 9L21 9h-8l4-8Z" stroke-width="1"/></symbol>
+ <symbol id="swords" viewBox="0 0 24 24"><path d="m3 2 4 1 12 13-3 3L3 6zm18 0-4 1-5 5 3 3 6-6ZM9 12l-4 4 3 3 4-4" fill="currentColor" stroke-width="1.2"/><path d="m4 14 6 6m-4-2-4 4m12-2 6-6m-2 4 4 4" stroke-width="2.6"/></symbol>
+ <symbol id="zen" viewBox="0 0 24 24"><path d="M12 3Q4 11 12 18q8-7 0-15ZM8.5 10 3 7q0 10 9 12 9-2 9-12l-5.5 3M1 15q1 6 11 6t11-6" stroke-width="1.7"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M3 5l7 7-7 7m9-14 7 7-7 7" stroke-width="3.4" stroke-linejoin="miter" stroke-linecap="butt"/></symbol>
+ <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9q0-2 3-2 3 0 3 2.5c0 2-3 2-3 4.1m0 3.3v.1"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4"/></symbol>
+ <symbol id="home" viewBox="0 0 24 24"><path d="m2 11 10-8 10 8m-2-1v11h-6v-7h-4v7H4V10"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+ <symbol id="play" viewBox="0 0 24 24"><path d="M6 3v18l15-9Z" fill="currentColor"/></symbol>
+ <symbol id="retry" viewBox="0 0 24 24"><path d="M4 11a8.4 8.4 0 1 1 1.5 6M3 5v7h7" stroke-width="2.6"/></symbol>
+ <symbol id="pulse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
+ <symbol id="swirl" viewBox="0 0 24 24"><path d="M21 16C26 1 2-2 2 12c0 11 17 12 16 1C17 4 5 8 9 14q1 2 4 0"/></symbol>
+ <symbol id="bin" viewBox="0 0 24 24"><path d="m4 10 1 11h14l1-11M2 6h20m-14 0 1-3h6l1 3m-6 5v6m4-6v6"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M1 12q11-15 22 0-11 15-22 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+<main id="arena" aria-label="Neon Fluid Arena">
+ <canvas id="ink" aria-hidden="true"></canvas>
+ <canvas id="scene" aria-label="Interactive arena"></canvas>
+ <div id="title">
+  <div id="best"><svg><use href="#trophy"/></svg><div><span>BEST SCORE</span><b id="record">000000</b></div></div>
+  <img id="logo" src="art/title.svg" alt="Neon Fluid Arena" draggable="false">
+  <nav aria-label="Play">
+   <button class="action cyan" data-mode="solo"><svg><use href="#bolt"/></svg><span>Solo Challenge</span><svg><use href="#next"/></svg></button>
+   <button class="action pink" data-mode="duel"><svg><use href="#swords"/></svg><span>2P Friend Battle</span><svg><use href="#next"/></svg></button>
+   <button class="action purple" data-mode="zen"><svg><use href="#zen"/></svg><span>Zen Mode</span><svg><use href="#next"/></svg></button>
+   <button id="how"><svg><use href="#help"/></svg>How to play</button>
+  </nav>
+ </div>
+ <div id="tools">
+  <button class="tool" id="audio" aria-label="Mute sound" title="Mute sound (M)"><svg><use href="#volume"/></svg></button>
+  <button class="tool" id="fullBtn" aria-label="Full screen" title="Full screen (F)"><svg><use href="#full"/></svg></button>
+  <button class="tool" id="stop" aria-label="Pause" title="Pause (Esc)"><svg><use href="#pause"/></svg></button>
+  <button class="tool" id="leave" aria-label="Main menu" title="Main menu"><svg><use href="#home"/></svg></button>
+ </div>
+ <section id="brushes" aria-label="Zen controls">
+  <div id="zenTop"><button class="tool" id="hide" title="Hide controls (H)" aria-label="Hide controls"><svg><use href="#eye"/></svg></button><label id="palette"><i></i><span>Prismatic Oil</span>
+   <select aria-label="Ink palette"><option>Cyber Magma</option><option>Bioluminescent Cyan</option><option>Gold &amp; Obsidian</option><option selected>Prismatic Oil</option></select></label></div>
+  <div id="zenBottom">
+   <button class="tool" id="wave"><svg><use href="#pulse"/></svg>Shockwave</button>
+   <button class="tool" id="vortex"><svg><use href="#swirl"/></svg>Vortex</button>
+   <button class="tool" id="clear" title="Clear" aria-label="Clear"><svg><use href="#bin"/></svg></button>
+  </div>
+ </section>
+ <div id="dialog" hidden>
+  <section class="panel" role="dialog" aria-modal="true" aria-labelledby="heading">
+   <button id="closeBtn" aria-label="Close"><svg><use href="#close"/></svg></button>
+   <div id="eyebrow"></div>
+   <h1 id="heading">How to play</h1>
+   <div id="details"></div>
+   <button id="go" class="action cyan"><svg><use href="#play"/></svg><span>Resume</span><svg><use href="#next"/></svg></button>
+   <button id="menu"><svg><use href="#home"/></svg>Main menu</button>
+  </section>
+ </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body></html>

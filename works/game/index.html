@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#12162c" />
+    <title>Solar Drift — Canyon Hover Racing</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="preload" as="font" type="font/woff2" href="vendor/saira.woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-state="title">
+    <canvas id="display" aria-label="Solar Drift. A hover racer on a winding canyon highway."></canvas>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="cup" viewBox="0 0 24 24">
+          <path
+            d="M6 3h12v4c0 4-2 8-6 8s-6-4-6-8zm0 2H2c0 4 1 6 5.2 6.5M18 5h4c0 4-1 6-5.2 6.5M12 15v3.5M7.5 21h9m-6-2h3"
+          />
+        </symbol>
+        <symbol id="volume" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" />
+          <path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" />
+        </symbol>
+        <symbol id="muted" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor" />
+          <path d="m16 10 5 5m0-5-5 5" />
+        </symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></symbol>
+        <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M9 20v-5H4m16 0h-5v5" /></symbol>
+        <symbol id="hold" viewBox="0 0 24 24">
+          <path stroke-width="3.5" stroke-linecap="butt" d="M8 5v14m8-14v14" />
+        </symbol>
+        <symbol id="shield" viewBox="0 0 24 24">
+          <path d="M12 2 3.5 5v6c0 5 5 9 8.5 11 3.5-2 8.5-6 8.5-11V5z" />
+          <path d="m12 5 5.5 2v4c0 3-2.5 5.5-5.5 7.5Z" stroke="none" fill="currentColor" />
+        </symbol>
+        <symbol id="bolt" viewBox="0 0 24 24">
+          <path d="M12 1h8l-7 9h7L5 24l4.5-10H3Z" stroke="none" fill="currentColor" />
+        </symbol>
+        <symbol id="crystal" viewBox="0 0 24 24">
+          <path d="m12 1 8 10-8 12-8-12zM4 11h16M12 1l-3 10 3 12 3-12z" />
+        </symbol>
+        <symbol id="go" viewBox="0 0 30 24">
+          <path fill="currentColor" stroke="none" d="M0 2h8l8 10-8 10H0l8-10zm13 0h8l8 10-8 10h-8l8-10z" />
+        </symbol>
+      </defs>
+    </svg>
+    <div id="interface">
+      <header class="edge">
+        <div class="best">
+          <svg class="icon"><use href="#cup" /></svg>
+          <div>
+            <div class="label">Best score</div>
+            <strong id="best">000000</strong>
+          </div>
+        </div>
+        <div id="scoreboard" class="play">
+          <div class="label">Score</div>
+          <div id="score">000000</div>
+          <div class="details">
+            <span id="distance">0 M</span>
+            <b id="double" aria-label="Double crystal points"><svg class="icon"><use href="#crystal" /></svg>×2</b>
+          </div>
+        </div>
+        <nav>
+          <button type="button" id="pause" class="circle play" title="Pause (Esc)" aria-label="Pause">
+            <svg class="icon"><use href="#hold" /></svg>
+          </button>
+          <button type="button" id="audio" class="circle" title="Mute (M)" aria-label="Mute">
+            <svg class="icon"><use href="#volume" /></svg>
+          </button>
+          <button type="button" id="full" class="circle" title="Fullscreen (F)" aria-label="Fullscreen">
+            <svg class="icon"><use href="#expand" /></svg>
+          </button>
+        </nav>
+      </header>
+      <main id="menu">
+        <section id="title">
+          <h1 aria-label="Solar Drift">
+            <svg id="logo" viewBox="0 0 587 207" aria-hidden="true">
+              <g transform="translate(53 2) skewX(-14)" fill-rule="evenodd">
+                <g fill="#fffaf0">
+                  <path d="M103 0 97 23H33v12h55l12 12v32L85 94H0l6-24h62V58H14L1 45V15L16 0Z" />
+                  <path d="M128 0h73l13 13v65l-16 16h-74l-13-13V16Zm16 24v46h37V24Z" />
+                  <path d="M227 0h33v68h57l-14 26h-76Z" />
+                  <path d="M313 94 365 0h45l22 94h-34l-3-16h-39l-8 16Zm54-37h24l-6-34Z" />
+                  <path
+                    d="M442 0h87l13 13v36l-16 14h-5l20 31h-39l-22-38v-9h29V23h-34v71h-33Z"
+                    transform="translate(44 0) scale(.9 1)"
+                  />
+                </g>
+                <g transform="translate(0 106)" fill="#ffcf32">
+                  <path d="M1 0h89l16 16v60L88 94H1Zm34 24v46h36V24Z" />
+                  <path d="M119 0h88l13 13v36l-16 14h-6l21 31h-39l-22-38v-9h29V23h-34v71h-34Z" />
+                  <path
+                    d="M233 0h34v94h-34ZM280 0h92v24h-58v15h49v23h-49v32h-34ZM380 0h99v26h-32v68h-34V26h-33Z"
+                  />
+                  <path d="M467 35h20l-10 59h-20zm28 0h14l-10 59h-14zm22 0h8l-10 59h-8Z" />
+                </g>
+              </g>
+            </svg>
+          </h1>
+        </section>
+        <section id="finish">
+          <div class="kicker"><span></span><b id="resultTag">Run over</b></div>
+          <h2 id="result">000000</h2>
+          <div class="resultRow">
+            <div>
+              <div class="label">Distance</div>
+              <strong id="endDist"></strong>
+            </div>
+            <div>
+              <div class="label">Crystals</div>
+              <strong id="endGems"></strong>
+            </div>
+            <div>
+              <div class="label">Top speed</div>
+              <strong id="endSpeed"></strong>
+            </div>
+          </div>
+        </section>
+        <section id="rest">
+          <div class="kicker"><span></span>Solar Drift</div>
+          <h2>Paused</h2>
+          <div class="guide">
+            <svg class="icon"><use href="#crystal" /></svg>Collect crystals to charge boost.
+          </div>
+          <div class="guide">
+            <svg class="icon"><use href="#bolt" /></svg>Boost through red barriers to break them.
+          </div>
+        </section>
+        <div class="actions">
+          <button id="start" type="button">
+            <span id="actionLabel">Start run</span><svg class="icon"><use href="#go" /></svg>
+          </button>
+          <button id="quit" type="button">Main menu</button>
+        </div>
+      </main>
+      <footer class="edge">
+        <div class="controls">
+          <div><kbd>←</kbd><kbd>→</kbd>Steer</div>
+          <div><kbd>Space</kbd>Boost</div>
+          <div><kbd>Esc</kbd><span id="pauseLabel">Pause</span></div>
+        </div>
+        <div class="touchhint">Drag to steer &nbsp; • &nbsp; Hold <svg class="icon" aria-hidden="true"><use href="#bolt" /></svg> to boost</div>
+        <div class="location">
+          <svg viewBox="0 0 56 32" aria-hidden="true">
+            <path d="m2 27 13-17 6 8 11-15 22 24H2Zm13 0 6-9M32 3l-6 15 8-4 7 13m2-12 3-5 8 9" />
+          </svg>
+          <span>Solstice Canyon</span>
+        </div>
+      </footer>
+      <div class="play" id="meters">
+        <div id="vitals">
+          <div class="line">
+            <svg class="icon"><use href="#shield" /></svg>
+            <div id="shields"><i></i><i></i><i></i></div>
+          </div>
+          <div class="line">
+            <svg class="icon"><use href="#bolt" /></svg>
+            <div id="cell"><i></i></div>
+          </div>
+          <div id="boostLabel"><kbd>Space</kbd> Boost</div>
+        </div>
+        <div id="speedo">
+          <div id="speed">000</div>
+          <span>KM/H</span>
+          <div id="rpm"><i></i></div>
+        </div>
+      </div>
+      <div class="play" id="notice" aria-live="polite">
+        <svg class="icon"><use href="#crystal" /></svg><span id="noticeText"></span>
+      </div>
+      <button class="play" id="mobileBoost" type="button" aria-label="Boost">
+        <svg class="icon"><use href="#bolt" /></svg>
+      </button>
+    </div>
+    <div id="webgl" hidden>
+      Solar Drift needs WebGL 2. Enable hardware acceleration or try another browser.
+    </div>
+    <div id="recovering" role="status" hidden>Restoring graphics…</div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

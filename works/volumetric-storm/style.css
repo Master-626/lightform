@@ -1,0 +1,104 @@
+:root {
+  color-scheme:dark;
+  font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --ivory: #fcf8ee;
+  --gold: #ffd59c;
+  --pad: clamp(22px,3.45vw,68px);
+  --control: clamp(38px,3.25vw,48px);
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0; background:#09121f; color:var(--ivory); overflow:hidden; user-select:none }
+canvas { display:block; width:100vw; height:100vh; height:100dvh; touch-action:none; cursor:grab }
+canvas:active { cursor:grabbing }
+#loading { position:fixed; inset:0; display:grid; place-content:center; justify-items:center; background:#0a1320;
+  gap:15px; text-transform:uppercase; font-size:10px; letter-spacing:.22em }
+#loading img { width:50px; animation:float 1.8s ease-in-out infinite alternate }
+@keyframes float { to { opacity:.5; transform:translateY(-3px) } }
+#hud { position:fixed; inset:0; pointer-events:none;
+  background:linear-gradient(#040d1c52,transparent 21%,transparent 73%,#01091680); }
+header, footer { position:absolute; left:max(var(--pad),env(safe-area-inset-left)); right:max(var(--pad),env(safe-area-inset-right));
+  display:flex; align-items:center; justify-content:space-between }
+header { top:max(4.1vh,env(safe-area-inset-top)) }
+footer { bottom:max(5.2vh,env(safe-area-inset-bottom)) }
+.wordmark { display:flex; align-items:center; gap:11px; line-height:1; font-size:clamp(11px,.91vw,15px);
+  text-transform:uppercase; letter-spacing:.25em; font-weight:600; text-shadow:0 1px 8px #0914256b }
+.wordmark img { width:clamp(34px,2.87vw,48px); margin-left:-3px }
+.tools, nav { display:flex; align-items:center; gap:clamp(8px,.8vw,15px) }
+button { font:inherit; color:inherit; padding:0; background:none; border:0; cursor:pointer; pointer-events:auto;
+  -webkit-tap-highlight-color:transparent; transition:color .16s,background .16s,border-color .16s,transform .16s }
+button:focus-visible { outline:2px solid var(--gold); outline-offset:4px }
+button:active { transform:scale(.95) }
+svg { width:19px; height:19px; stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; stroke-linecap:round; fill:none; display:block }
+.round,.pill { border-radius:30px; display:inline-flex; align-items:center; justify-content:center;
+  height:var(--control); border:1px solid #ffffff4d; background:#09142145; backdrop-filter:blur(12px) }
+.round { width:var(--control) }
+.pill { padding:0 15px; gap:9px; font-size:13px; font-weight:500; letter-spacing:.02em }
+.bars { width:15px; stroke-width:3.2 }
+.chevron { width:14px; height:14px; transition:transform .2s; stroke-width:2 }
+[aria-expanded="true"] .chevron { transform:rotate(180deg) }
+.round:hover,.pill:hover,.pill[aria-expanded="true"] { background:#1b273bb3; border-color:#ffffffaa }
+.separator { width:1px; height:22px; background:#ffffff4d; margin:0 .8vw }
+#strike svg { color:var(--gold); fill:#ffdc9d1f; width:17px }
+#strike { padding:0 18px; gap:7px }
+#play { width:calc(var(--control) + 10px); height:calc(var(--control) + 10px); background:var(--ivory); color:#102035; border:0 }
+#play:hover { background:#ffdfb0 }
+#play svg { stroke:none; fill:currentColor; width:20px; height:20px }
+#play.playing .play,#play:not(.playing) .pause { display:none }
+#scene { text-align:left; text-shadow:0 1px 12px #04132388 }
+#scene:hover { color:#ffe2b6 }
+#scene .chevron { display:inline-block; margin-left:10px; opacity:.77; vertical-align:.16em; width:15px }
+.counter { display:flex; gap:5px; align-items:center; margin-bottom:10px; font-size:10px; line-height:1;
+  font-weight:600; letter-spacing:.09em; font-variant-numeric:tabular-nums; color:#f6f7ffb3 }
+.counter i { width:clamp(21px,1.8vw,33px); height:2px; border-radius:2px; background:#ffffff47 }
+#number { margin-right:6px; color:var(--gold) }
+.counter span:last-child { margin-left:6px }
+.counter i.active { background:var(--gold) }
+#title { font:normal clamp(30px,3vw,56px)/1.06 "Iowan Old Style",Georgia,"Times New Roman",serif; letter-spacing:-.025em }
+.select { position:relative }
+.menu { position:absolute; padding:5px; border-radius:14px; box-shadow:0 8px 36px #02061433; border:1px solid #ffffff35;
+  color:var(--ivory); background:#091525df; backdrop-filter:blur(20px); pointer-events:auto; z-index:2 }
+#levels { right:0; top:calc(100% + 10px); width:132px }
+#choices { bottom:calc(100% + 16px); width:248px }
+.menu button { display:flex; width:100%; font-size:14px; text-align:left; position:relative; padding:12px;
+  align-items:center; border-radius:9px; gap:14px }
+.menu button span { font-size:10px; opacity:.67; font-variant-numeric:tabular-nums }
+.menu button[aria-pressed="true"] { color:var(--gold) }
+.menu button[aria-pressed="true"]::after { content:""; position:absolute; right:14px; width:5px; height:5px;
+  background:var(--gold); border-radius:50% }
+.menu button:hover { background:#ffffff17 }
+#notice { position:fixed; bottom:21vh; left:50%; transform:translateX(-50%); pointer-events:none; white-space:nowrap;
+  background:#071423cc; padding:10px 18px; border-radius:25px; font-size:13px; opacity:0; transition:opacity .18s }
+#notice.on { opacity:1 }
+@media (max-width:720px) {
+  :root { --pad:19px; --control:37px }
+  #screen,.wordmark span { display:none }
+  #title { font-size:28px }
+  #strike { padding:0; width:var(--control) }
+  #strike span,.separator { display:none }
+  .wordmark { gap:6px; font-size:10px; letter-spacing:.17em }
+  .wordmark img { width:30px }
+  .pill { padding:0 11px; gap:6px }
+}
+@media (max-width:570px) {
+  footer { flex-direction:column; gap:21px; align-items:stretch; bottom:max(24px,env(safe-area-inset-bottom)) }
+  nav { gap:12px }
+  #strike { margin-left:auto; order:1; padding:0 14px; width:auto }
+  #strike span { display:inline }
+  #title { font-size:32px }
+  #hud { background:linear-gradient(#030d1c60,transparent 16%,transparent 59%,#0109169c) }
+  .wordmark { font-size:0 }
+  .tools {gap:6px}
+  #screen { display:flex }
+  #notice {bottom:28vh}
+}
+@media (max-height:440px) {
+  header {top:12px}
+  footer {bottom:14px; flex-direction:row; align-items:center}
+  #title {font-size:22px}
+  #strike span {display:none}
+  #strike {width:var(--control); padding:0}
+  .counter {margin-bottom:6px}
+  #choices button {padding:9px}
+  #choices {bottom:calc(100% + 6px)}
+}

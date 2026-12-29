@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Pelagic — Ocean Simulation</title>
+  <meta name="theme-color" content="#101e2d">
+  <meta name="description" content="Explore a real-time open ocean with spectral waves, shifting sunlight and interactive ripples.">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-wave" viewBox="0 0 48 36">
+      <path d="M2 11Q10 2 23 9T46 7M2 20q9-9 21-2t23-2M2 29q9-9 21-2t23-2" stroke-linecap="round" stroke-width="2.9"/>
+    </symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24">
+      <path d="M3 5.5h3M11 5.5h10M3 12h10M18 12h3M3 18.5h3M11 18.5h10"/>
+      <circle cx="8.5" cy="5.5" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="8.5" cy="18.5" r="2.2"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24">
+      <path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.2"/>
+    </symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4.7 12 7.3-12 7.3z" fill="currentColor"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke-width="1.95"/></symbol>
+    <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" stroke-width="1.95"/></symbol>
+    <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h8a3 3 0 1 0-3-3M1 12h18a3 3 0 1 0-2.9-3.8M4.5 16H13a3 3 0 1 1-3 3"/></symbol>
+    <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 6q2.5 2.6 5 0t5 0 5 0 5 0M2 12q2.5 2.6 5 0t5 0 5 0 5 0M2 18q2.5 2.6 5 0t5 0 5 0 5 0"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2M12 21v2M23 12h-2M3 12H1M4.2 4.2l1.5 1.5M18.3 5.7l1.5-1.5M18.3 18.3l1.5 1.5M4.2 19.8l1.5-1.5"/></symbol>
+    <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M6.5 15a5.5 5.5 0 0 1 11 0M2 15h20M5 19h14M12 3v3M2 11l2 1M5 6l1.7 1.8M19 6l-1.7 1.8M22 11l-2 1"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.8 14.1A9 9 0 1 1 9.9 3.2a8 8 0 0 0 10.9 10.9Z"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><path d="m5 9-3 3 3 3M19 9l3 3-3 3M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M12 2v20"/></symbol>
+    <symbol id="i-ripple" viewBox="0 0 24 24"><path d="M12 2c-1.6 2.8-3.4 4.7-3.4 6.6a3.4 3.4 0 0 0 6.8 0C15.4 6.7 13.6 4.8 12 2ZM6 13c-2.2.7-4 1.7-4 3 0 2.4 4.5 4.3 10 4.3s10-1.9 10-4.3c0-1.3-1.8-2.3-4-3M8 15.7c1.5 1.3 6.5 1.3 8 0"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 9a9 9 0 1 1 2 9M3 3v6h6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+  </svg>
+  <canvas id="ocean" tabindex="-1" aria-label="Interactive ocean. Drag to orbit, click to make ripples and scroll to zoom."></canvas>
+  <div id="loading" aria-live="polite"><svg><use href="#i-wave"/></svg><span id="loadingText">Loading ocean</span></div>
+  <main id="interface">
+    <header>
+      <div class="brand"><svg aria-hidden="true"><use href="#i-wave"/></svg>Pelagic</div>
+      <div class="tools">
+        <button type="button" class="glass" id="play" title="Pause (Space)" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+        <button type="button" class="glass" id="settings" aria-label="Controls" aria-expanded="false" aria-controls="panel" title="Controls (C)">
+          <svg><use href="#i-sliders"/></svg><span>Controls</span>
+        </button>
+        <button type="button" class="glass" id="expand" aria-label="Enter fullscreen" title="Enter fullscreen (F)"><svg><use href="#i-expand"/></svg></button>
+      </div>
+    </header>
+    <footer>
+      <section id="readout" aria-label="Scene conditions">
+        <h1 id="sceneName">Golden Hour</h1>
+        <div class="metrics">
+          <span title="Local time"><svg><use id="timeIcon" href="#i-sunset"/></svg><span id="clock">18:00</span></span>
+          <span title="Wind speed"><svg><use href="#i-wind"/></svg><span id="speed">12 m/s</span></span>
+          <span title="Significant wave height"><svg><use href="#i-waves"/></svg><span id="height"></span></span>
+        </div>
+      </section>
+      <div class="hints">
+        <span><svg><use href="#i-drag"/></svg><span class="pointer">Drag to orbit</span><span class="touch">Drag to orbit</span></span>
+        <span><svg><use href="#i-ripple"/></svg><span class="pointer">Click for ripples</span><span class="touch">Tap for ripples</span></span>
+      </div>
+      <nav id="presets" aria-label="Scene presets"></nav>
+    </footer>
+    <aside id="panel" aria-label="Simulation controls" hidden>
+      <div class="panelTitle">
+        <h2>Controls</h2>
+        <button type="button" id="close" aria-label="Close controls"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div class="panelBody">
+        <div id="sliders"></div>
+        <div class="options">
+          <label for="sailboat">Sailboat<input type="checkbox" id="sailboat" checked></label>
+          <label for="flock">Seabirds<input type="checkbox" id="flock" checked></label>
+          <label for="quality">Quality
+            <select id="quality">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="panelActions">
+        <button type="button" id="reset" title="Reset settings and camera (R)"><svg><use href="#i-reset"/></svg>Reset</button>
+        <button type="button" id="hide">Hide interface <kbd>H</kbd></button>
+      </div>
+    </aside>
+  </main>
+  <button type="button" hidden id="restore" aria-label="Show interface" class="glass" title="Show interface (H)"><svg><use href="#i-sliders"/></svg></button>
+  <div id="error" role="alert" hidden>
+    <div id="errorText"></div>
+    <button type="button" id="retry">Try again</button>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

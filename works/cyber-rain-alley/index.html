@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060c17" />
+    <title>Neon Rain · Realtime Alley</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="screen.css" />
+  </head>
+  <body>
+    <canvas id="view" aria-label="A rain-soaked neon alley. Drag to orbit and scroll to zoom."></canvas>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="3" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" /></symbol>
+      <symbol id="photo" viewBox="0 0 24 24">
+        <path d="M3 7h4l2-3h6l2 3h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z" />
+        <circle cx="12" cy="13" r="4" />
+      </symbol>
+      <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5" /></symbol>
+      <symbol id="bars" viewBox="0 0 24 24">
+        <path stroke-width="2.6" d="M4 19v-3m5 3v-7m5 7V8m5 11V4" />
+      </symbol>
+      <symbol id="prev" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" /></symbol>
+      <symbol id="next" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" /></symbol>
+      <symbol id="orbit" viewBox="0 0 24 24">
+        <rect x="5" y="2" width="14" height="20" rx="7" />
+        <path d="M12 6v4" />
+      </symbol>
+    </svg>
+    <main id="hud">
+      <header>
+        <div class="brand">
+          <svg class="seal" viewBox="0 0 34 34" aria-hidden="true">
+            <path d="M2 2h30v30H2zM7 9h20m-17 4h14M17 9v18m-8-9-2 5m6-5-2 5m12-5-2 5m6-5-2 5" /></svg
+          >Neon Rain
+        </div>
+        <div class="tools">
+          <button id="quality" title="Change render quality (Q)">
+            <svg><use href="#bars" /></svg><span>Auto</span>
+          </button>
+          <i></i>
+          <button id="motion" title="Pause rain (Space)" aria-label="Pause rain">
+            <svg><use href="#pause" /></svg>
+          </button>
+          <button id="save" title="Save image (P)" aria-label="Save image">
+            <svg><use href="#photo" /></svg>
+          </button>
+          <button id="screen" title="Fullscreen (F)" aria-label="Fullscreen">
+            <svg><use href="#full" /></svg>
+          </button>
+        </div>
+      </header>
+      <footer>
+        <section>
+          <div class="shots">
+            <span id="number">01</span>
+            <nav aria-label="Camera presets"></nav>
+            <span>04</span>
+          </div>
+          <div class="title">
+            <h1 aria-live="polite">Midnight Alley</h1>
+            <button id="back" title="Previous view (←)" aria-label="Previous view">
+              <svg><use href="#prev" /></svg>
+            </button>
+            <button id="forward" title="Next view (→)" aria-label="Next view">
+              <svg><use href="#next" /></svg>
+            </button>
+          </div>
+        </section>
+        <div class="tips">
+          <span
+            ><svg><use href="#orbit" /></svg> Drag to orbit</span
+          ><span>Scroll to zoom</span><button id="hide"><kbd>H</kbd> Hide UI</button>
+        </div>
+      </footer>
+    </main>
+    <div id="alert" role="status" hidden></div>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

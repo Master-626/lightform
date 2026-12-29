@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080e14">
+  <meta name="description" content="Guide a flight through an endless fractal canyon beneath an eclipse. A real-time WebGL2 landscape.">
+  <title>Umbra — Fractal Flight</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="eclipse" viewBox="0 0 40 40">
+      <path d="M5 27.2A16.5 16.5 0 1 1 13.9 35.3" stroke-width="1.85"/>
+      <path d="M9.1 23.7C9.9 29.2 10.8 30.1 16.4 31C10.8 31.9 9.9 32.8 9.1 38.3C8.2 32.8 7.3 31.9 1.8 31C7.3 30.1 8.2 29.2 9.1 23.7Z" fill="currentColor" stroke="none"/>
+      <path d="M6.65 24A14 14 0 0 1 21.2 6.2Q8.7 8.7 6.65 24Z" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="keys" viewBox="0 0 24 24">
+      <rect x="1.7" y="5" width="20.6" height="14" rx="3"/>
+      <path d="M5.8 9h.1m3.9 0h.1m3.9 0h.1m4 0h.1M5.8 12h.1m3.9 0h.1m3.9 0h.1m4 0h.1M8 15.2h8"/>
+    </symbol>
+    <symbol id="eye" viewBox="0 0 24 24">
+      <path d="M1.7 12Q5.8 5 12 5T22.3 12Q18.2 19 12 19T1.7 12Z"/>
+      <circle cx="12" cy="12" r="3.2"/>
+    </symbol>
+    <symbol id="download" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M3.5 15v4a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-4"/>
+    </symbol>
+    <symbol id="expand" viewBox="0 0 24 24">
+      <path d="M3 9V4.5Q3 3 4.5 3H9m6 0h4.5Q21 3 21 4.5V9m0 6v4.5q0 1.5-1.5 1.5H15m-6 0H4.5Q3 21 3 19.5V15"/>
+    </symbol>
+    <symbol id="shrink" viewBox="0 0 24 24">
+      <path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/>
+    </symbol>
+    <symbol id="back" viewBox="0 0 24 24">
+      <path d="M20.5 12H3.5M11 4.5 3.5 12l7.5 7.5"/>
+    </symbol>
+    <symbol id="next" viewBox="0 0 24 24">
+      <path d="M3.5 12h17M13 4.5l7.5 7.5-7.5 7.5"/>
+    </symbol>
+    <symbol id="pause" viewBox="0 0 24 24">
+      <g fill="currentColor" stroke="none"><rect x="5" y="3.5" width="4.6" height="17" rx="1"/><rect x="14.4" y="3.5" width="4.6" height="17" rx="1"/></g>
+    </symbol>
+    <symbol id="play" viewBox="0 0 24 24">
+      <path d="M6 4q0-1.7 1.6-.9l13 8q1.4.9 0 1.8l-13 8Q6 21.7 6 20Z" stroke="none" fill="currentColor"/>
+    </symbol>
+    <symbol id="speed" viewBox="0 0 24 24">
+      <path d="M2.9 17.6A10 10 0 1 1 21 17.6M4.4 16.8l-1.5.8m1.8-8.3L3.4 8.5M12 5.7V4m7.2 5.3 1.4-.8m-1 8.3 1.5.8M12 14l4.7-5.3"/>
+      <circle cx="12" cy="14" r="1.8" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="camera" viewBox="0 0 24 24">
+      <path d="M3.5 6h3.4l1.7-2.5h6.8L17.1 6h3.4c1 0 1.8.8 1.8 1.8v10.4c0 1-.8 1.8-1.8 1.8h-17c-1 0-1.8-.8-1.8-1.8V7.8C1.7 6.8 2.5 6 3.5 6Z"/>
+      <circle cx="12" cy="12.7" r="4.2"/>
+    </symbol>
+    <symbol id="sliders" viewBox="0 0 24 24">
+      <path d="M3 7h3m5 0h10m0 10h-3m-5 0H3"/>
+      <circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+    </symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m5.2 14.7 6.8-6.8 6.8 6.8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="drag" viewBox="0 0 24 24">
+      <rect x="5.2" y="1.5" width="13.6" height="21" rx="6.8"/><path d="M12 6v4"/>
+    </symbol>
+  </svg>
+
+  <canvas inert aria-label="A flight through a fractal canyon. Drag to look around."></canvas>
+
+  <div id="loading" role="status">
+    <svg class="mark" aria-hidden="true"><use href="#eclipse"/></svg>
+    <span>UMBRA</span>
+  </div>
+  <noscript>
+    <div class="still">Enable JavaScript and WebGL2 to fly through the canyon.</div>
+  </noscript>
+  <div id="fallback" class="still" hidden>
+    <span role="status" id="reason">To fly, serve this folder over HTTP and open it in a browser.</span>
+    <button id="retry">Retry</button>
+  </div>
+
+  <main id="interface" hidden>
+    <header>
+      <h1 aria-label="Umbra">
+        <svg class="mark" aria-hidden="true"><use href="#eclipse"/></svg>
+        <svg class="word" aria-hidden="true" viewBox="0 0 146 23" stroke-width="2.5" stroke-linejoin="miter" stroke-linecap="butt">
+          <path d="M2 1v12a8 8 0 0 0 16 0V1M33 22V2l9 14 9-14v20M66 2h9.5a4.55 4.55 0 0 1 0 9.1H66h10A5 5 0 0 1 76 21H66ZM96 22V2h9a5.46 5.46 0 1 1 0 10.92h-9m8 0 7.3 9M124 22l9.7-20h1.1l9.7 20m-16.9-6.9h13.1"/>
+        </svg>
+      </h1>
+      <nav class="utilities" aria-label="Display">
+        <button id="help" aria-label="Controls" title="Controls (?)" aria-haspopup="dialog"><svg><use href="#keys"/></svg></button>
+        <button id="save" aria-label="Save frame as PNG" title="Save frame as PNG (P)"><svg><use href="#download"/></svg></button>
+        <button id="hide" aria-label="Hide interface" title="Hide interface (H)"><svg><use href="#eye"/></svg></button>
+        <button id="screen" aria-label="Full screen" title="Full screen (F)"><svg><use href="#expand"/></svg></button>
+        <output id="saveStatus" aria-live="polite"></output>
+      </nav>
+    </header>
+
+    <footer>
+      <section class="scene" aria-label="Scene">
+        <div class="caption" aria-live="polite">
+          <div class="index"><span id="num">01</span><span class="rail"><i></i></span><span>03</span></div>
+          <h2 id="name">Solar Rift</h2>
+        </div>
+        <div class="paging">
+          <button id="prev" aria-label="Previous scene" title="Previous scene (←)"><svg><use href="#back"/></svg></button>
+          <button id="forward" aria-label="Next scene" title="Next scene (→)"><svg><use href="#next"/></svg></button>
+        </div>
+      </section>
+      <div id="hint"><svg aria-hidden="true"><use href="#drag"/></svg>Drag to look around</div>
+      <div id="dock" role="group" aria-label="Flight">
+        <button id="toggle" aria-label="Pause" title="Pause (Space)"><svg><use href="#pause"/></svg></button>
+        <div class="bar">
+          <button id="speedMenu" aria-label="Flight speed" title="Flight speed" aria-expanded="false" aria-controls="options">
+            <svg><use href="#speed"/></svg><span id="rate">1×</span>
+          </button>
+          <span class="rule"></span>
+          <button id="camMenu" aria-label="Camera" title="Camera (C)" aria-expanded="false" aria-controls="options">
+            <svg><use href="#camera"/></svg><span id="angle">Glide</span><svg class="chev"><use href="#chevron"/></svg>
+          </button>
+          <span class="rule"></span>
+          <button id="qualityMenu" aria-label="Render quality" title="Render quality" aria-expanded="false" aria-controls="options">
+            <svg><use href="#sliders"/></svg>
+          </button>
+        </div>
+        <div id="options" hidden></div>
+      </div>
+    </footer>
+  </main>
+
+  <dialog id="controls" aria-labelledby="helpTitle">
+    <div class="dialog-title">
+      <h2 id="helpTitle">Flight controls</h2>
+      <button id="closeHelp" aria-label="Close controls" autofocus><svg><use href="#close"/></svg></button>
+    </div>
+    <dl>
+      <div><dt>Look around</dt><dd>Drag</dd></div>
+      <div><dt>Zoom</dt><dd>Scroll or pinch</dd></div>
+      <div><dt>Move viewpoint</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dd></div>
+      <div><dt>Change camera</dt><dd><kbd>C</kbd></dd></div>
+      <div><dt>Reset view</dt><dd>Double-click or <kbd>R</kbd></dd></div>
+      <div><dt>Save frame as PNG</dt><dd><kbd>P</kbd></dd></div>
+      <div><dt>Pause or play</dt><dd><kbd>Space</kbd></dd></div>
+      <div><dt>Previous or next scene</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div>
+      <div><dt>Go to scene</dt><dd><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dd></div>
+      <div><dt>Adjust speed</dt><dd><kbd>↓</kbd><kbd>↑</kbd></dd></div>
+      <div><dt>Toggle full screen</dt><dd><kbd>F</kbd></dd></div>
+      <div><dt>Hide or show controls</dt><dd>Tap or <kbd>H</kbd></dd></div>
+    </dl>
+  </dialog>
+  <script type="module">
+    const retry = document.getElementById('retry');
+    retry.onclick = () => location.reload();
+    if (location.protocol === 'file:') {
+      document.getElementById('loading').hidden = true;
+      document.getElementById('fallback').hidden = false;
+    } else {
+      import('./main.js').catch(() => {
+        document.getElementById('loading').hidden = true;
+        document.getElementById('reason').textContent = 'The flight could not load. Check the site files and retry.';
+        document.getElementById('fallback').hidden = false;
+      });
+    }
+  </script>
+</body>
+</html>

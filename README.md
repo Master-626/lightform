@@ -1,0 +1,92 @@
+[![Lightform — 25 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
+
+# Lightform
+
+**Live demo:** https://master-626.github.io/lightform/
+
+Orbit a spinning black hole, fly past a golden-hour summit or stir a cloud of glowing plankton. **Lightform** is an open-source exhibition of twenty-five interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
+
+[Contact sheet](docs/contact-sheet.jpg) · [32-second reel of the original collection](docs/reel.mp4) · [Design references](REFERENCES.md)
+
+## Visit locally
+
+Run this command from the repository root with Python 3 installed.
+
+```sh
+python3 serve.py
+```
+
+Open [the exhibition](http://127.0.0.1:8000/) or jump straight to [Alpenglow](http://127.0.0.1:8000/#work/alpenglow). Pass a port with `python3 serve.py 8080` if needed. Use HTTP because the demos load ES modules, shader files and binary assets with browser requests. A recent WebGL 2 browser with hardware acceleration is recommended. The gallery, clips and stills also work without WebGL.
+
+## Gallery
+
+Select a picture for its short clip or a title for the standalone demo folder. Each folder has its own `index.html`. In the exhibition, the **Copy link** button gives you the address of the live work.
+
+| **[01 · Alpenglow](works/alpenglow/)** | **[02 · Kerr Umbra](works/blackhole-lensing/)** | **[03 · Abyss](works/bioluminescent-abyss/)** | **[04 · Stormglass](works/volumetric-storm/)** |
+| :---: | :---: | :---: | :---: |
+| ![Golden-hour mountains](works/alpenglow/previews/poster.webp) | ![Spinning black hole](works/blackhole-lensing/previews/poster.webp) | ![Bioluminescent deep sea](works/bioluminescent-abyss/previews/poster.webp) | ![Volumetric thunderstorm](works/volumetric-storm/previews/poster.webp) |
+| **[05 · Aetherfall](works/destructible-citadel/)** | **[06 · Neon Rain](works/cyber-rain-alley/)** | **[07 · Caldera](works/volcanic-caldera/)** | **[08 · Pelagia](works/coral-reef-ecosystem/)** |
+| :---: | :---: | :---: | :---: |
+| ![Destructible citadel](works/destructible-citadel/previews/poster.webp) | ![Rain-soaked neon alley](works/cyber-rain-alley/previews/poster.webp) | ![Volcano and lava flow](works/volcanic-caldera/previews/poster.webp) | ![Coral reef ecosystem](works/coral-reef-ecosystem/previews/poster.webp) |
+| **[09 · Neon Fluid Arena](works/neon-fluid-arena/)** | **[10 · Still North](works/aurora-snow/)** | **[11 · Velum](works/cloth-softbody/)** | **[12 · Strata](works/clouds-flythrough/)** |
+| :---: | :---: | :---: | :---: |
+| ![Fluid arena game](works/neon-fluid-arena/previews/poster.webp) | ![Aurora & snow](works/aurora-snow/previews/poster.webp) | ![Cloth simulation](works/cloth-softbody/previews/poster.webp) | ![Volumetric clouds](works/clouds-flythrough/previews/poster.webp) |
+| **[13 · Amemachi](works/dusk-city/)** | **[14 · Caustica](works/glass-caustics/)** | **[15 · Pelagic](works/ocean/)** | **[16 · Event Horizon](works/cosmos/)** |
+| :---: | :---: | :---: | :---: |
+| ![Procedural city](works/dusk-city/previews/poster.webp) | ![Spectral glass](works/glass-caustics/previews/poster.webp) | ![Ocean simulation](works/ocean/previews/poster.webp) | ![Gravitational lensing](works/cosmos/previews/poster.webp) |
+| **[17 · Inkfall](works/ink-fluid/)** | **[18 · Phosphor](works/crystal-cave/)** | **[19 · Forma](works/particle-sculpture/)** | **[20 · Cinder](works/fire-smoke/)** |
+| :---: | :---: | :---: | :---: |
+| ![Fluid painting](works/ink-fluid/previews/poster.webp) | ![Luminous caverns](works/crystal-cave/previews/poster.webp) | ![Particle sculpture](works/particle-sculpture/previews/poster.webp) | ![Fire & smoke](works/fire-smoke/previews/poster.webp) |
+| **[21 · Emberveil](works/painterly-25d/)** | **[22 · Orbital](works/planet-atmosphere/)** | **[23 · Beacon Bay](works/diorama/)** | **[24 · Umbra](works/fractal-canyon/)** |
+| :---: | :---: | :---: | :---: |
+| ![2.5D platformer](works/painterly-25d/previews/poster.webp) | ![Planetary atmospheres](works/planet-atmosphere/previews/poster.webp) | ![Miniature diorama](works/diorama/previews/poster.webp) | ![Fractal canyon](works/fractal-canyon/previews/poster.webp) |
+| **[25 · Solar Drift](works/game/)** |
+| :---: |
+| ![Hover racing](works/game/previews/poster.webp) |
+
+The canyon flight keeps its original title *Umbra*. The newer spinning black hole is listed as **Kerr Umbra**, and the earlier black-hole simulator is listed by its first preset, **Event Horizon**.
+
+## Exploring the works
+
+- **Browse** by theme, switch between grid and list, or choose **Random work**. Hover or focus a thumbnail to play its muted clip. Select it to load the live demo.
+- **Navigate** with the arrow keys. Press Enter on a selection, R for a random work, Esc to return and ? for a guide. Click inside a live scene to use its own controls. Click outside to return keyboard focus to Lightform.
+- **Enlarge** a still and use the arrow keys to compare views. **Fullscreen** expands the interactive scene. **Open demo** opens it by itself.
+- **Performance** restarts the current demo with a lighter rendering budget. Save any work first. The setting stays in the browser. It passes `quality=low` to most works, `quality=economy` to Umbra and `quality=draft` to Caustica. Switching it off restores the renderer’s default.
+- **Reduced motion** keeps the exhibition still until you start a film or a demo. Individual demos have their own playback settings.
+
+## Inside the renderers
+
+| Technique | Where to look |
+| --- | --- |
+| Terrain and atmosphere | [Eroded mountain relief](works/alpenglow/terrain.js), [storm volumes](works/volumetric-storm/src/sky.js), [lava crust](works/volcanic-caldera/js/scene.js) |
+| Relativity and deep water | [Black-hole lensing](works/blackhole-lensing/shaders/lens.glsl), [abyss lighting](works/bioluminescent-abyss/js/water.js), [reef flocking](works/coral-reef-ecosystem/src/fish.js) |
+| Ray integration and volume scattering | [Bent light paths](works/cosmos/optics.js), [cloud illumination](works/clouds-flythrough/shaders/trace.glsl), [planetary atmospheres](works/planet-atmosphere/shaders/orbit.frag) |
+| Light transport | [Glass and dispersion](works/glass-caustics/shaders/trace.frag), [reflected water](works/ocean/shaders/water.glsl) |
+| Simulation | [Cloth constraints](works/cloth-softbody/src/physics.js), [fluid advection](works/ink-fluid/js/fluid.js), [spectral waves](works/ocean/shaders/fft.glsl) |
+| Procedural worlds | [Canyon distance fields](works/fractal-canyon/shaders/world.glsl), [city generation](works/dusk-city/src/city.js), [miniature architecture](works/diorama/src/architecture.js) |
+| Animation and play | [GPU particles](works/particle-sculpture/js/renderer.js), [layered landscapes](works/painterly-25d/js/landscape.js), [race camera](works/game/src/camera.js) |
+
+## GitHub Pages
+
+1. Keep `index.html`, `.nojekyll`, `assets/`, `docs/`, `works/`, the two root modules and `style.css` together at the root of the deployment branch.
+2. In **Settings → Pages**, choose **Deploy from a branch**, select that branch and **/ (root)**, then save. See the [GitHub Pages publishing guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+3. Test a deep link such as `#work/ink-fluid` under the project URL. Paths are relative and fragment navigation needs no rewrite rules. On a standard project Pages URL the footer links to the matching repository.
+4. Once the public URL is known, replace the relative `og:image` value in [index.html](index.html) with the full HTTPS address of [docs/og.jpg](docs/og.jpg) for social crawlers that require absolute URLs. All works share one preview card.
+
+## Maintaining the collection
+
+[The catalog](catalog.mjs) holds the display order, slugs, captions, controls and image keys. Each demo lives in `works/<slug>/`. Its first listed still supplies the gallery poster. A single iframe hosts the active work and is removed on exit.
+
+These optional tools use Node.js 20 or newer. The HTTP check expects the local server to be running. The media script also needs FFmpeg with libx264, libwebp, drawtext and WOFF2 font support.
+
+```sh
+node scripts/check-links.mjs
+node scripts/check-links.mjs http://127.0.0.1:8000/
+node scripts/media.mjs
+```
+
+The media script rebuilds the posters, contact sheet, social card and reel from the packaged stills and MP4s. Use `--covers` or `--reel` to rebuild just one set.
+
+## License
+
+Lightform is released under the [MIT License](LICENSE). Existing notices travel with their works. Two demos bundle Three.js under MIT in [Beacon Bay](works/diorama/vendor/LICENSE) and [Solar Drift](works/game/vendor/three.LICENSE). Bundled fonts use the SIL Open Font License, including [Instrument Serif](assets/InstrumentSerif-OFL.txt), [Geist](works/cosmos/vendor/geist/OFL.txt), [Geist Mono](assets/GeistMono-OFL.txt), [DM Sans](works/diorama/vendor/dm-sans-OFL.txt), [Fraunces](works/diorama/vendor/fraunces-OFL.txt) and [Saira](works/game/vendor/saira.LICENSE).

@@ -1,0 +1,10 @@
+<svg viewBox="0 0 48 48" fill="none" stroke="#fffaf3" stroke-width="1.65" xmlns="http://www.w3.org/2000/svg">
+  <g id="fan">
+    <ellipse cx="24" cy="24" rx="9" ry="22"/>
+    <ellipse cx="24" cy="24" rx="9" ry="22" transform="rotate(15 24 24)"/>
+    <ellipse cx="24" cy="24" rx="9" ry="22" transform="rotate(30 24 24)"/>
+  </g>
+  <use href="#fan" transform="rotate(45 24 24)"/>
+  <use href="#fan" transform="rotate(90 24 24)"/>
+  <use href="#fan" transform="rotate(135 24 24)"/>
+</svg>

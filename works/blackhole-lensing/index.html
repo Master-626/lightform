@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06080d">
+  <title>Umbra · Rotating Black Hole Simulator</title>
+  <link rel="icon" href="umbra.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <canvas id="space" aria-label="Animated black hole with a lensed accretion disk. Drag to orbit and scroll to zoom."></canvas>
+    <div id="ui">
+      <header>
+        <h1><img src="umbra.svg" width="45" height="45" alt="">Umbra</h1>
+        <div class="tools">
+          <button id="hide" aria-label="Hide interface (H)" title="Hide interface (H)"><kbd>H</kbd> Hide UI</button>
+          <i></i>
+          <button class="icon" id="capture" aria-label="Save image (P)" title="Save image (P)">
+            <svg viewBox="0 0 24 24"><path d="M3.8 6.8H7l1.7-2.6h6.6L17 6.8h3.2a1.8 1.8 0 0 1 1.8 1.8v9.1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.6a1.8 1.8 0 0 1 1.8-1.8Z"/><circle cx="12" cy="12.7" r="4.1"/></svg>
+          </button>
+          <button class="icon" id="tune" aria-label="Settings" title="Settings" aria-expanded="false" aria-controls="settings">
+            <svg viewBox="0 0 24 24"><path d="M2 6h3m5 0h12M2 18h3m5 0h12M2 12h12m5 0h3"/><circle cx="7.5" cy="6" r="2.1"/><circle cx="16.5" cy="12" r="2.1"/><circle cx="7.5" cy="18" r="2.1"/></svg>
+          </button>
+          <button class="icon" id="expand" aria-label="Enter fullscreen (F)" title="Fullscreen (F)">
+            <svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg>
+          </button>
+        </div>
+      </header>
+      <footer>
+        <div class="views">
+          <div class="caption">
+            <div class="index"><span id="number">01</span><span class="slash">/</span>04 <div id="marks"></div></div>
+            <h2 aria-live="polite" id="view">Gargantua Horizon</h2>
+          </div>
+          <div class="step">
+            <button class="circle" id="prev" aria-label="Previous view" title="Previous view (←)"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+            <button class="circle" id="next" aria-label="Next view" title="Next view (→)"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="playback">
+          <button class="circle" id="play" aria-label="Pause" title="Play or pause (Space)">
+            <svg viewBox="0 0 24 24" id="pauseIcon"><path fill="currentColor" stroke="none" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+            <svg viewBox="0 0 24 24" id="playIcon" hidden><path fill="currentColor" stroke="none" d="M6.5 3.5 20 12 6.5 20.5Z"/></svg>
+          </button>
+          <i></i>
+          <button id="orbit" aria-pressed="true" title="Auto orbit (O)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><ellipse cx="12" cy="12" rx="11.6" ry="6.6" transform="rotate(-38 12 12)"/><circle cx="6.8" cy="8.1" r="1.7" stroke="none" fill="currentColor"/></svg>
+            Auto orbit
+          </button>
+          <button id="jet" aria-pressed="false" title="Relativistic jets (J)">
+            <svg viewBox="0 0 24 24"><path d="m17.8 2-5.2 7m-1.2 6L6.2 22M14 5l-2.6 3.4M10 19l2.6-3.4"/><ellipse cx="12" cy="12" rx="10" ry="2.6" transform="rotate(30 12 12)"/></svg>
+            Jets
+          </button>
+        </div>
+      </footer>
+      <section id="settings" aria-label="Settings" hidden>
+        <div class="row"><h3>Settings</h3><button class="icon" id="close" aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button></div>
+        <div class="row label">Render quality</div>
+        <div id="modes" role="group" aria-label="Render quality">
+          <button data-mode="auto" aria-pressed="true">Adaptive</button>
+          <button data-mode="eco" aria-pressed="false">Eco</button>
+          <button data-mode="native" aria-pressed="false">Native</button>
+        </div>
+        <label class="row" for="exposure">Exposure <output id="exposureValue"></output></label>
+        <input id="exposure" type="range" min="-1.5" max="1.5" value="0" step=".05">
+        <label class="row" for="bloom">Bloom <output id="bloomValue"></output></label>
+        <input id="bloom" type="range" min="0" max="2" value="1" step=".05">
+        <label class="row" for="speed">Time scale <output id="speedValue"></output></label>
+        <input id="speed" type="range" min=".1" max="2" value="1" step=".1">
+        <div class="help"><span>Drag to orbit</span><span>Scroll to zoom</span><span>1 – 4 to switch views</span><span>Space to pause</span></div>
+        <button id="reset">Reset view &amp; settings</button>
+      </section>
+    </div>
+    <output id="toast" role="status" aria-live="polite" hidden></output>
+    <div id="message" role="alert" hidden></div>
+  </main>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

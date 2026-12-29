@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111a">
+<title>Cinder · A forest firelight study</title>
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="A live fire in a moonlit pine forest. Click to stoke, drag for wind or press Space to pause."></canvas>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.5 19 12 7 19.5Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13m7-13v13" stroke-width="3.3"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5"/></symbol>
+  <symbol id="fire" viewBox="0 0 24 24"><path d="M12 21c-4 0-7-2.9-7-7.1 0-2.4 1.2-4.6 3.2-6 .1 1.5.6 2.6 1.4 3.1 2.6-2.6 2.6-5.7 1.9-8.6 4.1 2.4 7.5 7.2 7.5 11.5 0 4.2-3 7.1-7 7.1Z"/><path d="M10 20.6c-1.4-2.2-.8-4.3 2.6-7.6.3 2.8 3.6 4.5 1.4 7.6"/></symbol>
+  <symbol id="wind" viewBox="0 0 24 24"><path d="M3 8h8a2.5 2.5 0 1 0-2.5-2.5M2 12h17a2.6 2.6 0 1 0-2.6-2.6M5 16h9a2.5 2.5 0 1 1-2.5 2.5"/></symbol>
+  <symbol id="coals" viewBox="0 0 24 24"><path d="m3 19 17-5m-16 0 17 5M11 11l1-3m5 2 2-2M6 10 4 8m11-4 .5-1"/></symbol>
+  <symbol id="mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></symbol>
+  <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .5 6M4 4v6h6"/></symbol>
+  <symbol id="hide-icon" viewBox="0 0 24 24"><path d="M3 3l18 18M9 5.5C14 4 19 7 22 12a16 16 0 0 1-3 3.5M6 7C4 8.5 3 10 2 12c3 5 9 9 15 5M10 10a3 3 0 0 0 4 4"/></symbol>
+  <symbol id="done-icon" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+</svg>
+<main id="hud" hidden>
+  <header><img src="mark.svg" width="32" height="40" alt="">CINDER</header>
+  <nav aria-label="Playback and display">
+    <button id="toggle" title="Pause (Space)" aria-label="Pause"><svg><use href="#pause"/></svg></button>
+    <button id="options" title="Adjust scene (S)" aria-label="Adjust scene" aria-controls="panel" aria-expanded="false"><svg><use href="#sliders"/></svg></button>
+    <button id="screen" title="Fullscreen (F)" aria-label="Fullscreen"><svg><use href="#expand"/></svg></button>
+  </nav>
+  <section id="panel" hidden aria-label="Scene settings">
+    <label for="angle" class="wide">Camera</label>
+    <select id="angle"><option value="clearing">Clearing</option><option value="close">Fireside</option><option value="low">Ground level</option></select>
+    <label for="quality" class="wide">Detail</label>
+    <select id="quality"><option value="auto">Auto</option><option value="low">Low</option><option value="high">High</option><option value="ultra">Ultra</option></select>
+    <button class="compact" data-adjust="breeze"><svg><use href="#wind"/></svg>Wind</button>
+    <button class="compact" data-adjust="power"><svg><use href="#fire"/></svg>Fuel</button>
+    <label for="breeze">Wind<span id="windValue" class="wide" aria-hidden="true"></span></label><input id="breeze" type="range" min="-100" max="100" value="12">
+    <label for="power">Fuel<span id="fuelValue" class="wide" aria-hidden="true"></span></label><input id="power" type="range" min="10" max="130" value="100">
+    <output id="reading" class="compact"></output>
+    <button id="done" class="compact" title="Back to settings" aria-label="Back to settings"><svg><use href="#done-icon"/></svg></button>
+    <button id="reset" title="Reset scene" aria-label="Reset scene"><svg class="compact"><use href="#reset-icon"/></svg><span class="wide">Reset scene</span></button>
+    <button id="hide" title="Hide UI (H)" aria-label="Hide UI"><svg class="compact"><use href="#hide-icon"/></svg><span class="wide">Hide UI <kbd>H</kbd></span></button>
+  </section>
+  <footer>
+    <div id="modes" role="group" aria-label="Fire preset">
+      <button data-preset="campfire" aria-pressed="true"><svg><use href="#fire"/></svg>Campfire</button>
+      <button data-preset="gust"><svg><use href="#wind"/></svg>High wind</button>
+      <button data-preset="embers"><svg><use href="#coals"/></svg>Embers</button>
+    </div>
+    <div class="hint"><svg><use href="#mouse"/></svg>Drag for wind <i></i> Click to stoke</div>
+  </footer>
+</main>
+<button id="restore" title="Show controls (H)" aria-label="Show controls" hidden><svg><use href="#sliders"/></svg></button>
+<div id="issue" role="status" hidden><span id="message"></span><button id="retry">Retry</button></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

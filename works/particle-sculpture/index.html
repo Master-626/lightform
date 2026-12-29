@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#06080e">
+  <meta name="description" content="Explore six kinetic light sculptures made of hundreds of thousands of WebGL particles.">
+  <title>Forma — Particle Sculpture</title>
+  <link rel="icon" type="image/svg+xml" href="./art/mark.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="scene" aria-label="Interactive particle sculpture. Move to repel, hold to attract, Shift-drag to orbit, and scroll to zoom."></canvas>
+  <div id="ui">
+    <header>
+      <div class="identity">
+        <img src="./art/mark.svg" alt="" width="44" height="44">
+        <h1>Forma</h1>
+        <span id="count"></span>
+      </div>
+      <nav aria-label="Display">
+        <button id="palette" class="pill" aria-haspopup="dialog" aria-controls="swatches" aria-expanded="false" title="Color palette (C)">
+          <span id="sample" class="swatch"></span>
+          <span id="paletteName"></span>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button id="settings" class="circle" aria-label="Settings and controls" aria-haspopup="dialog" aria-controls="panel" aria-expanded="false" title="Settings and controls (S)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/>
+            <circle cx="8.5" cy="6" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="10.5" cy="18" r="2.3"/>
+          </svg>
+        </button>
+        <button id="full" class="circle" title="Fullscreen (F)" aria-label="Fullscreen">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="enter" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>
+            <path class="leave" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>
+          </svg>
+        </button>
+        <section id="swatches" class="popover" role="dialog" aria-label="Color palettes" hidden></section>
+        <section id="panel" class="popover" role="dialog" aria-label="Sculpture settings" hidden>
+          <div class="panel-heading">
+            <h2>Settings</h2>
+            <button id="reset">Reset</button>
+          </div>
+          <label class="choice">Particles
+            <select id="quality" aria-label="Particle count">
+              <option value="low">196,608</option>
+              <option value="medium">327,680</option>
+              <option value="high">524,288</option>
+              <option value="ultra">1,048,576</option>
+            </select>
+          </label>
+          <div id="sliders"></div>
+          <div class="help desktop">
+            <p>Repel <span>Move</span></p>
+            <p>Attract <span>Hold</span></p>
+            <p>Orbit <span>Shift + drag</span></p>
+            <p>Zoom <span>Scroll or pinch</span></p>
+            <p>Hide controls <span>H</span></p>
+          </div>
+          <div class="help touch">
+            <p>Attract <span>Hold</span></p>
+            <p>Orbit <span>Two-finger drag</span></p>
+            <p>Zoom <span>Pinch</span></p>
+          </div>
+        </section>
+      </nav>
+    </header>
+    <footer>
+      <div class="caption" aria-live="polite" aria-atomic="true">
+        <div class="eyebrow">Form <span id="index"></span> <span class="slash">/</span> <span class="total">06</span></div>
+        <h2 id="name"></h2>
+      </div>
+      <div id="forms" role="group" aria-label="Select sculpture"></div>
+      <div class="transport">
+        <button id="play" aria-label="Pause" title="Pause (Space)">
+          <svg class="progress" viewBox="0 0 56 56" aria-hidden="true">
+            <circle cx="28" cy="28" r="26" />
+            <circle id="elapsed" cx="28" cy="28" r="26" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+          </svg>
+          <svg class="symbol" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path class="pause" d="M5 4q0-1 1-1h1.4q1 0 1 1v12q0 1-1 1H6q-1 0-1-1zm7 0q0-1 1-1h1.4q1 0 1 1v12q0 1-1 1H13q-1 0-1-1z"/>
+            <path class="resume" d="M5 4q0-2 1.75-1L17 9q1.55 1 0 2L6.75 17Q5 18 5 16Z"/>
+          </svg>
+        </button>
+        <button id="auto" aria-checked="true" role="switch" aria-label="Auto morph" title="Toggle auto morph (A)">
+          <span>Auto<span class="long-label"> morph</span></span><span class="track"></span>
+        </button>
+      </div>
+    </footer>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

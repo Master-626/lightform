@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030817">
+<meta name="description" content="Fly through three bioluminescent caverns in an interactive, procedurally grown WebGL scene.">
+<title>Phosphor · A crystal cave flight</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30'%3E%3Cpath fill='%2367ffed' d='M10 0L19 10 10 30 1 10Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas aria-label="A journey through a bioluminescent crystal cave"></canvas>
+<div id="load" role="status"><span>PHOSPHOR</span><button hidden>Reload flight</button></div>
+<main hidden>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 34 42" aria-hidden="true">
+        <path fill="currentColor" fill-opacity=".18" d="M16 2 6 15l10 25 10-25Z"/>
+        <path d="m16 2-5 15 5 23 5-23ZM6 15l10 5 10-5"/>
+        <path fill="currentColor" stroke="none" d="m30 3 1 4 3 1-3 1-1 4-1-4-3-1 3-1Z"/>
+      </svg>
+      PHOSPHOR
+    </div>
+    <button id="info" title="Controls (?)" aria-label="Flight controls" aria-expanded="false" aria-controls="guide">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2"/><path d="M12 16.5v-6 M12 7.3v-.5"/></svg>
+    </button>
+  </header>
+  <aside hidden id="guide">
+    <div class="heading">Flight controls</div>
+    <p>Drag to explore. Press C or tap the arrow to return to the route. Glide with two fingers or hold Shift to boost.</p>
+    <dl>
+      <dt>Play / pause</dt><dd>Space</dd>
+      <dt>Change chamber</dt><dd>1 &nbsp; 2 &nbsp; 3</dd>
+      <dt>Seek</dt><dd>← &nbsp; →</dd>
+      <dt>Free camera</dt><dd>C</dd>
+      <dt>Look around</dt><dd>Drag</dd>
+      <dt>Fly / strafe</dt><dd>W A S D</dd>
+      <dt>Lower / rise</dt><dd>Q &nbsp; E</dd>
+      <dt>Move forward / back</dt><dd>Scroll</dd>
+      <dt>Hide controls</dt><dd>H</dd>
+      <dt>Fullscreen</dt><dd>F</dd>
+    </dl>
+  </aside>
+  <footer>
+    <div class="bar">
+      <button id="play" aria-label="Pause" title="Pause (Space)">
+        <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16.4" stroke-opacity=".72" stroke-width="1.2"/><path transform="translate(6 6)" id="symbol" d="M8 5v14 M16 5v14" stroke-width="3.6" stroke-linecap="butt"/></svg>
+      </button>
+      <button id="chapter" title="Next chamber">
+        <span id="index">01</span><span id="place">Glasswater</span>
+      </button>
+      <span id="clock"></span>
+      <button id="camera" title="Free camera (C)" aria-label="Free camera" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="m12 2 8 19-8-4.3L4 21Z"/></svg>
+      </button>
+      <button id="fullscreen" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M9 4H4v5 M15 4h5v5 M20 15v5h-5 M9 20H4v-5"/></svg>
+      </button>
+    </div>
+    <div class="track">
+      <span id="cue" hidden aria-hidden="true"></span>
+      <input type="range" min="0" max="79.99" step=".01" value="0" aria-label="Flight time">
+    </div>
+  </footer>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

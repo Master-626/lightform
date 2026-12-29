@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f3e8">
+  <title>Inkfall — Fluid Ink Painting</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="paper" aria-label="Ink painting canvas. Drag to paint."></canvas>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="mountains" viewBox="0 0 24 24"><path d="M2 19 10 4l8 15H2Zm12-7 2.5-4L23 19h-5M6.7 11 9 12.5l2-2 2.5 1"/></symbol>
+  <symbol id="canes" viewBox="0 0 24 24"><path d="m6 22 2-8 .2-5L10 2M5 14l6 1M6 8l5 1M9 12q7-7 12-6m-7 3q1-5 5-6M11 11q7-3 11 4-7 0-11-4Zm5 11-2-6"/></symbol>
+  <symbol id="lotus" viewBox="0 0 24 24"><path d="M12 20Q2 19 2 9q9 1 10 11Zm0 0q10-1 10-11-9 1-10 11ZM8 11Q9 6 12 3q3 3 4 8"/></symbol>
+  <symbol id="sheet" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM14 3v5h5"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4.2Q6 2 8 3l13 8q1.7 1 0 2L8 21q-2 1-2-1z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7 5v14M17 5v14"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+  <symbol id="collapse" viewBox="0 0 24 24"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></symbol>
+  <symbol id="brush" viewBox="0 0 24 24"><path d="M8 12 19.6 2.5q1.1-1 2-.1t-.1 2L12 16m-4-4 4 4M10 10l4 4"/><path fill="currentColor" stroke="none" d="M7.8 12C1.2 13.2 5.8 18 1 21c7.2 1.8 11.3-1.2 11.2-5L8 12Z"/></symbol>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C10 6 4.8 10.5 4.8 14.5a7.2 7.2 0 1 0 14.4 0C19.2 10.5 14 6 12 2Z"/><path d="M8 14a4.1 4.1 0 0 0 4 4"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="m8 4-5 5 5 5M4 9h10.3a5.5 5.5 0 0 1 0 11H10"/></symbol>
+  <symbol id="bin" viewBox="0 0 24 24"><path d="M4 6h16m-14 0 .9 13.2Q7 21 9 21h6q2 0 2.1-1.8L18 6M9 6V3h6v3m-4.8 4v7m3.6-7v7"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+</svg>
+<div id="ui">
+  <header>
+    <div class="brand">
+      <svg id="seal" viewBox="0 0 40 41" aria-hidden="true">
+        <defs><filter id="rough" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".43" numOctaves="3" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="2.5"/></filter></defs>
+        <g filter="url(#rough)" fill="#be3b25">
+          <path d="M2 2 38 1 39 38 2 39Z"/>
+          <g fill="none" stroke="#fff5df" stroke-width="1.55">
+          <path d="M5 5 35 4 36 35 5 36Z"/>
+          <path stroke-width="2.4" d="M20 6v26h-6m-6-19 7-.4Q16 24 8 29M28 8l-7 9q4 11 11 13m-8-11 8-6M8 18h4"/></g>
+        </g>
+      </svg>
+      <h1>Inkfall</h1>
+    </div>
+    <div class="actions">
+      <div class="anchor">
+        <button id="scene" aria-controls="scenes" aria-expanded="false"><svg><use href="#mountains"/></svg><span>Misty Peaks</span><svg class="small"><use href="#down"/></svg></button>
+        <div class="popup" id="scenes" hidden>
+          <div class="caption">SCENE</div>
+          <button data-scene="peaks"><svg aria-hidden="true"><use href="#mountains"/></svg>Misty Peaks</button>
+          <button data-scene="bamboo"><svg aria-hidden="true"><use href="#canes"/></svg>Bamboo Grove</button>
+          <button data-scene="koi"><svg aria-hidden="true"><use href="#lotus"/></svg>Koi Pond</button>
+          <button data-scene="blank"><svg aria-hidden="true"><use href="#sheet"/></svg>Blank Paper</button>
+        </div>
+      </div>
+      <button id="auto" data-tip="Paint the scene · Space"><svg class="small"><use href="#play"/></svg><span>Auto-paint</span></button>
+      <i></i>
+      <button id="save" data-tip="Save PNG · S" aria-label="Save PNG"><svg><use href="#download"/></svg></button>
+      <button id="full" data-tip="Fullscreen · F" aria-label="Fullscreen"><svg><use href="#expand"/></svg></button>
+    </div>
+  </header>
+  <section class="dock" aria-label="Brush and ink controls">
+    <div class="tools">
+      <button id="nib" data-tip="Reset width · 39" aria-label="Reset brush width to 39"><svg><use href="#brush"/></svg></button>
+      <div class="range">
+        <svg viewBox="0 0 100 14" preserveAspectRatio="none"><path d="M2 6.25Q43 6 94 2C101 2 101 12 94 12Q43 8 2 7.75Z" stroke="none" fill="#494b44"/></svg>
+        <input id="width" type="range" min="3" max="132" value="39" aria-label="Brush width">
+        <output id="widthLabel" for="width">39</output>
+      </div>
+      <div class="anchor">
+        <button id="water" data-tip="Water content · W" aria-label="Water content" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24">
+            <defs><clipPath id="meniscus"><rect id="waterFill" x="3" y="8.5" width="18" height="22"/></clipPath></defs>
+            <path d="M12 2C10 6 4.8 10.5 4.8 14.5a7.2 7.2 0 1 0 14.4 0C19.2 10.5 14 6 12 2Z" clip-path="url(#meniscus)" fill="#4c807d" stroke="none" opacity=".52"/>
+            <use href="#drop"/>
+          </svg></button>
+        <div id="settings" class="popup" hidden>
+          <div class="row"><label for="wetness">Water</label><output id="waterLabel" for="wetness">65%</output></div>
+          <input type="range" id="wetness" value="65" min="0" max="100">
+          <div class="row ends"><span>Dry brush</span><span>Wet wash</span></div>
+        </div>
+      </div>
+    </div>
+    <i></i>
+    <div id="inks" role="group" aria-label="Ink color"></div>
+    <i></i>
+    <div class="tools">
+      <button id="back" data-tip="Undo · Ctrl Z" aria-label="Undo" disabled><svg><use href="#undo"/></svg></button>
+      <button id="clear" data-tip="Clear paper · C" aria-label="Clear paper"><svg><use href="#bin"/></svg></button>
+    </div>
+  </section>
+  <button id="help" aria-label="How to paint" data-tip="How to paint · ?">?</button>
+  <div id="toast" role="status"></div>
+  <dialog id="guide">
+    <button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
+    <h2>Painting with ink</h2>
+    <p>Drag anywhere on the paper. Move slowly for a broad stroke, flick for a fine line, or hold still to let ink pool. Add water with the droplet to let the edges spread.</p>
+    <p>Choose a scene and press Auto-paint to watch the brushwork appear. Clear the paper to start your own painting. Move over Koi Pond to stir the water.</p>
+    <dl>
+      <dt>Choose ink</dt><dd>1 – 6</dd>
+      <dt>Brush width</dt><dd>[ &nbsp; ]</dd>
+      <dt>Water content</dt><dd>W</dd>
+      <dt>Auto-paint</dt><dd>Space</dd>
+      <dt>Undo</dt><dd>Ctrl / ⌘ Z</dd>
+      <dt>Show or hide controls</dt><dd>H</dd>
+      <dt>Save painting</dt><dd>S</dd>
+    </dl>
+  </dialog>
+</div>
+<div id="cursor"></div>
+<div id="error" role="alert" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

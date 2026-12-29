@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#081623">
+<meta name="description" content="A lantern, three mountain passes and a trail of golden embers. A short, hand-painted platformer for keyboard and touch.">
+<title>Emberveil</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%230a1c29'/%3E%3Cpath d='M6 6L16 13 20 11 24 13 34 6 31 19Q32 25 20 33Q8 25 9 19Z' fill='%23ffdb9b'/%3E%3Cpath d='M11 18Q18 19 18 24Q15 24 11 18 M29 18Q22 19 22 24Q25 24 29 18 M18 28H22L20 30Z' fill='%230a1c29'/%3E%3Cpath d='M20 13L22 17 20 21 18 17Z' fill='%23cc3d20'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="world" tabindex="-1" aria-label="Emberveil, a side-scrolling mountain journey"></canvas>
+<div id="ui" inert>
+  <div id="hud" hidden>
+    <svg id="life" viewBox="0 0 80 23" role="img" aria-label="3 hearts">
+      <defs>
+        <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ffab55"/><stop offset=".47" stop-color="#ff6037"/><stop offset="1" stop-color="#c21b26"/></linearGradient>
+        <g id="heart"><path d="M11 5C6-2 0 2 1 9Q2 15 11 21Q21 14 21 8C21 1 15-1 11 5Z" fill="url(#red)" stroke="#ffd28b" stroke-width="1.2"/><path d="M3 9Q3 3 8 4Q4 5 3 9" fill="#fff3c7"/></g>
+      </defs>
+      <use href="#heart"/><use href="#heart" x="29"/><use href="#heart" x="58"/>
+    </svg>
+    <svg id="flame" viewBox="0 0 20 28" aria-label="Embers" role="img">
+      <path d="M9 2Q10 7 6 11L3 8Q-3 23 10 26Q23 21 17 9L15 13Q15 7 9 2Z" fill="#ff9a26" stroke="#ffef9b" stroke-width="1.6"/>
+      <path d="M10 12Q4 20 10 24Q17 20 10 12" fill="#fffdd0"/>
+    </svg>
+    <span id="count"></span>
+  </div>
+  <div id="tools">
+    <button id="sound" aria-label="Sound" title="Sound (M)"></button>
+    <button id="pause" hidden aria-label="Pause" title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg></button>
+    <button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+  </div>
+  <section id="title">
+    <svg id="crest" viewBox="0 0 128 112" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+      <g id="mask">
+      <circle cx="64" cy="57" r="49" stroke-dasharray="25 13.48" stroke-width=".8" opacity=".8" transform="rotate(8 64 57)"/>
+      <circle cx="64" cy="57" r="39" stroke-dasharray="1.2 6.46" opacity=".65"/>
+      <circle cx="64" cy="57" r="44" stroke-dasharray="49 6 73 10.2" transform="rotate(20 64 57)"/>
+      <path d="M64 3l3 10-3 10-3-10zm0 88 3 9-3 9-3-9zM8 57l12-3 11 3-11 3zm112 0-12-3-11 3 11 3z" fill="currentColor"/>
+      <path d="M64 87C53 76 39 78 35 55Q44 48 37 26Q49 30 56 42L64 38 72 42Q79 30 91 26Q84 48 93 55C89 78 75 76 64 87Z" stroke-width="2"/>
+      <path fill="currentColor" stroke="none" d="M41 33L47 51 53 44ZM87 33L81 51 75 44ZM42 55Q59 56 60 66Q47 65 42 55M86 55Q69 56 68 66Q81 65 86 55M64 45L68 54 64 62 60 54ZM59 76L64 74 69 76 64 81Z"/>
+      <path d="M44 64l10 6m30-6-10 6M54 50l4 4m16-4-4 4"/>
+      <path d="M64 45L68 54 64 62 60 54Z" fill="#dc4425"/>
+      </g>
+    </svg>
+    <h1><img src="logotype.svg" alt="Emberveil"></h1>
+    <div class="orn" aria-hidden="true"><i></i></div>
+    <button id="start" class="primary"><span>Begin Journey</span></button>
+    <button id="help">How to Play</button>
+  </section>
+  <div id="caption" hidden role="status"><div id="chapter"></div><div id="place"></div></div>
+  <section id="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="heading" aria-describedby="description">
+    <svg class="emblem" viewBox="0 0 128 112" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><use href="#mask"/></svg>
+    <h2 id="heading"></h2>
+    <div class="orn" aria-hidden="true"><i></i></div>
+    <div id="description"></div>
+    <button class="primary" id="resume"><span></span></button>
+    <div class="links"><button id="restart" hidden>Restart Pass</button><button id="back">Title Screen</button></div>
+  </section>
+  <div id="touch" hidden>
+    <button data-key="left" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button data-key="right" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button data-key="jump" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M5 12l7-8 7 8M12 5v15"/></svg></button>
+  </div>
+</div>
+<div id="loading" role="status" aria-label="Preparing the pass">
+  <svg viewBox="0 0 128 112" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true">
+    <use href="#mask"/>
+    <circle cx="64" cy="57" r="53" stroke-width=".7" stroke-dasharray="50 70 8 38.5"/>
+  </svg>
+  <img src="logotype.svg" alt="Emberveil">
+</div>
+<script type="module" src="js/game.js"></script>
+</body></html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Umbra — Black Hole Simulator</title>
+  <meta name="description" content="Trace light through curved spacetime. Explore a black hole and its rotating accretion disk in real time with WebGL2.">
+  <meta name="theme-color" content="#05070a">
+  <link rel="icon" type="image/svg+xml" href="emblem.svg">
+  <link rel="preload" href="poster.jpg" as="image">
+  <link rel="preload" href="vendor/geist/latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+  <svg class="definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-controls" viewBox="0 0 24 24">
+      <path d="M3 6h2m5 0h11M3 12h11m5 0h2M3 18h5m5 0h8"/><circle cx="7.5" cy="6" r="2.2"/><circle cx="16.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".52" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+    <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M8 4v5H3m18 0h-5V4m0 16v-5h5M3 15h5v5"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.25 5.75h2.5v12.5h-2.5zm7 0h2.5v12.5h-2.5z" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4.7 11.8 7.3L7 19.3Z" fill="currentColor"/></symbol>
+    <symbol id="i-orbit" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="12" rx="11" ry="5.7" transform="rotate(-34 12 12)"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/><circle cx="4.7" cy="12" r="1.85" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.6 10a8.4 8.4 0 1 1 1.8 7.6M3.6 4.65V10h5.3"/></symbol>
+    <symbol id="i-drag" viewBox="0 0 24 24"><rect x="5.3" y="2" width="13.4" height="20" rx="6.7"/><path d="M5.5 10H12V2M8.4 6.3v.5"/></symbol>
+    <symbol id="i-scroll" viewBox="0 0 24 24"><rect x="5.3" y="2" width="13.4" height="20" rx="6.7"/><path d="M12 6.5v4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5 5 19"/></symbol>
+    <symbol id="i-hide" viewBox="0 0 24 24"><path d="M3 3l18 18M10 5.5C16.5 4.4 20.8 10.3 22 12c-.5.8-1.3 2-2.8 3.3M6.2 7.2C4.1 8.5 2.9 10.5 2 12c5 7.2 10.2 7.8 15 5.3M10 10a3 3 0 0 0 4 4"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+  </svg>
+  <canvas id="sky" tabindex="-1" aria-label="A black hole surrounded by a rotating disk of glowing gas. Drag to orbit and scroll to zoom."></canvas>
+  <div id="poster" aria-hidden="true"></div>
+  <div class="edges"></div>
+  <div id="ui" inert>
+    <header>
+      <div class="brand">
+        <img src="emblem.svg" alt="" width="51" height="44">
+        <h1>Umbra</h1><span class="rule"></span>
+        <span class="subtitle">Black Hole Simulator</span>
+      </div>
+      <nav aria-label="View options">
+        <button id="info" class="round glass" aria-label="About and keyboard shortcuts" title="About and shortcuts">
+          <svg><use href="#i-info"/></svg>
+        </button>
+        <button id="controls" class="glass" aria-expanded="false" aria-controls="panel">
+          <svg><use href="#i-controls"/></svg>Controls
+        </button>
+        <button id="fullscreen" class="round glass" aria-label="Enter fullscreen" title="Fullscreen (F)">
+          <svg><use href="#i-full"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <aside class="panel glass" id="panel" aria-labelledby="panel-title" hidden>
+      <div class="panel-heading">
+        <h2 id="panel-title">Controls</h2>
+        <button id="hidePanelUI" title="Hide interface. Tap the scene to restore." aria-label="Hide interface"><svg><use href="#i-hide"/></svg></button>
+        <button id="closePanel" aria-label="Close controls"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <div id="ranges"></div>
+      <div class="palette">
+        <span id="paletteLabel">Disk color</span>
+        <div id="colors" role="group" aria-labelledby="paletteLabel">
+          <button data-index="0" aria-label="Amber" title="Amber"></button>
+          <button data-index="1" aria-label="Glacier" title="Glacier"></button>
+          <button data-index="2" aria-label="Plasma" title="Plasma"></button>
+          <button data-index="3" aria-label="Silver" title="Silver"></button>
+        </div>
+      </div>
+      <label class="quality">Quality
+        <span class="select">
+          <select id="quality">
+            <option value="auto">Auto</option>
+            <option value="low">Low</option>
+            <option value="high">High</option>
+            <option value="ultra">Ultra</option>
+          </select>
+          <svg><use href="#i-down"/></svg>
+        </span>
+      </label>
+      <div class="panel-end">
+        <button id="restore"><svg><use href="#i-reset"/></svg>Reset preset</button>
+        <button id="save" disabled><svg><use href="#i-save"/></svg><span>Save image</span></button>
+      </div>
+    </aside>
+
+    <footer>
+      <section class="scene" aria-label="Choose a preset">
+        <div class="scene-text" aria-live="polite">
+          <div class="eyebrow">Preset <span id="counter">01</span><span class="muted">/</span><span class="total">04</span></div>
+          <h2 id="name">Event Horizon</h2>
+        </div>
+        <div class="arrows">
+          <button id="prev" class="round glass" title="Previous preset (←)" aria-label="Previous preset">
+            <svg><use href="#i-left"/></svg>
+          </button>
+          <button id="next" class="round glass" title="Next preset (→)" aria-label="Next preset">
+            <svg><use href="#i-right"/></svg>
+          </button>
+        </div>
+      </section>
+      <div class="player glass" role="group" aria-label="Playback and camera">
+        <button id="play" class="round" title="Play or pause (Space)" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+        <div class="rate">
+          <button id="speed" aria-label="Playback speed" aria-expanded="false" aria-controls="rates" title="Playback speed">
+            <span>1×</span><svg><use href="#i-down"/></svg>
+          </button>
+          <div id="rates" class="glass" role="group" aria-label="Playback speed" hidden></div>
+        </div>
+        <span class="rule"></span>
+        <button id="orbit" role="switch" aria-checked="false" title="Auto orbit (O)">
+          <svg><use href="#i-orbit"/></svg>Auto orbit<span class="toggle"></span>
+        </button>
+        <span class="rule"></span>
+        <button id="reset" title="Reset camera (R)" aria-label="Reset camera"><svg><use href="#i-reset"/></svg></button>
+      </div>
+      <div class="hints">
+        <span><svg><use href="#i-drag"/></svg>Drag to orbit</span>
+        <span><svg><use href="#i-scroll"/></svg>Scroll to zoom</span>
+        <button id="hide" aria-label="Hide interface" title="Hide interface (H)"><kbd>H</kbd>Hide UI</button>
+      </div>
+    </footer>
+    <dialog id="about" class="glass" aria-labelledby="about-title">
+      <div class="panel-heading">
+        <h2 id="about-title"><img src="emblem.svg" width="38" height="32" alt="">About Umbra</h2>
+        <button id="closeInfo" aria-label="Close"><svg><use href="#i-close"/></svg></button>
+      </div>
+      <p>You're looking at a black hole surrounded by a disk of hot, orbiting gas. The arch above the shadow is the far side of that same disk. Light bends around the black hole on its way to your eye.</p>
+      <p>The simulation follows light through the curved spacetime of a nonrotating black hole. The brighter side of the disk moves toward you. Colors and the thin, glowing rim are artistic interpretations.</p>
+      <h3>Explore the scene</h3>
+      <dl>
+        <div><dt>Orbit</dt><dd>Drag</dd></div>
+        <div><dt>Zoom</dt><dd>Scroll or pinch</dd></div>
+        <div><dt>Change preset</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd></div>
+        <div><dt>Play or pause</dt><dd><kbd>Space</kbd></dd></div>
+        <div><dt>Auto orbit</dt><dd><kbd>O</kbd></dd></div>
+        <div><dt>Reset camera</dt><dd><kbd>R</kbd></dd></div>
+        <div><dt>Show or hide interface</dt><dd><kbd>H</kbd></dd></div>
+        <div><dt>Fullscreen</dt><dd><kbd>F</kbd></dd></div>
+      </dl>
+    </dialog>
+  </div>
+  <div id="loading" class="notice glass" role="status">
+    <span class="spinner" aria-hidden="true"></span>Tracing first frame…
+  </div>
+  <div id="error" class="notice glass" hidden>
+    <p role="alert"></p>
+    <button id="retry">Try again</button>
+  </div>
+  <div id="message" class="notice glass" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

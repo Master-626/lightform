@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#062e43">
+  <title>Pelagia — Living Reef</title>
+  <link rel="icon" href="media/mark.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas aria-label="Three-dimensional coral reef. Drag to orbit, scroll to zoom, or move the pointer among the fish to scatter them."></canvas>
+  <div id="loading"><img src="media/mark.svg" alt=""><span>Entering the reef</span></div>
+  <div id="ui">
+    <header>
+      <div class="wordmark"><img src="media/mark.svg" alt="">Pelagia</div>
+      <div id="tools" aria-label="Scene controls" role="group">
+        <button aria-label="Pause" id="pause" data-tip="Pause  ·  Space">
+          <svg viewBox="0 0 24 24"><path id="playPath" d="M8 5v14M16 5v14" stroke-width="2.8"/></svg>
+        </button>
+        <button aria-label="Save screenshot" data-tip="Save PNG  ·  P" id="photo">
+          <svg viewBox="0 0 24 24"><path d="M5 7h2.5L9 4.5h6L16.5 7H19a2 2 0 0 1 2 2v9q0 2-2 2H5q-2 0-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.75"/></svg>
+        </button>
+        <button aria-label="Settings and controls" aria-controls="settings" aria-expanded="false" data-tip="Settings" id="adjust">
+          <svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>
+        </button>
+        <button aria-label="Fullscreen" data-tip="Fullscreen  ·  F" id="fullscreen">
+          <svg viewBox="0 0 24 24"><path id="corners" d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg>
+        </button>
+      </div>
+    </header>
+    <section id="settings" aria-label="Settings" hidden>
+      <h2>Render quality</h2>
+      <div id="quality" role="group" aria-label="Render quality">
+        <button value="auto">Auto</button><button value="eco">Eco</button><button value="high">High</button>
+      </div>
+      <label class="switch">Scatter fish on hover<input type="checkbox" id="scatter" checked><span></span></label>
+      <hr>
+      <h2>Controls</h2>
+      <dl>
+        <dt>Orbit</dt><dd>Drag</dd>
+        <dt>Zoom</dt><dd>Scroll / pinch</dd>
+        <dt>Fly</dt><dd>W A S D</dd>
+        <dt>Rise / dive</dt><dd>E / Q</dd>
+        <dt>Change view</dt><dd>1 – 4</dd>
+        <dt>Save image</dt><dd>P</dd>
+        <dt>Show / hide controls</dt><dd>H</dd>
+      </dl>
+      <div class="actions"><button id="home">Reset view</button><button id="hide">Hide controls</button></div>
+    </section>
+    <footer>
+      <div id="caption">
+        <div class="counter"><span id="num">01</span><span class="rule"></span><span class="total">04</span></div>
+        <h1 id="title" aria-live="polite">Reef Crest</h1>
+      </div>
+      <nav id="presets" aria-label="Reef views"></nav>
+    </footer>
+  </div>
+  <div id="message" role="status" hidden></div>
+  <button id="restore" aria-label="Show controls" hidden><svg viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
