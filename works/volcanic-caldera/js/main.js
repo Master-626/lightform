@@ -1,10 +1,10 @@
 import {renderer} from './renderer.js';
 
 const views=[
-  {title:'Caldera Overlook',eye:[0,10,23],yaw:0,pitch:.128,dist:23,fov:52,night:.04,haze:1,surge:.25},
-  {title:'Lava River Close-Up',eye:[.02,1.98,7.6],yaw:.352,pitch:.354,dist:5,fov:57,night:.29,haze:1.16,surge:.12},
+  {title:'Caldera Overlook',eye:[0,10,23],yaw:-.022,pitch:.069,dist:23,fov:51,night:.04,haze:.96,surge:.39},
+  {title:'Lava River Close-Up',eye:[.02,1.72,7.6],yaw:.167,pitch:.348,dist:5,fov:52,night:.29,haze:1.16,surge:.12},
   {title:'Fissure Eruption',eye:[5.7,3.75,-1.2],yaw:-.89,pitch:.032,dist:12.2,fov:58,night:.48,haze:1.38,surge:1.68},
-  {title:'Ash Twilight',eye:[-7.9,12.8,11],yaw:.44,pitch:.185,dist:24,fov:58,night:1,haze:1.47,surge:.72},
+  {title:'Ash Twilight',eye:[-7.9,12.8,11],yaw:.405,pitch:.047,dist:24,fov:56,night:1,haze:1.22,surge:.72},
 ];
 const $=s=>document.querySelector(s);
 const canvas=$('canvas'), ui=$('#ui'), options=$('#options');

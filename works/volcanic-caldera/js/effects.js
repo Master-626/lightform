@@ -9,7 +9,7 @@ uniform float steps;
 float density(vec3 p) {
   float h=max(0.,p.y);
   vec2 wind=vec2(.19*h+.018*h*h+.36*sin(h*1.21-time),.12*h);
-  float radius=2.18+h*.65;
+  float radius=2.83+h*.68+1.02*sin(.77*h-1.17*time);
   vec2 offset=(p.xz-wind)/vec2(1.19,.82);
   float envelope=1.08-length(offset)/radius;
   if (envelope<-.84) return 0.;
@@ -20,7 +20,10 @@ float density(vec3 p) {
   float small=textureLod(ash,coord*.083+large*.054,0.).r-.50;
   float detail=textureLod(ash,advect*.216+small*.069,0.).r-.50;
   float body=envelope+large*1.81+small*.74+detail*.36;
-  return smoothstep(-.10,.58,body)*smoothstep(-1.5,1.,p.y)*(1.-smoothstep(24.,38.,p.y));
+  // Fade the plume at all four sides of the ray-march bounds.
+  vec2 margin=min(p.xz+vec2(14.,18.),vec2(66.,22.)-p.xz);
+  float fade=smoothstep(0.,3.,min(margin.x,margin.y));
+  return fade*smoothstep(-.10,.58,body)*smoothstep(-1.5,1.,p.y)*(1.-smoothstep(24.,38.,p.y));
 }
 
 void main() {
@@ -48,9 +51,14 @@ void main() {
       depth=min(depth,t);
       float trans=1.-exp(-d*.98*stride);
       float scatter=sat(.11+.74*(d-density(p+vec3(-1.4,1.43,-.72))));
-      vec3 lit=vec3(.022,.018,.034)+mix(vec3(.29,.112,.081),vec3(.085,.073,.153),night)*scatter;
+      vec3 lit=vec3(.014,.012,.027)+mix(vec3(.39,.125,.065),vec3(.066,.085,.206),night)*scatter;
+      // Trace a short, second extinction path toward the setting sun.
+      float back=density(p+vec3(-2.65,2.8,-2.24));
+      lit+=mix(vec3(.64,.253,.082),vec3(.129,.137,.345),night)
+           *exp(-back*5.1)*scatter*smoothstep(1.,6.,p.y);
       float h=max(p.y,0.);
-      lit+=fire*exp(-.4*h)*(.24+1.25*scatter+.48*d);
+      lit+=fire*exp(-.33*h)*(.24+1.25*scatter+.48*d);
+      lit+=vec3(.49,.26,1.41)*arcLight()*exp(-.297*length(p-vec3(-2.,10.5,4.)));
       sum+=vec4(lit,1.)*trans*(1.-sum.a);
     }
     t+=stride;
@@ -73,7 +81,7 @@ export function particles() {
     }
   }
   // Dust, cooling cinders and glowing ejecta.
-  emitter(sparks,crater,2,1,550);
+  emitter(sparks,crater,2,1,1050);
   emitter(sparks,[0,0,0],0,1,1680);
   for(const [x,z,s] of vents) {
     emitter(smoke,[x,0,z],4,s*1.45,23);
@@ -126,14 +134,20 @@ void main(){
     t=fract(t+time/period);
     float launch=time-period*t;
     float burst=.76+.22*sin(2.*launch+origin.x)+.12*cos(4.7*launch);
-    float height=(kind==2.? 6.4 : 4.34)*s*intensity;
-    float span=s*intensity*(kind==2.?7.:4.);
+    // The vent sends up a tall pulse. Use launch time for the whole
+    // trajectory so ejected drops never jump between ballistic arcs.
+    if(kind==1.) burst*=1.+1.13*surgeWave(launch,surge);
+    float height=(kind==2.? 8.4 : 4.34)*s*intensity;
+    float span=s*intensity*(kind==2.?9.5:4.);
 
     float reach=.12+sq(seed.z)*burst;
     height*=reach;
     float dist=span*(.15+seed.w*.78)*(.36+reach*.76);
     vec2 pos=unit*(dist*t+.32*s);
-    if(kind==2.) pos+=unit*1.4;
+    if(kind==2.) {
+      pos+=unit*2.;
+      height*=.82+.22*sin(launch*3.15);
+    }
     if(kind==3.) pos.x+=s*(seed.w-.5);
     if(kind==1.) {
       pos.x+=s*(1.03+1.85*intensity)*(seed.w-.5);
@@ -144,8 +158,11 @@ void main(){
     velocity=vec3(unit.x*dist,4.*height*(1.-2.*t),unit.y*dist);
     float molten=sq(1.-t);
     size=(.012+.077*sq(sq(seed.w)))*(kind==2.?1.35:s)*(.76+.18*intensity);
-    if(kind==1.) size*=.36+.28*min(1.,surge);
-    col=radiance(.68+molten*.32+seed.w*.19);
+    if(kind==2.) size*=1.18;
+    if(kind==1.) size*=.29+.29*min(1.,surge);
+    if(kind==1. && seed.y>.93) size*=1.83;
+    col=radiance(.58+molten*.48+seed.w*.25);
+    if(kind==1. && seed.y>.93) col*=vec3(.54,.31,.25);
     alpha=(1.-smoothstep(.62,1.,t)*.77)*(.38+.85*seed.z);
     if(kind==1.) alpha*=min(1.,surge*.7+.22);
   } else {
@@ -161,7 +178,7 @@ void main(){
   rot=vec3(cos(angle),sin(angle),seed.y);
   vec4 clip=project(p);
   vec2 direction=vec2(dot(velocity,right),dot(velocity,up));
-  float stretch=length(direction)*(kind==1. ? .006:.009);
+  float stretch=length(direction)*(kind==2.? .021 : kind==1. ? .007:.009);
   vec2 axis=(stretch>.001)?normalize(direction):vec2(0.,1.);
   float minimum=max(0.,clip.w)*lens.y/viewport*1.35;
   float h=max(size,minimum);
@@ -177,7 +194,7 @@ in vec2 local;
 in vec4 tint;
 out vec4 color;
 void main(){
-  float falloff=1.-smoothstep(.06,.76,dot(local,local));
+  float falloff=1.-smoothstep(.048,.71,dot(local,local));
   color=vec4(tint.rgb*tint.a*falloff*falloff,0.);
 }`;
 export const steam = `
@@ -224,8 +241,9 @@ void main(){
   vec2 dir=vec2(cos(a),sin(a));
   float r=data.z;
   float pulse=.79+.23*sin(time*3.1+a-f*2.)+.17*cos(time*4.2+a*.43-f);
-  float flare=mix(.39,1.,surge*.63);
-  float lengthY=(.71+surge*3.15)*data.y*pulse;
+  float level=surge+surgeWave(time-f*.33,surge)*1.11;
+  float flare=mix(.39,1.,level*.63);
+  float lengthY=(.71+level*3.15)*data.y*pulse;
   float h=(f*1.24-.24*f*f)*lengthY;
   vec3 warp=textureLod(drift,vec2(a*.73,(f-time*.86)*.44),1.).rgb-.5;
   vec2 pos=vec2(-3.+(r-.5)*(1.82+surge),-10.)+dir*flare*(.29+f*(.18+r)*1.46);
@@ -249,4 +267,82 @@ void main(){
   if(thickness<0.) discard;
   float heat=.61+thickness*.41+fine.x*.38+n.g*.52;
   color=vec4(air(radiance(heat),p)*scaleHDR,1.);
+}`;
+
+// Forks of volcanic lightning. Generate several fixed 3D paths instead of
+// resampling noise every frame. Each flash uses a different path.
+export function leaders() {
+  let seed=172;
+  const rng=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
+  const data=[];
+  function segment(a,b,power,id) {
+    if(power>.36) {
+      data.push(...a,...b,power,id);
+      return;
+    }
+    // Fine subdivisions on the secondary forks keep their tips from
+    // forming long, straight line segments at full resolution.
+    const v=b.map((p,i)=>p-a[i]),span=Math.hypot(...v);
+    const count=Math.max(1,Math.ceil(span/.34));
+    let prev=a;
+    for(let j=1;j<=count;j++){
+      const pt=j===count?b:a.map((p,k)=>p+v[k]*j/count+
+        .094*Math.sin(j*26.5+k*18.4+a[1]*16.7));
+      data.push(...prev,...pt,power,id);
+      prev=pt;
+    }
+  }
+  function bolt(a,b,power,id,level) {
+    if(!level) return segment(a,b,power,id);
+    const span=Math.hypot(...a.map((p,i)=>p-b[i]));
+    const c=a.map((p,i)=>(p+b[i])*.5+rng()*span*.46);
+    bolt(a,c,power,id,level-1);
+    bolt(c,b,power,id,level-1);
+    if(level>2&&level<6&&power>.38&&rng()>.06) {
+      const tip=c.map((p,i)=>p+(b[i]-a[i])*.77+span*rng()*1.74);
+      bolt(c,tip,power*.39,id,level-1);
+    }
+  }
+  for(let i=0;i<3;i++){
+    const side=i===1?-1:1;
+    const origin=[2*side,9+rng()*4,7];
+    const bend=[side*(14+rng()*5),7+rng()*3,6];
+    const foot=[side*(11+rng()*4),-16,2];
+    bolt(origin,bend,.83,i,5);
+    bolt(bend,foot,.72,i,6);
+    bolt(origin,[-9*side,3+rng()*8,4],.32,i,6);
+  }
+  return new Float32Array(data);
+}
+export const arcVertex=`
+layout(location=0) in vec3 a;
+layout(location=1) in vec3 b;
+layout(location=2) in vec2 info;
+uniform float viewport;
+out vec2 local;
+flat out float span,energy;
+void main() {
+  vec2 corners[6]=vec2[6](vec2(-1,-1),vec2(-1,1),vec2(1,1),vec2(1,1),vec2(1,-1),vec2(-1,-1));
+  vec2 st=corners[gl_VertexID];
+  vec3 v=b-a;
+  vec2 screenDir=vec2(dot(v,right),dot(v,up));
+  vec2 axis=screenDir/max(.0001,length(screenDir));
+  vec4 clip=project(cone+mix(a,b,.5+.5*st.y));
+  float size=max(.07,clip.w*lens.y/viewport*1.07);
+  span=.5*length(screenDir)/size;
+  local=vec2(4.2,span+4.2)*st;
+  clip.xy+=(axis*st.y+vec2(axis.y,-axis.x)*st.x)*4.2*size/lens;
+  gl_Position=clip;
+  energy=arcLight()*info.x*min(1.,span*1.63)*.089/size;
+  if(mod(floor((time+.72)/5.1),3.)!=info.y)gl_Position=vec4(2,2,2,1);
+}`;
+export const arcFrag=`
+in vec2 local;
+flat in float span,energy;
+out vec4 color;
+void main() {
+  float d=length(vec2(local.x,max(0.,abs(local.y)-span)));
+  float core=exp(-d*d*2.7);
+  vec3 glow=vec3(.48,.18,1.)*exp(-d*1.02);
+  color=vec4(scaleHDR*energy*(vec3(1.7,1.51,3.)*core+glow),0.);
 }`;

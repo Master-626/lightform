@@ -29,6 +29,7 @@ export const sites=[
 
 export function garden(){
   const data=[],idx=[],chunks=[]
+  const frond=rng(8515)
   let start=0
   const vertex=(p,n,c,mat,sway=0)=>{
     data.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],mat,sway)
@@ -77,7 +78,7 @@ export function garden(){
     }
   }
   function antler(p,h,col,lod=1){
-    const sides=lod?5:4, branches=lod?7:4,spread=range(.56,.96)
+    const sides=lod?6:4, branches=lod?7:4,spread=range(.56,.96)
     const grow=(a,dir,len,r,level,c)=>{
       const last=level===0
       const b=add(a,dir,len)
@@ -93,7 +94,10 @@ export function garden(){
           limb(foot,tip,r*.49,r*.32,mix(c,end,.6),mix(col,white,.6),4,2,0,0,true)
         }
       }
-      if(last)return
+      if(last){
+        if(lod&&p[2]>1) limb(b,add(b,dir,r*.42),r*.51,r*.21,end,mix(end,white,.24),6,2,0,0,true)
+        return
+      }
       const ang=TAU*random()
       const forks=random()<.29?3:2
       for(let j=0;j<forks;j++){
@@ -111,19 +115,38 @@ export function garden(){
   }
   function fan(p,h,c,angle=0,lod=1){
     const reach=range(.75,1.15)
+    // A flexible branch grows lateral spurs. The high-detail colonies
+    // also carry small, alternating polyps along the edges of each spur.
     function grow(a,theta,len,r,level){
       const x=sin(theta)*reach
       const b=add(a,[x*cos(angle),cos(theta),x*sin(angle)+range(-.38,.38)],len)
       const w=(v)=>pow(clamp((v[1]-p[1])/h),1.45)*h*.099
-      const tint=mix(c,white,.19/(level+1))
-      limb(add(a,unit(add(a,b,-1)),r*.9),b,r,r*.76,scale(tint,.8),tint,4,3,w(a),w(b))
+      const tint=mix(c,white,.089/(level+1))
+      limb(add(a,unit(add(a,b,-1)),r*.9),b,r*1.23,r*.81,scale(tint,.57),tint,5,3,w(a),w(b))
       if(lod&&level<3){
         for(let j=0;j<3;j++){
           const off=theta+(bud()>.47?1:-1)*(.45+bud()*.93)
           const point=mix(a,b,bud()*.86)
           const dir=[sin(off)*cos(angle),cos(off),sin(off)*sin(angle)+.29*(bud()-.5)]
           const top=add(point,dir,len*(.16+.33*bud()))
-          limb(point,top,r*.63,r*.26,tint,mix(c,white,.41),3,3,w(point),w(top))
+          const budTint=mix(c,white,.13+.21*frond())
+          limb(point,top,r*.88,r*.41,tint,budTint,4,3,w(point),w(top),true)
+          if(level<2){
+            for(let k=0;k<4;k++){
+              const root=mix(point,top,.24+k*.23)
+              const lift=off+(k%2?.92:-.96)
+              const tip=add(root,[sin(lift)*cos(angle),cos(lift),sin(lift)*sin(angle)+frond()-.5],r*(1.13+frond()*1.78))
+              limb(root,tip,r*.43,r*.24,tint,budTint,3,3,w(root),w(tip),true)
+            }
+          }
+        }
+      }
+      if(lod && level===0){
+        // Branchlets bridge the gaps at the edge of the fan.
+        for(let k=0;k<3;k++){
+          const arc=theta+(k-1)*.44+.34*(frond()-.5)
+          const tip=add(b,[sin(arc)*cos(angle),cos(arc),sin(arc)*sin(angle)+.36*frond()],len*(.19+.47*frond()))
+          limb(b,tip,r*.69,r*.25,tint,mix(tint,white,.26),4,3,w(b),w(tip),true)
         }
       }
       if(level<=0)return
@@ -145,7 +168,7 @@ export function garden(){
       for(let i=0;i<n;i++){
         const a=i*TAU/n
         const rad=r*(1+.11*sin(5*a+phase)+.054*cos(9*a-phase)+.089*sin(2*a))
-        const wave=.07*sin(a*4+phase)+lean*cos(a)
+        const wave=.087*sin(a*4+phase)+lean*cos(a)+.047*cos(9*a-phase)+.034*sin(6*a+phase)
         const Y=(y+wave*r+r*r*.115)
         const N=unit([cos(a)*(.36-r*.55),j<2?-1:j===2?.17:1,sin(a)*(.36-r*.55)])
         const tint=mix(scale(c,f),white,j===3?.53:j===4?.09:0)
@@ -169,7 +192,8 @@ export function garden(){
         const b=data.length/11,n=10
         for(let i=0;i<n;i++){
           const a=TAU*i/n,u=cos(a),v=sin(a),d=r*width*(1+.062*sin(3*a+k))
-          const o=[u*d+cos(theta)*tilt*(y+.56),y+y*y*.021*sin(3*a+k),v*d+sin(theta)*tilt*(y+.56)]
+          const o=[u*d+cos(theta)*tilt*(y+.56)+.043*sin(y*5+k),
+            y+y*y*(.047*sin(3*a+k)+.022*cos(2*a)),v*d+sin(theta)*tilt*(y+.56)]
           const N=unit([u*(j<=4?1:-1),j===4?2:.16,v*(j<=4?1:-1)])
           vertex(add(p,o,g),N,mix(scale(c,f),white,j===4?.36:0),5)
         }
@@ -240,7 +264,9 @@ export function garden(){
         if(i===2||i===12)fan(o,f*1.99,color(fans),range(-1,1),0)
         else grass(o,f*1.77,color(greens),true)
       } else if(k===4&&lod){
-        sponge(o,f*1.16,color(tubes))
+        // Set the front-left sponge just seaward of the table colony.
+        const base=id===0&&i===24?add(o,[.18,.025,.29]):o
+        sponge(base,f*1.16,color(tubes))
       } else if(k===6){
         grass(o,f*range(1,2.49),color(greens),true)
       } else if(k===8){
@@ -264,12 +290,12 @@ export function garden(){
   }
   sites.forEach(mound)
   // Ledge colonies, with asymmetrical outlines chosen for the view across the pass.
-  fan([-4.16,1.99,3.69],2.24,[1.38,.104,.016],-.28)
-  fan([5.03,1.46,3.44],2.78,[.988,.039,.212],.67)
+  fan([-4.36,1.99,3.69],2.19,[1.48,.072,.008],-.28)
+  fan([4.72,1.46,3.44],2.59,[1.21,.011,.163],.67)
   fan([3.24,.87,3.95],1.31,[1.33,.29,.012],.13)
   antler([-2.78,1.04,4.41],1.26,[1.36,.47,.044])
   antler([2.61,.69,3.29],1.21,[.44,.205,.85])
-  lettuce([-3.96,1.44,4.76],1.07,[.88,.13,.22])
+  lettuce([-4.01,1.46,4.31],.83,[.88,.13,.22])
   sponge([3.32,.75,4.88],1.21,[1.42,.246,.015])
   brain([-2.42,.79,5.41],1.04,[.52,.68,.064])
   grass([-5.05,1.41,4.7],2.62,[.18,.39,.125],true)
@@ -306,6 +332,34 @@ export function garden(){
   grass([-5.94,1.99,3.45],2.66,[.18,.34,.083],true)
   grass([4.97,1.63,2.45],2.1,[.13,.41,.15],true)
   for(const [x,y,z,s] of gardens)bulb([x,y-s*.42,z],[s*1.09,s*1.18,s],pick(limestone),1,11,.08)
+  // Bulb-tipped anemones sit on the front ledges, with a darker, attached
+  // foot and successively more flexible rings toward the crown.
+  function anemone(p,r,col,tips){
+    const count=92,n=6
+    bulb(p,[r*.88,r*.32,r*.8],scale(col,.29),1,13,.105)
+    for(let k=0;k<count;k++){
+      const a=k*2.4,d=sqrt((k+.6)/count),height=(1-.46*d*d)*(.67+.52*frond())
+      const radius=(.041+.054*frond())*r
+      const phase=frond()*TAU
+      const shade=scale(col,.55+.52*frond())
+      for(const [t,s] of [[0,1.18],[.29,.91],[.65,.734],[.83,.95],[.94,1.03],[1,.39],[1.01,.02]]){
+        const i0=data.length/11
+        const u=d*(.65+.49*t)
+        const center=add(p,[cos(a)*u+.107*sin(5*t+phase)*t,.116+t*height,sin(a)*u+.16*sin(4*t+phase)*t],r)
+        for(let j=0;j<n;j++){
+          const w=j/n*TAU
+          const N=unit([cos(w),t>.92?(t-.92)*19:.07,sin(w)])
+          const pigment=mix(scale(shade,.24+t*.83),tips,clamp((t-.78)*4.1))
+          vertex(add(center,[cos(w),0,sin(w)],s*radius),N,pigment,8,r*.195*t*t)
+        }
+        if(t>0)stitch(i0-n,n)
+      }
+    }
+  }
+  anemone([-3.42,1.27,5.66],.59,[.21,.074,.68],[.325,1.32,1.1])
+  anemone([2.32,.94,5.1],.57,[1.46,.153,.018],[1.48,.876,.351])
+  anemone([2.13,.89,4.58],.34,[.59,.026,.265],[1.31,.54,.44])
+  anemone([-2.06,.72,4.6],.405,[.017,.393,.244],[.856,1.18,.269])
   chunk([0,1.6,4.31],6.4)
   const vao=mesh(data,[3,3,3,1,1],idx)
   chunks.reverse()
@@ -395,7 +449,7 @@ export function reefPasses(){
         n=normalize(n+vec3(pert.x+.28*cos(g),.19*cos(g),pert.y));
         scatter=.23;
       }else{
-        scatter=mat==7?.29:mat==3?.56:.247;
+        scatter=mat==7?.29:mat==3?.42:mat==8?.59:.225;
         float polyp=smoothstep(.48,.99,fine.b)*smoothstep(.31,.66,high);
         n=normalize(n+vec3(pert,high-.5)*.74);
         c*=.55+micro*.49+.48*high;
@@ -406,6 +460,7 @@ export function reefPasses(){
           c*=.54+.47*smoothstep(.12,.27,pores);
         }
         if(mat==7&&dot(n,V)<0.)n=-n;
+        if(mat==3||mat==8)c*=.73+.41*smoothstep(.2,.81,high);
       }
       float ndl=dot(n,light);
       float shadow=shade(p,ndl);
@@ -420,9 +475,10 @@ export function reefPasses(){
       float glint=pow(max(0.,dot(n,normalize(light+V))),32.);
       vec3 radiance=c*(ambient*ao+direct)+shadow*glint*sun*.117;
       radiance+=scatter*c*rim*.63;
-      if(mat==0)radiance*=1.36;
+      if(mat==0)radiance*=1.51;
+      if(mat==8)radiance+=c*vec3(.19,.32,.31)*(.28+.72*rim);
       if(mat==2||mat==3||mat==4||mat==5||mat==6){
-        radiance+=c*vec3(.139,.067,.082)*(.54+sky);
+        radiance+=c*vec3(.126,.05,.07)*(.54+sky);
         radiance+=c*vec3(.52,.31,.33)*max(0.,intensity-.41)*(.29+.71*sky);
       }
       outputColor=vec4(radiance,1.);

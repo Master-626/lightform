@@ -1,10 +1,10 @@
 // All coordinates are in a common world space. The lake's rest height is zero.
 const {sin, cos, abs, max, min, hypot, exp, floor, PI} = Math;
 const tau = PI * 2;
-export const crater = [9, 19, -69];
+export const crater = [11, 22.4, -60];
 export const vents = [[-3, -10, 1], [8, -18, .58], [-11, 3, .32], [19, 6, .5]];
 export const falls = [
-  [-14.6, -8.4, 7.5, 2.4, .46],
+  [-14.6, -8.4, 7.5, 2.9, .46],
   [-17.0, -7.2, 6.4, .69, .46],
   [16.4, -13, 4.9, 1.35, -.46],
 ];
@@ -62,9 +62,9 @@ export function landscape() {
   for (let i=0; i<4; i++) {
     const radius = [176,126,82,49][i];
     let last;
-    for (let k=0; k<=940; k++) {
-      const a = tau*k/940, x=sin(a), z=-cos(a);
-      const n = ridge(x*9+11*i,z*9+15)+.11*noise(x*140,z*140);
+    for (let k=0; k<=1440; k++) {
+      const a = tau*k/1440, x=sin(a), z=-cos(a);
+      const n = ridge(x*9+11*i,z*9+15)+.17*noise(x*140,z*140)+.065*noise(x*392,z*392);
       const h = [17,10,5.5,2][i]+[7.8,7,4,2.5][i]*n+abs(x)*[20,17,21,22][i];
       const r = radius+ridge(3*x,5*z)*radius*.1;
       const row = [];
@@ -80,15 +80,16 @@ export function landscape() {
 
   // Striated cone. The scallops retain their angular phase down the slope.
   let last;
-  for(let i=0;i<=224;i++) {
-    const a=tau*i/224, x=sin(a), z=cos(a);
-    const channel = ridge(x*12,z*12);
+  for(let i=0;i<=352;i++) {
+    const a=tau*i/352, x=sin(a), z=cos(a);
+    const channel = ridge(x*9,z*9)+.42*ridge(26*x,26*z);
     const row=[];
-    for(let j=0;j<=41;j++) {
-      const f=j/41, u=3.55+f**1.34*41;
-      const r=u*(1+.085*ridge(x*6,z*6)+.058*channel);
-      const y=crater[1]*(1-f**1.02)**1.9+channel*(.42+f*1.17)
-               +ridge(r*x*.41,r*z*.41)*(.3+f*.98) - 1.4*f;
+    for(let j=0;j<=56;j++) {
+      const f=j/56, u=4.2+f**1.31*36;
+      const r=u*(1+.114*ridge(x*6,z*6)+.086*channel);
+      const detail=channel*(.53+f*1.09)+ridge(r*x*.41,r*z*.41)*(.43+f*.97)
+                  + .19*ridge(r*x*1.74,r*z*1.74);
+      const y=crater[1]*(1-f**1.02)**1.98+detail*(1-f**3) - 2.1*f;
       const p=[crater[0]+r*x,y,crater[2]+r*z];
       if (j===0) row.push([crater[0]+2.6*x,15,crater[2]+2.6*z]);
       row.push(p);
@@ -97,14 +98,15 @@ export function landscape() {
     last=row;
   }
 
+  seed = 355152066; // Keep the rock layout independent of the ridge resolution.
   // Split and bevel the top of every column. Rock piles use the same generator
   // with a wider foot and asymmetric, steeply pitched facets.
   function column(x, z, r, h, rubble=false, tiltX=0, tiltZ=0) {
     const sides = rubble ? 5 : 6;
     const tint = .69+random()*.54, angle=rubble ? random()*tau : random()*.18;
-    const leanX = tiltX*h + r*(random()-.5)*.34;
-    const leanZ = tiltZ*h + r*(random()-.5)*.34;
-    const sx=(random()-.5)*(rubble?1:.64), sz=(random()-.5)*(rubble?1:.64);
+    const leanX = tiltX*h + r*(random()-.5)*.59;
+    const leanZ = tiltZ*h + r*(random()-.5)*.59;
+    const sx=(random()-.5)*(rubble?1.19:.91), sz=(random()-.5)*(rubble?1.19:.91);
     const rx=r*(rubble ? .68+.92*random():1), rz=r*(rubble ? .65+.7*random():1);
     reserve(x+leanX,z+leanZ,h+.25*r,max(rx,rz));
     if(!rubble) reserve(x,z,h,r*1.18);
@@ -113,18 +115,38 @@ export function landscape() {
       const a=angle+i*tau/sides, scale = .86+random()*.26;
       const dx=rx*sin(a)*scale, dz=rz*cos(a)*scale;
       const dh=dx*sx+dz*sz+(random()-.5)*r*.16;
-      const k = rubble ? .25+random()*.59 : .76+.2*random();
+      const k = rubble ? .21+random()*.59 : .54+.4*random();
       ring.push([
         [x+dx*1.24, -.85, z+dz*1.24],
-        [x+leanX+dx,h+dh-(rubble ? .58*h : r*.24)*(.4+random()),z+leanZ+dz],
+        [x+leanX+dx,h+dh-(rubble ? .58*h : r*.48)*(.29+random()),z+leanZ+dz],
         [x+leanX+dx*k,h+dh,z+leanZ+dz*k],
       ]);
     }
-    const peak=[x+leanX,h+r*.12,z+leanZ];
+    // Cooling joints shear the taller shafts. Each seam wraps around the
+    // column and cuts in to a shallow shelf, leaving the original cap intact.
+    const joints=rubble?0:min(3,floor(h/(r*2.7)));
+    const peak=[x+leanX,h+r*(rubble?.26:.08),z+leanZ];
+    const contours=ring.map(([base,lip],i)=>{
+      const pts=[base];
+      for(let j=1;j<=joints;j++){
+        const t=(j+.18*noise(x+j,z)+.06*sin(i*2+j))/(joints+1);
+        const q=base.map((v,k)=>v+(lip[k]-v)*t);
+        const dx=q[0]-x-leanX*t, dz=q[2]-z-leanZ*t;
+        const s=.12*noise(x+i*1.7,z+j);
+        pts.push([q[0]+s*dx,q[1]-.14*r,q[2]+s*dz],
+                 [q[0]-.153*dx,q[1],q[2]-.153*dz],
+                 [q[0]-s*dx,q[1]+.11*r,q[2]-s*dz]);
+      }
+      pts.push(lip);
+      return pts;
+    });
     for (let i=0;i<sides;i++) {
       const [a,b,c]=ring[i], [d,e,f]=ring[(i+1)%sides];
       const t=tint*(.79+random()*.33);
-      quad(a,b,e,d,t,0); quad(b,c,f,e,t,0);
+      const l=contours[i], right=contours[(i+1)%sides];
+      for(let j=1;j<l.length;j++)
+        quad(l[j-1],l[j],right[j],right[j-1],t*(j%3===2?.54:1),0);
+      quad(b,c,f,e,t,0);
       tri(c,f,peak,tint,0);
     }
   }
@@ -182,8 +204,8 @@ export function landscape() {
   for(const [cx,cz,h,width,yaw] of falls) {
     const pt=(u,f) => {
       const speed=f*1.8-.33;
-      const x=u*width*(1+.28*speed)+.26*f*noise(u*5.,f*1.61)+.15*sin(f*3.+u*10.);
-      const z=speed*1.23+.33*noise(7*u,4*f)+.265*sin(u*16.);
+      const x=u*width*(1+.28*speed)+.52*f*noise(u*5.,f*1.61)+.15*sin(f*3.+u*10.);
+      const z=speed*1.23+.33*noise(7*u,4*f)+.335*sin(u*16.)+.48*f*f*noise(u*11.,f*.54);
       const y=h*(1-max(0,speed/1.38)**2)+.14*noise(11*u,6*f);
       return [cx+cos(yaw)*x+sin(yaw)*z,y,cz-sin(yaw)*x+cos(yaw)*z,u+.5,f];
     };

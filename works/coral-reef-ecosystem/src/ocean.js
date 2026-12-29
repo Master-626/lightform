@@ -102,7 +102,8 @@ void main(){
   bool openWater=d>79.96;
   vec3 p=eye+rd*dist;
   vec3 col;
-  if(!openWater)col=texture(scene,uv).rgb*ambientOcclusion(d);
+  vec4 material=texture(scene,uv);
+  if(!openWater)col=material.rgb*ambientOcclusion(d);
   else if(p.y>sea-.01)col=surface(rd,p);
   else col=vec3(.0,.054,.114);
   float mu=max(0.,dot(rd,light));
@@ -111,18 +112,21 @@ void main(){
   vec3 transmit=exp(-max(dist-2.12,0.)*absorb);
   float rising=smoothstep(-.221,.701,rd.y);
   float sunward=glow*(.87+.3*rising);
-  vec3 deep=mix(vec3(.003,.061,.161),vec3(.009,.251,.467),rising);
-  deep+=vec3(.014,.235,.172)*sunward;
+  vec3 deep=mix(vec3(.0015,.042,.164),vec3(.005,.226,.529),rising);
+  deep+=vec3(.011,.296,.169)*sunward;
   deep=mix(deep,deep*vec3(1.88,.99,.681)+vec3(.083,.031,.0)*rising,gold);
-  float medium=1.-exp(-max(dist-1.89,0.)*.079);
+  float medium=1.-exp(-max(dist-1.89,0.)*.071);
   vec2 shafts=texture(volume,uv).rg;
-  vec3 lightColor=mix(vec3(.316,.92,1.01),vec3(1.88,.95,.311),gold);
+  vec3 lightColor=mix(vec3(.316,.92,1.01),vec3(2.11,.916,.243),gold);
   vec3 fog=deep*(medium*(.77+.42*shafts.y));
-  fog+=lightColor*shafts.x*(.112+.87*rising)*smoothstep(1.,9.,dist);
+  fog+=lightColor*shafts.x*(.094+1.12*rising)*smoothstep(1.,9.,dist);
   fog+=sunshine()*(.025*glow+.43*pow(mu,106.)+2.45*pow(mu,294.))*medium;
   if(openWater&&p.y>sea-.01)fog*=1.-smoothstep(.35,.83,rd.y)*.73;
   float zenith=smoothstep(.73,.98,forward.y);
   fog*=1.-zenith*(.69-.53*glow);
+  // Thin fins and shell edges need a little local contrast in sun shafts.
+  // Fade the adjustment out for distant fish so they still fall into blue.
+  if(!openWater)fog*=mix(material.a,1.,smoothstep(5.,18.,dist));
   col=col*transmit+fog;
   frag=vec4(col,1.);
 }`
@@ -223,7 +227,7 @@ void main(){
     +texture(glow3,uv).rgb*.24+texture(glow4,uv).rgb*.3;
   col+=bloom*.276;
   vec2 q=uv*2.-1.;
-  col*=1.045*(1.-.206*dot(q,q));
+  col*=1.051*(1.-.249*dot(q,q));
   col=filmic(max(col,vec3(0.)));
   col=mix(vec3(lum(col)),col,1.105);
   col=pow(max(vec3(.00015),col),vec3(.468));

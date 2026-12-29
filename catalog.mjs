@@ -479,6 +479,54 @@ export const works = [
       ['1 – 4', 'Switch view'],
     ],
   },
+  {
+    slug: 'rage-tower-duel',
+    name: 'Steady Hands · 绝不手抖',
+    theme: 'Play',
+    medium: 'Precision stacking duel',
+    stills: ['desktop', 'title', 'gameplay', 'duel'],
+    alt: 'A precarious stack of swaying pastel blocks towering into the sky.',
+    description:
+      'Drop swaying blocks onto an increasingly unstable tower in solo endurance or split-screen 2-player duel. Every millimeter of overhang shifts the center of mass until the whole stack tips.',
+    techniques: ['Rigid-body balance', 'Procedural sound', '2P split-screen'],
+    controls: [
+      ['Tap / Space', 'Drop the block'],
+      ['A / L', '2-player duel drop'],
+      ['R', 'Restart'],
+    ],
+  },
+  {
+    slug: 'rage-glass-bridge',
+    name: 'Glass Bridge · 心跳玻璃桥',
+    theme: 'Play',
+    medium: 'High-altitude glass stepping game',
+    stills: ['desktop', 'title', 'gameplay', 'duel'],
+    alt: 'A neon-lit glass bridge suspended above a glowing night skyline.',
+    description:
+      'Leap across twin glass panels high above a neon skyline where half the panes shatter on impact. Read subtle reflection cues, survive sudden gusts, or race a rival across the bridge.',
+    techniques: ['Shatter physics', 'Dynamic reflections', '2P race mode'],
+    controls: [
+      ['Left / Right', 'Jump to left or right pane'],
+      ['Tap pane', 'Jump on touch'],
+      ['R', 'Restart'],
+    ],
+  },
+  {
+    slug: 'rage-slingshot-island',
+    name: 'Sky Island · 弹飞你！浮空岛大乱斗',
+    theme: 'Play',
+    medium: 'Floating-island slingshot brawler',
+    stills: ['desktop', 'title', 'gameplay', 'duel'],
+    alt: 'Stylized characters launching across a floating sky island arena.',
+    description:
+      'Pull back, aim and fling rivals off a shrinking floating island in rapid-fire physics brawls. Chain knockbacks, ride rebound bumpers and hold the high ground in solo or 2-player clashes.',
+    techniques: ['Slingshot physics', 'Knockback impulses', '2P local brawl'],
+    controls: [
+      ['Drag & release', 'Aim and launch'],
+      ['2P mode', 'Alternating or split controls'],
+      ['R', 'Restart'],
+    ],
+  },
 ]
 
 export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss']

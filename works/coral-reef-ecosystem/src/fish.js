@@ -11,9 +11,9 @@ vec4 velocityAt(ivec2 uv){return uintBitsToFloat(texelFetch(velocities,uv,0));}
 float hash(float x){return fract(sin(x*14.317+8.119)*7314.18);}
 float sizeOf(int id){
   float s=hash(float(id)+42.);
-  if(id<192)return .51+.431*s;
+  if(id<192)return .51+.43*s;
   if(id<320)return .44+.377*s;
-  if(id<384)return .19+.223*s;
+  if(id<384)return .172+.201*s;
   if(id<448)return .43+.55*s;
   if(id<498)return .276+.33*s;
   if(id<506)return .64+.39*s;
@@ -30,6 +30,7 @@ int species(int id){
 `
 const simulation=cameraGLSL+behaviour+`
 uniform float dt,reset;
+uniform vec3 swimmer;
 uniform vec4 predator,rocks[17];
 
 layout(location=0) out uvec4 outP;
@@ -42,7 +43,7 @@ vec3 route(int id,float t){
   if(id<192){
     float a=t*.147+u*2.18;
     float r=1.-u*u*2.09;
-    return vec3(7.55*sin(a),5.61+1.17*sin(a*2.3+.44)+q.y*2.16*r,-5.24+4.12*cos(a)+q.z*3.4*r);
+    return vec3(7.55*sin(a),5.78+1.12*sin(a*2.61+.44)+q.y*2.17*r,-4.92+4.01*cos(a)+q.z*3.06*r);
   }
   if(id<320){
     float a=-t*.154+u*2.56-.55;
@@ -65,9 +66,9 @@ vec3 route(int id,float t){
     return vec3(4.*sin(a),2.95+.76*cos(a*2.32)+q.y*1.41,-.63+3.5*cos(a)+q.z*2.8);
   }
   int k=id-506;
-  float offset=k==0?-.622:k==1?-.22:k==2?.401:k==3?1.75:k==4?3.85:2.84;
+  float offset=k==0?-.567:k==1?-.22:k==2?.401:k==3?1.75:k==4?3.85:2.84;
   float a=t*.184+offset;
-  float y=k==0?3.96:k==1?3.08:k==2?3.65:k==3?4.24:k==4?4.33:2.7;
+  float y=k==0?3.62:k==1?3.08:k==2?3.65:k==3?4.24:k==4?4.33:2.7;
   if(k==2){
     a=.569-t*.177;
     return vec3(4.24*sin(a),y+.28+.21*sin(t*.84),.72+3.07*cos(a));
@@ -96,7 +97,7 @@ void main(){
     float d2=dot(d,d);
     if(d2>4.||i==id)continue;
     float dist=sqrt(d2+.00001);
-    float comfort=.375*(len+other.w);
+    float comfort=.437*(len+other.w);
     separation-=d*(max(0.,comfort-dist)/(comfort*dist));
     if(species(i)==species(id)){
       float w=max(0.,1.-dist*.5);
@@ -105,7 +106,18 @@ void main(){
       sum+=w;
     }
   }
-  vec3 steer=(align*1.37+cohesion*.51)/max(sum,1.)+separation*2.9;
+  if(reset<-.5) {
+    // Relax overlaps at the seeded guide points before drawing the first
+    // frame. Keep the velocity tangent to the school and do not advance time.
+    vec3 axis=p-swimmer;
+    float gap=length(axis);
+    vec3 clear=axis*(max(0.,2.05-gap)/max(gap,.001));
+    p+=.29*len*separation+.61*clear;
+    outP=floatBitsToUint(vec4(p,len));
+    outV=floatBitsToUint(vel);
+    return;
+  }
+  vec3 steer=(align*1.37+cohesion*.51)/max(sum,1.)+separation*3.74;
   vec3 flow=drift-v;
   steer+=flow*1.54+1.14*(center-p)/max(1.,length(center-p)*.45);
   steer+=vec3(.06,.157,.152)*sin(float(id)*4.83+time*1.67);
@@ -118,6 +130,8 @@ void main(){
     steer+=n*(max(0.,1.14-l)*9./max(l,.01));
   }
   steer.y+=max(0.,.96-p.y)*4.-max(0.,p.y-9.32)*5.;
+  vec3 away=p+v*.23-swimmer;
+  steer+=away*(max(0.,2.19-length(away))*4.89/max(.15,length(away)));
   vec3 off=p-eye;
   vec3 fromRay=off-predator.xyz*max(0.,dot(off,predator.xyz));
   float r=length(fromRay);
@@ -139,7 +153,7 @@ function anatomy(){
     [.015,.166,.084],[.136,.164,.086],[.235,.128,.074],[.31,.09,.054],
     [.364,.052,.035],[.418,.021,.023],[.442,.001,.001]
   ]
-  const n=10
+  const n=14
   for(let j=0;j<stations.length;j++){
     const [x,y,z]=stations[j]
     const prev=stations[Math.max(0,j-1)],next=stations[Math.min(stations.length-1,j+1)]
@@ -161,8 +175,8 @@ function anatomy(){
     }
   }
   fin(1,[[-.299,0],[-.338,.041],[-.526,.151],[-.584,.162],[-.571,.139],[-.483,.049],[-.464,0],[-.483,-.049],[-.57,-.136],[-.584,-.162],[-.526,-.151],[-.338,-.041]])
-  fin(2,[[.115,.12],[.124,.153],[.061,.23],[-.093,.206],[-.246,.101],[-.294,.068],[-.18,.076],[-.06,.113]])
-  fin(3,[[.048,-.1],[-.005,-.16],[-.176,-.211],[-.275,-.098],[-.298,-.062],[-.093,-.093]])
+  fin(2,[[.115,.12],[.124,.153],[.081,.211],[.048,.218],[-.016,.216],[-.082,.204],[-.174,.16],[-.246,.101],[-.294,.068],[-.18,.076],[-.06,.113]])
+  fin(3,[[.048,-.1],[-.005,-.16],[-.106,-.19],[-.169,-.196],[-.212,-.171],[-.275,-.098],[-.298,-.062],[-.093,-.093]])
   // The dorsal streamer is a bent ribbon. Triangle fans fill in the trailing curve.
   const pennant=[[.026,.131,.117],[.04,.221,.099],[.022,.287,.072],[-.047,.344,.051],
     [-.156,.394,.031],[-.31,.423,.017],[-.48,.43,.008],[-.688,.404,.001]]
@@ -199,7 +213,18 @@ void main(){
   float height=kind==0?.698:kind==1?.94:kind==4?1.31:1.18;
   local=pos;
   vec3 q=pos;
-  if(fin==4)q.y+=(.019-.044*q.x)*sin(beat*.47+q.x*6.);
+  if(fin==4){
+    q.x+=.132*smoothstep(.31,.46,q.y);
+    q.y+=(.018-.027*q.x)*sin(beat*.47+q.x*6.);
+  }
+  if(kind==0 && (fin==2||fin==3)){
+    q.y*=.88;
+    q.x-=.084*smoothstep(.13,.21,abs(pos.y));
+  }
+  if(kind==4 && fin==0){
+    q.y+=.013*smoothstep(.298,.39,q.x);
+    q.x+=.036*smoothstep(.31,.4,q.x);
+  }
   if(fin==1&&kind!=0&&kind!=4){
     q.x+=.074*max(0.,(-pos.x-.32)*3.7);
     q.y*=.69;
@@ -238,10 +263,10 @@ void main(){
   float back=smoothstep(-.084,.092,y);
   vec3 c;
   if(kind==0){
-    c=mix(vec3(.64,.839,.92),vec3(.019,.132,.264),back);
+    c=mix(vec3(.64,.839,.92),vec3(.002,.044,.18),back);
     c=mix(c,vec3(.14,.724,1.03),stripe(y-.021+x*x*.21,.014));
-    c=mix(c,lemon,stripe(y-.073+x*x*.41,.011)*(1.-smoothstep(.24,.29,x)));
-    if(fin>0)c=fin==1?mix(lemon,vec3(.19,.32,.36),seed*.8):vec3(.14,.34,.44);
+    c=mix(c,lemon,stripe(y-.073+x*x*.41,.015)*(1.-smoothstep(.24,.29,x)));
+    if(fin>0)c=fin==1?mix(lemon,vec3(.19,.32,.36),seed*.56):vec3(.14,.34,.44);
   }else if(kind==1){
     c=mix(vec3(1.52,.51,.069),vec3(.85,.043,.024),back);
     c=mix(c,vec3(1.37,.073,.35),seed*.45);
@@ -280,10 +305,20 @@ void main(){
     scales.x+=.5*mod(floor(scales.y),2.);
     vec2 cell=fract(scales)-.5;
     float fleck=smoothstep(.32,.52,length(cell))*smoothstep(.1,.5,cell.x);
-    c*=.944+fleck*.227;
+    float filterScale=1.-smoothstep(.007,.024,fwidth(x)+fwidth(y));
+    c*=1.+(fleck-.17)*.47*filterScale;
+    // Iridescent lateral line and a cooler shadow beneath each gill plate.
+    float line=y+.033+.68*x*x;
+    if(kind==0)c+=vec3(.06,.165,.19)*stripe(line,.006)*(1.-smoothstep(.25,.37,-x));
+    c*=1.-.31*stripe(x-.159+1.94*y*y,.014)*stripe(y,.092);
     shine*=.81+fleck*.86;
   }else{
-    c*=.83+.1*cos(atan(y,x+.31)*69.);
+    vec2 pivot=fin==5?vec2(.148,.01):fin==1?vec2(-.302,0.):vec2(.107,0.);
+    float angle=atan(y-pivot.y,x-pivot.x);
+    float rays=cos(angle*54.)*(1.-smoothstep(.028,.079,fwidth(angle)));
+    float edge=fin==1?smoothstep(.49,.59,-x):smoothstep(.146,.216,abs(y));
+    c*=.68+.239*rays+.22*edge;
+    if(fin!=4)c+=vec3(.069,.118,.125)*edge;
   }
   float l=clamp(dot(n,light),0.,1.);
   float ca=caustic(p);
@@ -303,10 +338,10 @@ void main(){
   if(kind!=0)lit+=c*vec3(.113,.074,.039)*(.49+ca+.72*gold);
   if(kind==0){
     float flash=pow(max(0.,sin(seed*62.1+time*1.46)),6.);
-    lit+=c*vec3(.56,1.,1.15)*flash*(.39+bounce);
-    lit*=.322+.731*smoothstep(.0,.77,side);
+    lit+=c*vec3(.44,.67,.71)*flash*(.32+bounce);
+    lit*=.22+(.51+.46*seed)*smoothstep(.0,.82,side);
   }
-  frag=vec4(lit,1.);
+  frag=vec4(lit,kind==0?.44:.62);
 }`
 
 export function shoals(){
@@ -319,12 +354,15 @@ export function shoals(){
   let a=state(),b=state()
   const rocks=sites.flat()
   return {
-    advance({eye,time,predator},dt,reset=false){
+    advance({eye,time,predator,swimmer},dt,reset=false){
       gl.disable(gl.DEPTH_TEST)
-      bind(b)
-      step({eye,time,dt,reset:+reset,rocks,predator},{positions:a.colors[0],velocities:a.colors[1]})
-      screen()
-      ;[a,b]=[b,a]
+      const passes=reset?[1,-1,-1,-1,-1]:[0]
+      for(const phase of passes){
+        bind(b)
+        step({eye,time,swimmer,dt,reset:phase,rocks,predator},{positions:a.colors[0],velocities:a.colors[1]})
+        screen()
+        ;[a,b]=[b,a]
+      }
     },
     draw(cam,tides){
       drawFish(cam,{positions:a.colors[0],velocities:a.colors[1],tides})

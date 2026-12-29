@@ -1,4 +1,4 @@
-[![Lightform — 28 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
+[![Lightform — 31 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
 
 # Lightform
 
@@ -41,6 +41,7 @@ Select a picture for its short clip or a title for the standalone demo folder. E
 | :---: | :---: | :---: | :---: |
 | ![2.5D platformer](works/painterly-25d/previews/poster.webp) | ![Planetary atmospheres](works/planet-atmosphere/previews/poster.webp) | ![Miniature diorama](works/diorama/previews/poster.webp) | ![Fractal canyon](works/fractal-canyon/previews/poster.webp) |
 | **[25 · Solar Drift](works/game/)** | **[26 · Polaris](works/aurora-glacier-fjord/)** | **[27 · Bamboo Veil](works/ancient-bamboo-mist/)** | **[28 · Helion](works/dyson-ring-megastructure/)** |
+| **[29 · Steady Hands](works/rage-tower-duel/)** | **[30 · Glass Bridge](works/rage-glass-bridge/)** | **[31 · Sky Island](works/rage-slingshot-island/)** | |
 | :---: | :---: | :---: | :---: |
 | ![Hover racing](works/game/previews/poster.webp) | ![Aurora over an Arctic fjord](works/aurora-glacier-fjord/previews/poster.webp) | ![Misty bamboo valley](works/ancient-bamboo-mist/previews/poster.webp) | ![Orbital Dyson ring](works/dyson-ring-megastructure/previews/poster.webp) |
 

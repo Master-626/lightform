@@ -128,6 +128,8 @@ export async function renderer(canvas) {
   const liquid=program(effects.jetVertex,effects.jet);
   const plume=program(scene.screen,effects.ashColumn);
   const steam=program(effects.particleVertex,effects.steam);
+  const discharge=program(effects.arcVertex,effects.arcFrag);
+  const leaders=mesh(effects.leaders(),[3,3,2],null,true);
   const hot=program(effects.particleVertex,effects.spark);
   const {smoke,sparks}=effects.particles();
   const mists=mesh(smoke,[3,2,4],null,true);
@@ -191,6 +193,7 @@ export async function renderer(canvas) {
     plume(u); triangle();
     steam(u); mists();
     gl.blendFunc(gl.ONE,gl.ONE);
+    if(u.night>.82) {discharge(u); leaders();}
     hot(u); fire();
     gl.disable(gl.BLEND);
     gl.depthMask(true);
