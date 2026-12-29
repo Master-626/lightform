@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Polaris — Arctic Fjord</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#061527">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="fjord" tabindex="0" aria-label="Interactive Arctic fjord. Drag to orbit, scroll to zoom and use keys 1 to 4 to change the preset."></canvas>
+  <div id="hud">
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 42 42" aria-hidden="true">
+          <path fill="currentColor" d="M21 0 24 15 39 21 24 25 21 42 18 25 3 21 18 17Z"/>
+          <path fill="#aaffea" d="M21 0 21 21 18 17ZM21 42 21 21 24 25ZM3 21H21L18 25ZM39 21H21L24 15Z"/>
+          <path fill="currentColor" d="M7 7 17 13 15 16ZM35 35 25 29 27 26ZM7 35 14 26 17 28ZM35 7 28 15 25 13Z"/>
+        </svg>
+        Polaris
+      </div>
+      <nav aria-label="Playback and display">
+        <button class="circle" id="play" aria-label="Pause" data-tip="Pause · Space">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="pause-icon" fill="currentColor" stroke="none" d="M5.8 5a1 1 0 0 1 1-1H9a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6.8a1 1 0 0 1-1-1ZM14 5a1 1 0 0 1 1-1h2.2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H15a1 1 0 0 1-1-1Z"/>
+            <path id="play-icon" fill="currentColor" d="M7 4.8 19 12 7 19.2Z"/>
+          </svg>
+        </button>
+        <button class="circle" id="capture" aria-label="Save screenshot" data-tip="Save PNG · P">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 4h6l1.75 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3.25Z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+        </button>
+        <button class="circle" id="tune" aria-label="View settings" aria-expanded="false" aria-controls="settings" data-tip="View settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h3m5 0h10M3 17h10m5 0h3"/>
+            <circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/>
+          </svg>
+        </button>
+        <button class="circle" id="fullscreen" aria-label="Full screen" data-tip="Full screen · F">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path id="expand" d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>
+            <path id="shrink" d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/>
+          </svg>
+        </button>
+      </nav>
+    </header>
+    <section id="settings" hidden aria-label="View settings">
+      <div class="panel-title">View settings
+        <button id="close" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div class="row">
+        <span>Camera</span>
+        <div class="choices" role="group" aria-label="Camera">
+          <button id="orbit" aria-pressed="true">Orbit</button>
+          <button id="fly" aria-pressed="false">Fly</button>
+        </div>
+      </div>
+      <div class="row">
+        <label for="quality">Quality</label>
+        <select id="quality">
+          <option value="auto">Adaptive</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="light">Aurora</label><output for="light" id="light-value">100%</output>
+      </div>
+      <input id="light" type="range" min="0" max="200" step="5" value="100">
+      <div class="row">
+        <label for="speed">Motion</label><output for="speed" id="speed-value">1×</output>
+      </div>
+      <input id="speed" type="range" min="25" max="200" step="25" value="100">
+      <p id="howto"></p>
+      <div class="actions">
+        <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.7 11a8.5 8.5 0 1 1 1.5 6"/></svg>Reset view</button>
+        <button id="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M9.4 5.5Q17 3.8 22 12l-3 4M6 7q-3 2-4 5 5 8 13 6.5m-6-9a4 4 0 0 0 5.5 5.5"/></svg>Hide UI</button>
+      </div>
+    </section>
+    <footer>
+      <section class="caption" aria-label="Current preset">
+        <div class="eyebrow"><span></span>Preset <b id="number">01</b><em>/</em>04</div>
+        <h1 aria-live="polite" id="title">Emerald Curtain</h1>
+        <div class="hints">
+          <span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="1.5" width="12" height="17" rx="6"/><path d="M10 5v3"/></svg>
+            <span id="drag">Drag to orbit</span>
+          </span>
+          <span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 6 4-4 4 4M6 14l4 4 4-4M10 3v14"/></svg>
+            <span id="wheel">Scroll to zoom</span>
+          </span>
+          <button id="h-key"><kbd>H</kbd> Hide UI</button>
+        </div>
+      </section>
+      <div class="strip" role="group" id="presets" aria-label="Scene presets"></div>
+    </footer>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <p id="error" role="alert" hidden>This scene requires WebGL2. Please enable hardware acceleration and reload.</p>
+  <script src="js/world.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/materials.js"></script>
+  <script src="js/pipeline.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -427,6 +427,58 @@ export const works = [
       ['P', 'Pause or resume'],
     ],
   },
+  {
+    slug: 'aurora-glacier-fjord',
+    name: 'Polaris',
+    theme: 'Nature',
+    medium: 'Aurora over an Arctic fjord',
+    stills: ['emerald-curtain', 'solar-storm', 'icebergs', 'polar-dawn'],
+    alt: 'A green aurora curtain reflected in an Arctic fjord beneath a crescent moon.',
+    description:
+      'Watch green and violet aurora curtains fold behind the moon over a frozen fjord. Drift past blue icebergs, fly above the glacier, or wait for polar dawn to soften the sky.',
+    techniques: ['Aurora curtains', 'Planar reflections', 'Subsurface ice lighting'],
+    controls: [
+      ['Drag', 'Orbit or look around'],
+      ['C', 'Switch between Orbit and Fly'],
+      ['W A S D', 'Fly through the fjord'],
+      ['1 – 4', 'Switch view'],
+    ],
+  },
+  {
+    slug: 'ancient-bamboo-mist',
+    name: 'Bamboo Veil',
+    theme: 'Worlds',
+    medium: 'Misty bamboo valley',
+    stills: ['morning', 'golden', 'dusk', 'ink'],
+    alt: 'Morning sun over a bamboo grove, an arched bridge and a mountain pagoda.',
+    description:
+      'Follow a stone path through bamboo, cross a vermilion bridge and watch lanterns rise above the mountain temple. Stay for golden wind at dusk, or turn the whole valley into an ink-wash scroll.',
+    techniques: ['Procedural bamboo', 'Wind animation', 'Volumetric mist'],
+    controls: [
+      ['Drag', 'Orbit'],
+      ['Scroll', 'Zoom'],
+      ['T', 'Start a guided tour'],
+      ['1 – 4', 'Switch view'],
+    ],
+  },
+  {
+    slug: 'dyson-ring-megastructure',
+    name: 'Helion',
+    theme: 'Space',
+    medium: 'Orbital Dyson ring',
+    stills: ['eclipse', 'rim-flyby', 'interior', 'panorama'],
+    low: 'eco',
+    alt: 'Starlight passing through the illuminated trusses of a vast orbital ring.',
+    description:
+      'Circle a star enclosed by a rotating ring of inhabited decks, transit rails and solar collectors. Watch the rim eclipse the corona, follow convoys along the interior horizon, or pull back to see the whole orbit.',
+    techniques: ['Instanced architecture', 'Volumetric light shafts', 'Procedural star'],
+    controls: [
+      ['Drag', 'Orbit or look around'],
+      ['Scroll', 'Zoom'],
+      ['F', 'Switch between Orbit and Fly'],
+      ['1 – 4', 'Switch view'],
+    ],
+  },
 ]
 
 export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss']

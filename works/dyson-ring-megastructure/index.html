@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#060a11">
+  <title>Helion — Orbital Dyson Ring</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="src/interface.css">
+</head>
+<body>
+  <canvas id="scene" tabindex="0" aria-label="Interactive Dyson ring around a G-type star. Drag to turn the camera. Press question mark for controls."></canvas>
+  <div id="interface">
+    <header>
+      <div class="brand">
+        <svg class="emblem" viewBox="0 0 48 48" aria-hidden="true">
+          <g transform="rotate(-28 24 24)">
+            <path d="M9 22 A15.3 15.3 0 0 1 39 22 M9 26 A15.3 15.3 0 0 0 39 26" stroke-width="1.5"/>
+            <circle cx="24" cy="24" r="9" fill="currentColor" stroke="none"/>
+            <path d="M39 20 C50 22 50 26 39 27 Q24 30 9 27 C-2 26 -2 22 9 20" stroke-width="1.6"/>
+            <path d="M10 24 Q24 27 38 24" stroke="#141414" stroke-width="2.6"/>
+            <circle cx="39.2" cy="20" r="1.9" fill="currentColor" stroke="none"/>
+          </g>
+        </svg>
+        <h1>Helion<span>Dyson Ring</span></h1>
+      </div>
+      <div class="tools">
+        <div class="modes glass" role="group" aria-label="Camera mode">
+          <button id="orbit" aria-pressed="true" title="Orbit camera (F)">
+            <svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10.6" ry="4.8" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/><path d="M6 5a9 9 0 0 1 11-1m1 15a9 9 0 0 1-11 1"/></svg>
+            <span>Orbit</span>
+          </button>
+          <button id="fly" aria-pressed="false" title="Fly camera (F)">
+            <svg viewBox="0 0 24 24"><path d="m21 3-7.4 18-2.7-7.9L3 10.4Z M11 13l10-10"/></svg><span>Fly</span>
+          </button>
+        </div>
+        <div class="actions glass" role="group" aria-label="Scene controls">
+          <button id="play" title="Pause (Space)" aria-label="Pause">
+            <svg class="playing" viewBox="0 0 24 24" fill="currentColor" style="stroke:none;fill:currentColor"><rect x="6" y="4" width="4" height="16" rx="1.1"/><rect x="14" y="4" width="4" height="16" rx="1.1"/></svg>
+            <svg class="paused" viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 4 20 12 6.5 20Z"/></svg>
+          </button>
+          <button id="capture" title="Download PNG (P)" aria-label="Download PNG">
+            <svg viewBox="0 0 24 24"><path d="M2 8a2 2 0 0 1 2-2h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.6" r="4"/></svg>
+          </button>
+          <button id="tune" title="Scene settings" aria-label="Scene settings" aria-controls="settings" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><path d="M3 6h8m4 0h6M3 12h3m4 0h11M3 18h10m4 0h4"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="15" cy="18" r="2"/></svg>
+          </button>
+          <button id="help" title="Controls (?)" aria-label="Controls" aria-controls="guide" aria-expanded="false">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9a2.8 2.8 0 1 1 4.7 2c-1.1.9-2 1.1-2 2.7m0 3.3v.2"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <footer>
+      <nav class="glass" aria-label="Camera presets">
+        <button data-view="0" aria-label="Solar Corona Eclipse" title="Solar Corona Eclipse (1)" aria-pressed="true">
+          <svg viewBox="0 0 42 30"><path d="M11 18a10 10 0 1 1 20-7M13 21a10 10 0 0 0 18-6M3 22 39 9M3 25l36-13M20 1v2M7 9l2 1m23-5 1-1M9 15H6"/></svg>
+          <span>Solar Corona Eclipse</span><b>Eclipse</b>
+        </button>
+        <button data-view="1" aria-label="Ring Rim Flyby" title="Ring Rim Flyby (2)" aria-pressed="false">
+          <svg viewBox="0 0 42 30"><path d="M23 27C6 19 1 6 14 6c7 0 16 4 23 9M16 27C1 18 0 6 12 6M30 27q-29-18-14-18 7 0 20 8M9 11l7 1m-3 6 7 1m-1 5h7"/><circle cx="29" cy="7" r="2.4"/></svg>
+          <span>Ring Rim Flyby</span><b>Flyby</b>
+        </button>
+        <button data-view="2" aria-label="Interior Horizon" title="Interior Horizon (3)" aria-pressed="false">
+          <svg viewBox="0 0 42 30"><path d="M3 19q18-5 36 0M11 15.5a9 9 0 1 1 18 0M5 23q16-4 32 0M19 26l10-9-4 10M9 11H5m27-1h4"/></svg>
+          <span>Interior Horizon</span><b>Horizon</b>
+        </button>
+        <button data-view="3" aria-label="Deep Space Panorama" title="Deep Space Panorama (4)" aria-pressed="false">
+          <svg viewBox="0 0 42 30"><g transform="rotate(20 21 15)"><ellipse cx="21" cy="15" rx="18.7" ry="8"/><ellipse cx="21" cy="14" rx="18.5" ry="6.6"/><circle cx="21" cy="14" r="3.5"/></g><path d="M34 4v4m-2-2h4"/></svg>
+          <span>Deep Space Panorama</span><b>Panorama</b>
+        </button>
+      </nav>
+      <div class="hints">
+        <span id="movement">Drag to orbit</span><i></i><span id="wheel">Scroll to zoom</span><i></i>
+        <button id="hide"><kbd>H</kbd> Hide UI</button><i></i>
+        <button id="saveHint"><kbd>P</kbd> Screenshot</button>
+      </div>
+    </footer>
+    <section id="settings" class="panel glass" aria-label="Scene settings" hidden>
+      <div class="panel-head"><h2>Scene settings</h2><button class="close" aria-label="Close settings">×</button></div>
+      <div class="line"><label for="quality">Quality</label><select id="quality">
+        <option value="auto">Adaptive</option><option value="eco">Economy</option><option value="high">High</option><option value="ultra">Ultra</option>
+      </select></div>
+      <div class="line"><label for="speed">Time scale</label><select id="speed">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+      </select></div>
+      <hr>
+      <div id="sliders"></div>
+      <div class="line"><label for="traffic">Fleet trails</label><input type="checkbox" id="traffic" checked></div>
+      <hr>
+      <div class="line"><span id="resolution"></span><button id="defaults">Reset settings</button></div>
+    </section>
+    <section id="guide" class="panel glass" aria-label="Controls" hidden>
+      <div class="panel-head"><h2>Controls</h2><button class="close" aria-label="Close controls">×</button></div>
+      <dl>
+        <dt>Orbit or look around</dt><dd>Drag</dd>
+        <dt>Zoom or fly forward</dt><dd>Scroll / pinch</dd>
+        <dt>Switch camera mode</dt><dd>F</dd>
+        <dt>Fly and strafe</dt><dd>W A S D</dd>
+        <dt>Descend / rise</dt><dd>Q / E</dd>
+        <dt>Fly faster</dt><dd>Shift</dd>
+        <dt>Select preset</dt><dd>1 – 4</dd>
+        <dt>Reset camera</dt><dd>R</dd>
+        <dt>Pause / resume</dt><dd>Space</dd>
+        <dt>Save clean PNG</dt><dd>P</dd>
+        <dt>Hide / show UI</dt><dd>H</dd>
+        <dt>Restore hidden UI</dt><dd>Double tap</dd>
+      </dl>
+      <button id="home">Reset camera</button>
+    </section>
+  </div>
+  <div id="toast" class="glass" role="status" hidden></div>
+  <div id="message" role="alert" hidden></div>
+  <noscript>Helion needs JavaScript and WebGL2.</noscript>
+  <script src="src/world.js"></script>
+  <script src="src/shaders.js"></script>
+  <script src="src/renderer.js"></script>
+  <script src="src/camera.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

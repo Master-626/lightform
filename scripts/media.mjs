@@ -56,11 +56,13 @@ function covers() {
       join(tmp, i + '.png')
     )
   }
+  const cols = works.length <= 16 ? 4 : 5
+  const rows = Math.ceil(works.length / cols)
   const sheet = [
-    'tile=4x4',
-    'pad=2000:1480:42:138:0x0c0c0e',
+    'tile=' + cols + 'x' + rows,
+    'pad=' + (cols * 484 + 64) + ':' + (rows * 330 + 160) + ':42:138:0x0c0c0e',
     type('Lightform', 42, 28, 86, 'serif'),
-    type('INTERACTIVE EXHIBITION   /   16 WORKS', 'w-tw-46', 70, 19),
+    type('INTERACTIVE EXHIBITION   /   ' + works.length + ' WORKS', 'w-tw-46', 70, 19),
   ].join(',')
   ff('-i', join(tmp, '%d.png'), '-vf', sheet, ...jpeg, 'docs/contact-sheet.jpg')
 
@@ -73,7 +75,7 @@ function covers() {
   ].join(',')
   const og = [
     '[black][film]overlay=346:0:shortest=1',
-    type('OPEN SOURCE   /   16 WORKS', 69, 169, 17, 'mono', '0xffb488'),
+    type('OPEN SOURCE   /   ' + works.length + ' WORKS', 69, 169, 17, 'mono', '0xffb488'),
     type('Lightform', 60, 210, 159, 'serif'),
     type('Interactive rendering exhibition', 70, 414, 19),
   ].join(',')

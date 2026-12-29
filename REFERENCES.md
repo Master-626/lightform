@@ -17,7 +17,7 @@ The previous Lightform draft suggested grid and list views, a small theme vocabu
 
 ## Later additions
 
-Nine works joined the exhibition after the first sixteen. Each was designed after looking at public rendering projects on GitHub. They are references for technique and art direction. No third-party code, models, textures or fonts from these projects are bundled, except the notices already listed in the license section of the README.
+Twelve works joined the exhibition after the first sixteen. Each was designed after looking at public rendering projects on GitHub. They are references for technique and art direction. No third-party code, models, textures or fonts from these projects are bundled, except the notices already listed in the license section of the README.
 
 | Work | References consulted |
 | --- | --- |
@@ -30,3 +30,6 @@ Nine works joined the exhibition after the first sixteen. Each was designed afte
 | Caldera | [Filament](https://github.com/google/filament), [webgl-noise](https://github.com/stegu/webgl-noise), [Three.js](https://github.com/mrdoob/three.js) |
 | Pelagia | [Three.js GPU birds](https://github.com/mrdoob/three.js/blob/dev/examples/webgl_gpgpu_birds.html), [Ultra-Water](https://github.com/Humpalumps/Ultra-Water), [WebGL Water](https://github.com/evanw/webgl-water) |
 | Neon Fluid Arena | [WebGL Fluid Simulation](https://github.com/ant-design/WebGL-Fluid-Simulation), [regl](https://github.com/regl-project/regl), [Game Feel Lab](https://github.com/CodingQuests/godot-game-feel-lab) |
+| Polaris | [A-Starry-Sky](https://github.com/Dante83/A-Starry-Sky#enabling-aurora-borealis), [Erosion](https://github.com/ctkrug/erosion), [Three.js](https://github.com/mrdoob/three.js) |
+| Bamboo Veil | [Shan, Shui](https://github.com/LingDong-/shan-shui-inf#readme), [three-volumetric-pass](https://github.com/Ameobea/three-volumetric-pass#readme) |
+| Helion | [postprocessing](https://github.com/pmndrs/postprocessing), [webgl-noise](https://github.com/ashima/webgl-noise), [d3-geo](https://github.com/d3/d3-geo) |

@@ -1,10 +1,10 @@
-[![Lightform — 25 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
+[![Lightform — 28 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
 
 # Lightform
 
 **Live demo:** https://master-626.github.io/lightform/
 
-Orbit a spinning black hole, fly past a golden-hour summit or stir a cloud of glowing plankton. **Lightform** is an open-source exhibition of twenty-five interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
+Orbit a spinning black hole, fly past a golden-hour summit or stir a cloud of glowing plankton. **Lightform** is an open-source exhibition of twenty-eight interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
 
 [Contact sheet](docs/contact-sheet.jpg) · [32-second reel of the original collection](docs/reel.mp4) · [Design references](REFERENCES.md)
 
@@ -40,9 +40,9 @@ Select a picture for its short clip or a title for the standalone demo folder. E
 | **[21 · Emberveil](works/painterly-25d/)** | **[22 · Orbital](works/planet-atmosphere/)** | **[23 · Beacon Bay](works/diorama/)** | **[24 · Umbra](works/fractal-canyon/)** |
 | :---: | :---: | :---: | :---: |
 | ![2.5D platformer](works/painterly-25d/previews/poster.webp) | ![Planetary atmospheres](works/planet-atmosphere/previews/poster.webp) | ![Miniature diorama](works/diorama/previews/poster.webp) | ![Fractal canyon](works/fractal-canyon/previews/poster.webp) |
-| **[25 · Solar Drift](works/game/)** |
-| :---: |
-| ![Hover racing](works/game/previews/poster.webp) |
+| **[25 · Solar Drift](works/game/)** | **[26 · Polaris](works/aurora-glacier-fjord/)** | **[27 · Bamboo Veil](works/ancient-bamboo-mist/)** | **[28 · Helion](works/dyson-ring-megastructure/)** |
+| :---: | :---: | :---: | :---: |
+| ![Hover racing](works/game/previews/poster.webp) | ![Aurora over an Arctic fjord](works/aurora-glacier-fjord/previews/poster.webp) | ![Misty bamboo valley](works/ancient-bamboo-mist/previews/poster.webp) | ![Orbital Dyson ring](works/dyson-ring-megastructure/previews/poster.webp) |
 
 The canyon flight keeps its original title *Umbra*. The newer spinning black hole is listed as **Kerr Umbra**, and the earlier black-hole simulator is listed by its first preset, **Event Horizon**.
 
@@ -51,7 +51,7 @@ The canyon flight keeps its original title *Umbra*. The newer spinning black hol
 - **Browse** by theme, switch between grid and list, or choose **Random work**. Hover or focus a thumbnail to play its muted clip. Select it to load the live demo.
 - **Navigate** with the arrow keys. Press Enter on a selection, R for a random work, Esc to return and ? for a guide. Click inside a live scene to use its own controls. Click outside to return keyboard focus to Lightform.
 - **Enlarge** a still and use the arrow keys to compare views. **Fullscreen** expands the interactive scene. **Open demo** opens it by itself.
-- **Performance** restarts the current demo with a lighter rendering budget. Save any work first. The setting stays in the browser. It passes `quality=low` to most works, `quality=economy` to Umbra and `quality=draft` to Caustica. Switching it off restores the renderer’s default.
+- **Performance** restarts the current demo with a lighter rendering budget. Save any work first. The setting stays in the browser. It passes `quality=low` to most works, `quality=economy` to Umbra, `quality=draft` to Caustica and `quality=eco` to Helion. Switching it off restores the renderer’s default.
 - **Reduced motion** keeps the exhibition still until you start a film or a demo. Individual demos have their own playback settings.
 
 ## Inside the renderers
@@ -65,6 +65,7 @@ The canyon flight keeps its original title *Umbra*. The newer spinning black hol
 | Simulation | [Cloth constraints](works/cloth-softbody/src/physics.js), [fluid advection](works/ink-fluid/js/fluid.js), [spectral waves](works/ocean/shaders/fft.glsl) |
 | Procedural worlds | [Canyon distance fields](works/fractal-canyon/shaders/world.glsl), [city generation](works/dusk-city/src/city.js), [miniature architecture](works/diorama/src/architecture.js) |
 | Animation and play | [GPU particles](works/particle-sculpture/js/renderer.js), [layered landscapes](works/painterly-25d/js/landscape.js), [race camera](works/game/src/camera.js) |
+| Auroras, bamboo and orbital structures | [Aurora curtains](works/aurora-glacier-fjord/js/sky.js), [bamboo valley](works/ancient-bamboo-mist/src/garden.js), [Dyson ring](works/dyson-ring-megastructure/src/world.js) |
 
 ## GitHub Pages
 

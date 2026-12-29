@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Bamboo Veil · A WebGL Mountain Sanctuary</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#112523">
+  <meta name="description" content="Fly through a painted mountain valley, from the morning mist to a sky of floating lanterns.">
+  <link rel="icon" href="seal.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="src/garden.js"></script>
+  <script defer src="src/shaders.js"></script>
+  <script defer src="src/renderer.js"></script>
+  <script defer src="src/scenes.js"></script>
+  <script defer src="src/controls.js"></script>
+</head>
+<body>
+  <canvas id="valley" tabindex="0" aria-label="Interactive bamboo valley. Drag to orbit, scroll to zoom, press F to fly or R to reset."></canvas>
+  <div id="start" role="status"><img src="seal.svg" width="47" height="51" alt=""><span>Entering the valley…</span></div>
+  <noscript>Enable JavaScript to explore the valley.</noscript>
+  <div id="interface" hidden>
+    <header>
+      <div class="signature">
+        <img src="seal.svg" alt="" width="39" height="44">
+        <h1>Bamboo Veil</h1>
+      </div>
+      <div class="tools" role="group" aria-label="Playback and display">
+        <button id="pause" class="circle" data-tip="Pause · Space" aria-label="Pause animation">
+          <svg viewBox="0 0 24 24"><path id="playShape" d="M8.2 5.7v12.6m7.6-12.6v12.6" stroke-width="2.7"/></svg>
+        </button>
+        <button id="photo" class="circle" data-tip="Save image · P" aria-label="Save image">
+          <svg viewBox="0 0 24 24"><path d="M4 7h3.2L9 4h6l1.8 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <button id="tune" class="circle" data-tip="Scene settings" aria-label="Scene settings" aria-expanded="false" aria-controls="settings">
+          <svg viewBox="0 0 24 24"><path d="M3 6h10m4 0h4M3 12h4m4 0h10M3 18h9m4 0h5"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></svg>
+        </button>
+        <button id="full" class="circle" data-tip="Fullscreen" aria-label="Enter fullscreen">
+          <svg viewBox="0 0 24 24"><path id="fullShape" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="panel" id="settings" aria-labelledby="settingsLabel" hidden>
+      <div class="line">
+        <h2 id="settingsLabel">Scene settings</h2>
+        <button class="close" aria-label="Close settings"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div class="sliders">
+        <label for="mist">Mist density <output for="mist">100%</output><input id="mist" type="range" min="0" max="200" step="5" value="100"></label>
+        <label for="breeze">Wind strength <output for="breeze">100%</output><input id="breeze" type="range" min="0" max="200" step="5" value="100"></label>
+        <label for="exposure">Exposure <output for="exposure">100%</output><input id="exposure" type="range" min="40" max="160" step="5" value="100"></label>
+      </div>
+      <div class="line">
+        <label for="quality">Quality</label>
+        <select id="quality" aria-describedby="resolution">
+          <option value="auto">Adaptive</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="line footnote">
+        <button id="defaults">Restore defaults</button>
+        <span id="resolution"></span>
+      </div>
+    </section>
+
+    <footer>
+      <div class="modeBox">
+        <button id="mode" class="side" aria-expanded="false" aria-controls="cameras">
+          <svg viewBox="0 0 24 24"><use href="#orbitIcon"/></svg>
+          <span>Orbit</span><svg viewBox="0 0 24 24" class="caret"><path d="m6 15 6-6 6 6"/></svg>
+        </button>
+        <section id="cameras" class="panel" aria-labelledby="cameraLabel" hidden>
+          <div class="line">
+            <h2 id="cameraLabel">Camera</h2>
+            <button class="close" aria-label="Close camera controls"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+          </div>
+          <button data-mode="orbit" aria-pressed="true">
+            <svg viewBox="0 0 24 24"><g id="orbitIcon"><ellipse cx="12" cy="12" rx="11" ry="5.6" transform="rotate(-31 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="16.9" cy="5.1" r="1.65" fill="currentColor"/></g></svg>
+            <span>Orbit<small>Drag to rotate · Scroll or pinch to zoom</small></span>
+          </button>
+          <button data-mode="fly" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><path id="flyIcon" d="M2 9 22 2l-7 20-4-9zm9 4L22 2"/></svg>
+            <span>Fly<small>Drag to look · WASD to move · Q/E for height</small></span>
+          </button>
+          <button data-mode="tour" aria-pressed="false">
+            <svg viewBox="0 0 24 24"><g id="tourIcon"><rect x="2" y="5" width="14" height="14" rx="2"/><path d="m16 10 6-4v12l-6-4"/></g></svg>
+            <span>Tour<small>Glide through all four scenes</small></span>
+          </button>
+          <button id="reset" class="line">Reset view <kbd>R</kbd></button>
+        </section>
+      </div>
+
+      <nav id="presets" aria-label="Scene presets">
+        <button aria-pressed="true" aria-label="Morning Valley Mist" aria-keyshortcuts="1">
+          <svg viewBox="0 0 28 28"><path d="M3 16h22M6 20h11m3 0h3M9 24h10M8 16a6 6 0 1 1 12 0M14 3v3M5.7 6.4 8 8.6M22 6.4l-2.1 2.2M2 11.5l2.5.9m21.5-.9-2.5.9"/></svg>
+          <span>Morning<span class="wide"> Valley Mist</span></span>
+        </button>
+        <button aria-pressed="false" aria-label="Golden Bamboo Wind" aria-keyshortcuts="2">
+          <svg viewBox="0 0 28 28"><path d="M4 24Q9 14 20 9M10 17 9 10m5 4 7 2M7 21l9-1"/>
+          <path d="M18 10Q20 4 26 3q-1 5-8 7ZM10 16Q4 11 8 3q4 5 2 13Zm6-3q8 0 10 6-7 0-10-6ZM9 20q6-3 12 3-8 1-12-3Z" fill="currentColor" stroke-width=".9"/></svg>
+          <span>Golden<span class="wide"> Bamboo Wind</span></span>
+        </button>
+        <button aria-pressed="false" aria-label="Lantern Dusk" aria-keyshortcuts="3">
+          <svg viewBox="0 0 28 28"><path d="M14 2v3m-4 0h8m-8 16h8m-4 .3V26M9 8c-5 1-5 9 0 10h10c5-1 5-9 0-10zm1.5-3-.9 3m7.9-3 .9 3m-8 3h7m-7 4h7m-7.9 3 .9 3m7-3-.9 3"/></svg>
+          <span><span class="wide">Lantern </span>Dusk</span>
+        </button>
+        <button aria-pressed="false" aria-label="Ink-Wash Scroll" aria-keyshortcuts="4">
+          <svg viewBox="0 0 28 28"><circle cx="7" cy="7" r="2.6"/><path d="M2 21l6-9 3.2 4.5L17 6l9 15H2Zm7 0 2.2-4.5m2.5-4.5 3.1 2.8 1.6-2.4 3.6 2M6 24h16"/></svg>
+          <span>Ink<span class="wide">-Wash Scroll</span></span>
+        </button>
+      </nav>
+      <button class="side" id="hide"><kbd>H</kbd> <span>Hide UI</span>
+        <svg viewBox="0 0 24 24"><path d="M2 12q10-14 20 0-10 14-20 0ZM3 3l18 18"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </footer>
+    <div id="pad" hidden aria-label="Fly control"><div></div></div>
+    <div id="notice" role="status"></div>
+  </div>
+</body>
+</html>
