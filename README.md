@@ -1,10 +1,10 @@
-[![Lightform — 35 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
+[![Lightform — 37 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
 
 # Lightform
 
 **Live demo:** https://master-626.github.io/lightform/
 
-Orbit a spinning black hole, fly past a golden-hour summit or stir a cloud of glowing plankton. **Lightform** is an open-source exhibition of thirty-five interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
+Orbit a spinning black hole, fly past a golden-hour summit or guide a pair of koi through a moonlit pond. **Lightform** is an open-source exhibition of thirty-seven interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
 
 [Contact sheet](docs/contact-sheet.jpg) · [32-second reel of the original collection](docs/reel.mp4) · [Design references](REFERENCES.md)
 
@@ -45,8 +45,12 @@ Select a title to open the folder containing its standalone `index.html`. In the
 | ![Precision stacking duel](works/rage-tower-duel/previews/poster.webp) | ![Glass bridge crossing](works/rage-glass-bridge/previews/poster.webp) | ![Floating island duel](works/rage-slingshot-island/previews/poster.webp) | ![Sunlight through a submerged rose window](works/caustic-cathedral/previews/poster.webp) |
 | **[33 · Subsurface Imperial Jade](works/subsurface-jade/)** | **[34 · Ferrofluid Crown](works/ferrofluid-crown/)** | **[35 · Anvil Spark Forge · 一锤定音](works/anvil-forge/)** | **[36 · Neon Core Pin](works/neon-core-pin/)** |
 | ![Carved jade dragon and lotus](works/subsurface-jade/previews/poster.webp) | ![Magnetic ferrofluid crown](works/ferrofluid-crown/previews/poster.webp) | ![A hammer poised over glowing steel](works/anvil-forge/previews/poster.webp) | ![Glowing pins around a spinning crystal](works/neon-core-pin/previews/poster.webp) |
+| **[37 · Koi Nocturne](works/koi-nocturne/)** | | | |
+| ![Long-finned koi circling among blossoms](works/koi-nocturne/previews/poster.webp) | | | |
 
 The canyon flight keeps its original title *Umbra*. The newer spinning black hole is listed as **Kerr Umbra**, and the earlier black-hole simulator is listed by its first preset, **Event Horizon**.
+
+In [Koi Nocturne](works/koi-nocturne/), drag to guide the pair or tap the water to drop a pearl. A second ripple marks the moment they take it. Follow the light along their scales to the tips of their fins. Use the three swatches or keys 1–3 to change the palette. [Rendering references](works/koi-nocturne/REFERENCES.md) cover the swimming motion, refraction and bloom.
 
 ## Exploring the works
 
@@ -64,7 +68,7 @@ The canyon flight keeps its original title *Umbra*. The newer spinning black hol
 | Relativity and deep water | [Black-hole lensing](works/blackhole-lensing/shaders/lens.glsl), [abyss lighting](works/bioluminescent-abyss/js/water.js), [reef flocking](works/coral-reef-ecosystem/src/fish.js) |
 | Ray integration and volume scattering | [Bent light paths](works/cosmos/optics.js), [cloud illumination](works/clouds-flythrough/shaders/trace.glsl), [planetary atmospheres](works/planet-atmosphere/shaders/orbit.frag) |
 | Light transport | [Glass and dispersion](works/glass-caustics/shaders/trace.frag), [reflected water](works/ocean/shaders/water.glsl), [underwater caustics](works/caustic-cathedral/index.html) |
-| Materials | [Jade scattering](works/subsurface-jade/index.html), [ferrofluid reflections](works/ferrofluid-crown/index.html) |
+| Materials | [Jade scattering](works/subsurface-jade/index.html), [ferrofluid reflections](works/ferrofluid-crown/index.html), [koi scales and translucent fins](works/koi-nocturne/koi.js) |
 | Simulation | [Cloth constraints](works/cloth-softbody/src/physics.js), [fluid advection](works/ink-fluid/js/fluid.js), [spectral waves](works/ocean/shaders/fft.glsl) |
 | Procedural worlds | [Canyon distance fields](works/fractal-canyon/shaders/world.glsl), [city generation](works/dusk-city/src/city.js), [miniature architecture](works/diorama/src/architecture.js) |
 | Animation and play | [GPU particles](works/particle-sculpture/js/renderer.js), [layered landscapes](works/painterly-25d/js/landscape.js), [race camera](works/game/src/camera.js) |

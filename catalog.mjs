@@ -618,9 +618,29 @@ export const works = [
       ['Speaker', 'Toggle sound'],
     ],
   },
+  {
+    slug: 'koi-nocturne',
+    name: 'Koi Nocturne',
+    theme: 'Nature',
+    medium: 'Long-finned koi',
+    stills: ['vermilion', 'golden-pearl', 'moonrise', 'wisteria'],
+    alt: 'Vermilion and blue koi trailing silk-like fins through dark water dotted with blossoms.',
+    description:
+      'Drag a trail of gold across the pond. The koi turn towards your hand, their long fins still tracing the last bend. Let go to feed them a pearl of light and watch it travel down their scales to the tips of their tails.',
+    techniques: ['Parametric fins', 'Ripple refraction', 'Multiscale bloom'],
+    controls: [
+      ['Drag', 'Guide the koi'],
+      ['Click / Tap', 'Drop a pearl of light'],
+      ['Enter', 'Feed at the centre'],
+      ['1 – 3', 'Change palette'],
+      ['Space', 'Play or pause'],
+      ['S', 'Save a clean image'],
+      ['H', 'Hide or show controls'],
+    ],
+  },
 ]
 
-export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss']
+export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss', 'koi-nocturne']
 export const number = (n) => String(n).padStart(2, '0')
 export const base = (work) => `works/${work.slug}/`
 export const still = (work, shot = work.stills[0]) => `${base(work)}previews/final-${shot}.webp`
