@@ -527,6 +527,62 @@ export const works = [
       ['R', 'Restart'],
     ],
   },
+  {
+    slug: 'caustic-cathedral',
+    name: 'Caustic Cathedral',
+    theme: 'Worlds',
+    medium: 'Submerged Gothic nave',
+    stills: ['dawn-flood', 'deep-azure', 'golden-vespers', 'rose-window'],
+    alt: 'Fish swimming through gold and blue shafts of light above a mosaic in a flooded cathedral.',
+    description:
+      'Look for the petals of the rose window in the brass mosaic on the floor. Tap near the shoal to scatter the fish, then watch ribbons of light ripple across the flagstones as they regroup.',
+    techniques: ['Distance fields', 'Volumetric light shafts', 'Water caustics'],
+    controls: [
+      ['Drag', 'Orbit the nave'],
+      ['Scroll / Pinch', 'Zoom'],
+      ['Click / Tap', 'Stir the water'],
+      ['1 – 3', 'Change the light'],
+      ['Space', 'Pause or resume'],
+      ['H', 'Hide or show controls'],
+    ],
+  },
+  {
+    slug: 'subsurface-jade',
+    name: 'Subsurface Imperial Jade',
+    theme: 'Matter',
+    medium: 'Carved jade',
+    stills: ['imperial-emerald', 'mutton-fat-white', 'amber-agate', 'lantern-backlight'],
+    alt: 'A coiled emerald dragon reaching for a golden pearl above a jade lotus on black lacquer.',
+    description:
+      'Move the lantern behind the dragon and watch light filter through its horns and the tips of the lotus petals. Zoom in on the scales to see cloudy veins beneath the polish, or switch from emerald to white jade or amber agate.',
+    techniques: ['Procedural carving', 'Subsurface scattering', '3D mineral veins'],
+    controls: [
+      ['Drag', 'Orbit the sculpture'],
+      ['Lantern / Shift + drag', 'Move the light'],
+      ['Scroll / Pinch', 'Zoom in or out'],
+      ['1 – 3', 'Switch stone'],
+      ['Space', 'Play or pause'],
+    ],
+  },
+  {
+    slug: 'ferrofluid-crown',
+    name: 'Ferrofluid Crown',
+    theme: 'Matter',
+    medium: 'Magnetic liquid',
+    stills: ['mercury-pulse', 'bismuth-rainbow', 'obsidian-storm', 'field-lines'],
+    alt: 'A hovering crown of dark liquid metal with blue and gold reflections above a glowing induction ring.',
+    description:
+      'Tap the liquid to send a ripple through the spikes. Switch on Magnet and pull the peaks toward your finger, or orbit above the crown to watch the pattern change. Three finishes shift the reflections from cool silver to iridescent color and copper.',
+    techniques: ['Vertex displacement', 'Thin-film interference', 'Screen-space reflections'],
+    controls: [
+      ['Drag', 'Orbit the crown'],
+      ['Tap / Click', 'Send a pulse'],
+      ['Magnet / Shift + drag', 'Pull the spikes'],
+      ['Scroll / Pinch', 'Zoom'],
+      ['1 – 3', 'Change finish'],
+      ['Space', 'Play or pause'],
+    ],
+  },
 ]
 
 export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss']

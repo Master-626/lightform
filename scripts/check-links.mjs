@@ -33,7 +33,7 @@ function check(from, target) {
   requests.add(file)
 }
 
-if (slugs.size !== 31 || works.length !== slugs.size) failures.add('Expected 31 unique work slugs')
+if (slugs.size !== 34 || works.length !== slugs.size) failures.add('Expected 34 unique work slugs')
 for (const slug of featured) check('index.html', '#work/' + slug)
 for (const w of works) {
   for (const target of [
