@@ -583,6 +583,23 @@ export const works = [
       ['Space', 'Play or pause'],
     ],
   },
+  {
+    slug: 'anvil-forge',
+    name: 'Anvil Spark Forge · 一锤定音',
+    theme: 'Play',
+    medium: 'One-tap forging game',
+    portrait: true,
+    stills: ['sunset-forge', 'first-strike', 'double-strike', 'shattered-blade'],
+    alt: 'A black and gold hammer poised over glowing steel against a mountain sunset.',
+    description:
+      'Strike when the white diamond enters the gold frame to keep the steel hot. Aim for the center to build a perfect streak and multiply your score. When the frame turns blue, strike again on the rebound.',
+    techniques: ['Layered Canvas 2D', 'Spark physics', 'Web Audio'],
+    controls: [
+      ['Tap / Click', 'Strike or retry'],
+      ['Space / Enter / ↓', 'Play by keyboard'],
+      ['M', 'Toggle sound'],
+    ],
+  },
 ]
 
 export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss']

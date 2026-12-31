@@ -33,3 +33,13 @@ Twelve works joined the exhibition after the first sixteen. Each was designed af
 | Polaris | [A-Starry-Sky](https://github.com/Dante83/A-Starry-Sky#enabling-aurora-borealis), [Erosion](https://github.com/ctkrug/erosion), [Three.js](https://github.com/mrdoob/three.js) |
 | Bamboo Veil | [Shan, Shui](https://github.com/LingDong-/shan-shui-inf#readme), [three-volumetric-pass](https://github.com/Ameobea/three-volumetric-pass#readme) |
 | Helion | [postprocessing](https://github.com/pmndrs/postprocessing), [webgl-noise](https://github.com/ashima/webgl-noise), [d3-geo](https://github.com/d3/d3-geo) |
+
+## Anvil Spark Forge · 一锤定音
+
+These open-source games on GitHub informed the gallery presentation and play checks. The supplied game provides all the code, artwork and sound for this entry. Its previews show the game running in Chrome.
+
+| Implementation | What to look for | Application in Lightform |
+| --- | --- | --- |
+| [FORGE](https://github.com/l0gesXX/forge-2d-blacksmith/blob/main/index.html#L136-L150) | A hammer strike changes a section of the blade and emits sparks at the impact point. | Frame the hammer, steel and sparks together in the wide preview so the action reads at thumbnail size. |
+| [Bloom Loop](https://github.com/mtcs9918/bloom-loop/blob/main/src/engine.js#L162-L183) | The distance from a moving comet to its target determines whether a tap earns a perfect hit. | Explain the white diamond and the center of the gold frame in the control guide. Check centered hits and misses separately. |
+| [Stack Tower](https://github.com/mashukui/web-games/blob/main/stack-tower/index.html#L280-L357) | A single HTML file handles pointer and keyboard input and rewards precise alignment with a combo. | Keep direct offline play and test both input paths in the embedded game. |

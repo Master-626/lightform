@@ -348,6 +348,7 @@ function route() {
   if (!previous && work) savedY = window.scrollY
   current = work
   document.body.classList.toggle('viewing', !!work)
+  document.body.classList.toggle('portrait', !!work?.portrait)
   $('#home').hidden = !!work
   $('#detail').hidden = !work
   $('.viewer-nav').hidden = !work

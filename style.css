@@ -1342,6 +1342,53 @@ dialog::backdrop {
     margin-top: 0.5em;
   }
 }
+/* Portrait games keep the play area and the touch controls in one viewport. */
+.portrait .stage {
+  width: 100%;
+  margin-inline: 0;
+  aspect-ratio: 9/16;
+  max-height: max(420px, calc(100svh - var(--head) - 106px));
+}
+.portrait #title {
+  font-size: clamp(36px, 2.85vw, 50px);
+  word-break: keep-all;
+}
+.portrait .stills > div {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.7em;
+}
+.portrait .stills img {
+  aspect-ratio: 1;
+  max-height: none;
+}
+.portrait .media-content img {
+  aspect-ratio: auto;
+}
+@media (min-width: 881px) {
+  .portrait .detail-layout {
+    grid-template-columns: clamp(370px, 46svh, min(46%, 540px)) minmax(0, 30em);
+    justify-content: center;
+  }
+  .portrait .work-notes {
+    grid-area: 2/2;
+  }
+  .portrait .stills {
+    grid-area: 3/2;
+    margin-top: 1.9em;
+  }
+}
+@media (max-width: 880px) {
+  .portrait #title {
+    font-size: clamp(24px, 8.25vw, 38px);
+  }
+  .portrait .player {
+    width: min(100%, 440px);
+    margin-inline: auto;
+  }
+  .portrait .stage {
+    max-height: max(330px, calc(100svh - 255px));
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
