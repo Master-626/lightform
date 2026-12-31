@@ -1,0 +1,2697 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#03151e" />
+    <meta
+      name="description"
+      content="Explore a submerged Gothic nave as light passes through its rose window. An interactive WebGL2 work from Lightform."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'"
+    />
+    <link rel="icon" href="data:," />
+    <title>Caustic Cathedral · Lightform</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #ffe1a3;
+        --text: #faf7ef;
+        --gap: clamp(22px, 3vw, 58px);
+        --h: clamp(21px, 4vh, 48px);
+        --edge: rgba(215, 238, 245, 0.27);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #03151e;
+        color: var(--text);
+        font:
+          14px/1.2 system-ui,
+          sans-serif;
+        user-select: none;
+        overscroll-behavior: none;
+      }
+      #view {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+        outline: none;
+      }
+      #view:active {
+        cursor: grabbing;
+      }
+      button {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+        white-space: nowrap;
+        border: 1px solid var(--edge);
+        height: 44px;
+        border-radius: 100px;
+        background: rgba(3, 15, 26, 0.52);
+        box-shadow: 0 3px 18px #0002;
+        backdrop-filter: blur(14px);
+        padding: 0 18px;
+        transition:
+          background 0.22s,
+          border-color 0.22s,
+          color 0.22s;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 4px;
+      }
+      button:hover {
+        background-color: #194150bd;
+        border-color: #daeff9a1;
+      }
+      button:active {
+        transform: scale(0.95);
+      }
+      svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #hud {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transition: opacity 0.35s;
+        background: linear-gradient(#02091675, transparent 19%, transparent 80%, #01091991);
+      }
+      #hud.off {
+        opacity: 0;
+      }
+      #hud.off * {
+        pointer-events: none;
+      }
+      header,
+      footer {
+        position: absolute;
+        left: max(var(--gap), env(safe-area-inset-left));
+        right: max(var(--gap), env(safe-area-inset-right));
+        display: flex;
+        justify-content: space-between;
+      }
+      header {
+        top: max(var(--h), env(safe-area-inset-top));
+        align-items: flex-start;
+      }
+      footer {
+        bottom: max(var(--h), env(safe-area-inset-bottom));
+        align-items: center;
+      }
+      .brand {
+        text-shadow: 0 2px 18px #0009;
+      }
+      .word {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--gold);
+        font-weight: 550;
+        font-size: 10px;
+        letter-spacing: 0.31em;
+      }
+      .word svg {
+        width: 25px;
+        height: 25px;
+        stroke-width: 1.12;
+      }
+      h1 {
+        margin: 9px 0 0 -1px;
+        font:
+          normal clamp(31px, 3.03vw, 55px)/1.04 Georgia,
+          'Times New Roman',
+          serif;
+        letter-spacing: -0.039em;
+      }
+      .tools,
+      .presets,
+      .quality {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        pointer-events: auto;
+      }
+      .tools button {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+      }
+      .tools svg {
+        width: 18px;
+        height: 18px;
+        stroke-width: 1.65;
+      }
+      .tips {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        letter-spacing: 0.015em;
+        color: #e3eff2da;
+        text-shadow: 0 2px 6px #010a12;
+      }
+      .tips svg {
+        width: 18px;
+        height: 18px;
+      }
+      .tips .sep {
+        height: 3px;
+        width: 3px;
+        margin: 0 4px;
+        background: #dceff1b3;
+        border-radius: 50%;
+      }
+      .presets {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        gap: 3px;
+        padding: 4px;
+        border-radius: 32px;
+        border: 1px solid var(--edge);
+        background: #041221b8;
+        box-shadow: 0 4px 24px #00112452;
+        backdrop-filter: blur(18px);
+      }
+      .presets button {
+        height: 42px;
+        padding: 0 18px;
+        border: 1px solid transparent;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        color: #d3e3ed;
+      }
+      .presets svg {
+        width: 19px;
+        height: 19px;
+      }
+      .presets button:hover {
+        background: #dbefff1c;
+        color: white;
+      }
+      .presets button[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: linear-gradient(115deg, var(--tint), #16242a66 151%);
+        color: var(--accent);
+        box-shadow: inset 0 0 17px #fff1;
+      }
+      .presets button:nth-child(1) {
+        --accent: #ffe1a3;
+        --tint: #c284375e;
+      }
+      .presets button:nth-child(2) {
+        --accent: #9ae7ff;
+        --tint: #117bd650;
+      }
+      .presets button:nth-child(3) {
+        --accent: #ffc37c;
+        --tint: #b65e194f;
+      }
+      .quality {
+        position: relative;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      #resolution {
+        padding: 0 15px;
+        gap: 9px;
+      }
+      #resolution svg:last-child {
+        width: 15px;
+        height: 15px;
+        transition: transform 0.25s;
+      }
+      #resolution[aria-expanded='true'] svg:last-child {
+        transform: rotate(180deg);
+      }
+      #options {
+        position: absolute;
+        max-height: calc(100dvh - 96px);
+        overflow: auto;
+        bottom: 56px;
+        right: 0;
+        width: 185px;
+        padding: 8px;
+        background: #031620e8;
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        box-shadow: 0 10px 30px #0004;
+        backdrop-filter: blur(16px);
+      }
+      #options button {
+        justify-content: space-between;
+        background: none;
+        width: 100%;
+        border: 0;
+        padding: 0 12px;
+        border-radius: 11px;
+        box-shadow: none;
+        backdrop-filter: none;
+        height: 39px;
+      }
+      #options button[aria-pressed='true'] {
+        color: var(--gold);
+        background: #ffffff0f;
+      }
+      #options button:hover {
+        background: #ffffff1a;
+      }
+      #options small {
+        font-weight: 400;
+        opacity: 0.72;
+      }
+      #options h2 {
+        font-size: 10px;
+        font-weight: 500;
+        margin: 9px 12px;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        color: #b8cbd0;
+      }
+      #notice {
+        position: absolute;
+        bottom: max(env(safe-area-inset-bottom), 10%);
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 20px;
+        background: #041221d6;
+        padding: 10px 17px;
+        font-size: 12px;
+        white-space: nowrap;
+        opacity: 0;
+        transition: opacity 0.27s;
+        pointer-events: none;
+      }
+      #notice.on {
+        opacity: 1;
+      }
+      #status {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: min(85vw, 400px);
+        transform: translate(-50%, -50%);
+        color: #bed3db;
+        text-align: center;
+        line-height: 1.5;
+        pointer-events: none;
+      }
+      @media (max-width: 1100px) {
+        .tips span:last-child,
+        .tips .sep,
+        .tips svg:nth-last-child(2) {
+          display: none;
+        }
+        .presets button {
+          padding: 0 16px;
+        }
+      }
+      @media (max-width: 870px) {
+        .presets {
+          position: static;
+          transform: none;
+        }
+        .tips {
+          display: none;
+        }
+        .tools {
+          gap: 7px;
+        }
+      }
+      @media (max-width: 700px) {
+        :root {
+          --gap: 17px;
+          --h: 21px;
+        }
+        .word {
+          font-size: 9px;
+          gap: 9px;
+        }
+        .word svg {
+          width: 21px;
+          height: 21px;
+        }
+        h1 {
+          font-size: clamp(24px, 6.5vw, 33px);
+          margin-top: 9px;
+        }
+        .tools button {
+          width: 40px;
+          height: 40px;
+        }
+        .tools svg {
+          width: 16px;
+          height: 16px;
+        }
+        .quality {
+          position: absolute;
+          right: 0;
+          bottom: 69px;
+          font-size: 12px;
+        }
+        #resolution {
+          height: 40px;
+          padding: 0 13px;
+          gap: 6px;
+        }
+        #resolution svg:first-child {
+          width: 16px;
+        }
+        #options {
+          bottom: 46px;
+        }
+        .presets {
+          margin: 0 auto;
+          justify-content: center;
+          width: min(100%, 458px);
+          gap: 2px;
+          border-radius: 23px;
+          font-size: clamp(10px, 2.8vw, 12px);
+        }
+        .presets button {
+          flex: 1 1 0;
+          gap: 4px;
+          padding: 0 3px;
+          height: 48px;
+          flex-direction: column;
+          border-radius: 18px;
+        }
+        .presets svg {
+          width: 18px;
+          height: 18px;
+        }
+        .tips {
+          display: flex;
+          text-shadow:
+            0 1px 2px #000,
+            0 1px 6px #001,
+            0 1px 12px #001;
+          color: #ecf7ff;
+          font-size: 11px;
+          position: absolute;
+          bottom: 69px;
+          left: 0;
+          height: 40px;
+          gap: 6px;
+        }
+      }
+      .touch {
+        display: none;
+      }
+      @media (pointer: coarse) {
+        .tips .wheel,
+        .tips span:last-child {
+          display: none;
+        }
+        .tips .touch,
+        .tips .sep {
+          display: inline;
+        }
+      }
+      @media (max-width: 540px) {
+        #capture {
+          display: none;
+        }
+        .tools {
+          gap: 4px;
+        }
+      }
+      @media (max-width: 374px) {
+        :root {
+          --gap: 10px;
+        }
+        .tools {
+          gap: 3px;
+        }
+        .tools button {
+          width: 36px;
+          height: 38px;
+        }
+        h1 {
+          font-size: 21px;
+        }
+        .tips {
+          font-size: 10px;
+          gap: 4px;
+        }
+      }
+      @media (max-height: 510px) {
+        :root {
+          --h: 13px;
+          --gap: 16px;
+        }
+        h1 {
+          font-size: 25px;
+          margin-top: 5px;
+        }
+        .word {
+          font-size: 9px;
+        }
+        .word svg {
+          width: 20px;
+          height: 20px;
+        }
+        .tools button {
+          width: 37px;
+          height: 37px;
+        }
+        .presets {
+          position: static;
+          transform: none;
+          width: auto;
+          margin: 0;
+          padding: 3px;
+        }
+        .presets button {
+          flex: auto;
+          flex-direction: row;
+          height: 36px;
+          font-size: 11px;
+          padding: 0 10px;
+          gap: 6px;
+          border-radius: 24px;
+        }
+        .presets svg {
+          width: 16px;
+        }
+        .quality {
+          position: relative;
+          bottom: auto;
+        }
+        #resolution {
+          height: 39px;
+          font-size: 11px;
+          padding: 0 11px;
+        }
+        .tips {
+          display: none;
+        }
+        #options {
+          bottom: 45px;
+          max-height: calc(100dvh - 78px);
+        }
+      }
+      @media (max-height: 510px) and (max-width: 600px) {
+        :root {
+          --gap: 10px;
+          --h: 10px;
+        }
+        h1 {
+          display: none;
+        }
+        .word {
+          font-size: 8px;
+          gap: 6px;
+        }
+        .presets button {
+          flex-direction: column;
+          padding: 0 8px;
+          gap: 1px;
+          font-size: 10px;
+          height: 39px;
+        }
+        #resolution {
+          width: 42px;
+          padding: 0;
+        }
+        #resolution span,
+        #resolution svg:last-child {
+          display: none;
+        }
+        #resolution svg:first-child {
+          width: 18px;
+        }
+        #options h2 {
+          display: none;
+        }
+      }
+      @media (max-height: 510px) and (max-width: 345px) {
+        .presets button {
+          padding: 0 5px;
+          font-size: 9px;
+        }
+        .word {
+          font-size: 0;
+        }
+      }
+      @media (max-width: 600px) and (min-height: 511px) and (max-height: 699px) {
+        .tips {
+          display: none;
+        }
+        .quality {
+          position: relative;
+          bottom: auto;
+          margin-left: 6px;
+        }
+        .presets {
+          margin: 0;
+        }
+        .presets button {
+          font-size: 10px;
+        }
+        #resolution {
+          width: 42px;
+          padding: 0;
+        }
+        #resolution span,
+        #resolution svg:last-child {
+          display: none;
+        }
+        #resolution svg:first-child {
+          width: 18px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="view"
+      tabindex="0"
+      aria-label="Submerged cathedral. Drag or use arrow keys to orbit. Scroll, pinch or use plus and minus to zoom. Tap to stir the water. Press H to hide controls. Tap again or press H to restore them."
+    ></canvas>
+    <div id="notice" role="status"></div>
+    <div id="status" role="status">Lighting the nave…</div>
+    <div id="hud">
+      <header>
+        <div class="brand">
+          <div class="word">
+            <svg viewBox="-17 -17 34 34" aria-hidden="true">
+              <g id="petal"><path d="M0 -16 Q-9 -7 0 0 Q9 -7 0 -16Z" /></g>
+              <use href="#petal" transform="rotate(45)" />
+              <use href="#petal" transform="rotate(90)" />
+              <use href="#petal" transform="rotate(135)" />
+              <use href="#petal" transform="rotate(180)" />
+              <use href="#petal" transform="rotate(225)" />
+              <use href="#petal" transform="rotate(270)" />
+              <use href="#petal" transform="rotate(315)" />
+              <circle r="11.35" />
+              <circle r="3.6" />
+            </svg>
+            LIGHTFORM
+          </div>
+          <h1>Caustic Cathedral</h1>
+        </div>
+        <div class="tools">
+          <button id="pause" aria-label="Pause motion" title="Pause motion (Space)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="2.9" d="M8 5v14M16 5v14" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M6 4L19 12 6 20Z" fill="currentColor" />
+            </svg>
+          </button>
+          <button id="home" aria-label="Reset camera" title="Reset camera (R)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.5 10a8.5 8.5 0 1 1 1.8 8M3.5 4.5V10H9" />
+            </svg>
+          </button>
+          <button id="capture" title="Save image (P)" aria-label="Save image">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 7h4l2-3h6l2 3h4a1.2 1.2 0 0 1 1.2 1.2v10.6A1.2 1.2 0 0 1 21 20H3a1.2 1.2 0 0 1-1.2-1.2V8.2A1.2 1.2 0 0 1 3 7Z"
+              />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+          <button id="hide" title="Hide controls (H)" aria-label="Hide controls">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m3 3 18 18M9 5.6A11.6 11.6 0 0 1 22 12a15 15 0 0 1-3.5 4.1M6.1 7A14.4 14.4 0 0 0 2 12c2.7 4.7 8.3 8.8 14.1 5.8M9.7 9.7a3.3 3.3 0 0 0 4.6 4.6"
+              />
+            </svg>
+          </button>
+          <button id="full" aria-label="Enter fullscreen" title="Enter fullscreen (F)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" />
+            </svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M9 3v6H3M15 3v6h6M21 15h-6v6M3 15h6v6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <footer>
+        <div class="tips" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <ellipse cx="12" cy="12" rx="10" ry="5" transform="rotate(-30 12 12)" />
+            <circle cx="12" cy="12" r="2" fill="currentColor" />
+          </svg>
+          <span>Drag to orbit</span>
+          <i class="sep"></i>
+          <span class="touch">Pinch to zoom</span>
+          <svg viewBox="0 0 24 24" class="wheel">
+            <rect x="5" y="2" width="14" height="20" rx="7" />
+            <path d="M12 6v4" />
+          </svg>
+          <span>Scroll to zoom</span>
+        </div>
+        <nav class="presets" aria-label="Light presets">
+          <button aria-pressed="true" title="Dawn Flood (1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M2 17h20M5 21h14M6.7 14.3a5.5 5.5 0 1 1 10.6 0M12 2v2M3.9 6l1.5 1.5M20.1 6l-1.5 1.5M2 12h1.5M20.5 12H22"
+              />
+            </svg>
+            Dawn Flood
+          </button>
+          <button aria-pressed="false" title="Deep Azure (2)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M2 7q2.5 2.4 5 0t5 0 5 0 5 0M2 12q2.5 2.4 5 0t5 0 5 0 5 0M2 17q2.5 2.4 5 0t5 0 5 0 5 0"
+              />
+            </svg>
+            Deep Azure
+          </button>
+          <button aria-pressed="false" title="Golden Vespers (3)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <path
+                d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"
+              />
+            </svg>
+            Golden Vespers
+          </button>
+        </nav>
+        <div class="quality">
+          <button id="resolution" aria-expanded="false" aria-controls="options" title="Render quality">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5" />
+            </svg>
+            <span>High</span>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" /></svg>
+          </button>
+          <div id="options" role="group" aria-label="Render quality" hidden>
+            <h2>Render quality</h2>
+            <button data-mode="low">
+              Low
+              <small>0.5×</small>
+            </button>
+            <button data-mode="medium">
+              Medium
+              <small>0.75×</small>
+            </button>
+            <button data-mode="high">
+              High
+              <small>1×</small>
+            </button>
+            <button data-mode="ultra">
+              Ultra
+              <small>1.5×</small>
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script>
+      'use strict'
+      ;(() => {
+        const $ = (s) => document.querySelector(s),
+          canvas = $('#view'),
+          message = $('#status')
+        const gl = canvas.getContext('webgl2', {
+          antialias: false,
+          alpha: false,
+          depth: false,
+          stencil: false,
+          powerPreference: 'high-performance',
+        })
+        if (!gl) {
+          message.textContent =
+            'WebGL2 is unavailable. Enable hardware acceleration or open this work in a WebGL2 browser.'
+          $('#hud').hidden = true
+          return
+        }
+        const PI = Math.PI,
+          TAU = 2 * PI,
+          { sin, cos, sqrt, abs, max, min, hypot } = Math
+        let seed = 47281
+        function random() {
+          seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+          return seed / 4294967296
+        }
+        const clamp = (n, a, b) => min(b, max(a, n))
+
+        // Draw both glass designs locally. Mip levels are also used as light cookies.
+        function stainedGlass(rose) {
+          const surface = document.createElement('canvas')
+          surface.width = rose ? 1536 : 512
+          surface.height = 1536
+          const c = surface.getContext('2d')
+          c.scale(surface.width / (rose ? 1600 : 500), surface.height / 1600)
+          c.fillStyle = '#050d20'
+          c.fillRect(0, 0, 1600, 1600)
+          const lead = '#01050c',
+            blue = '#11367c',
+            aqua = '#11cbe8',
+            ice = '#cffbf8',
+            violet = '#7242b3'
+          const amber = '#ff9123',
+            light = '#fff4a2',
+            pink = '#e32a52',
+            red = '#8d1533',
+            cyan = '#137ddb'
+          c.lineJoin = 'round'
+          function ink(color, w) {
+            c.strokeStyle = color
+            c.lineWidth = w
+            c.stroke()
+          }
+          function fill(color) {
+            c.fillStyle = color
+            c.fill()
+          }
+          function path(d, f, w = 5, line = lead) {
+            const a = new Path2D(d)
+            if (f) {
+              c.fillStyle = f
+              c.fill(a)
+            }
+            if (w) {
+              c.lineWidth = w
+              c.strokeStyle = line
+              c.stroke(a)
+            }
+          }
+          function disk(x, y, r, f, w = 4, line = lead) {
+            c.beginPath()
+            c.arc(x, y, r, 0, TAU)
+            if (f) fill(f)
+            if (w) ink(line, w)
+          }
+          function ring(r, f, w) {
+            disk(0, 0, r, null, w, f)
+          }
+          function repeat(n, fn, offset = 0) {
+            c.save()
+            c.rotate(offset)
+            for (let i = 0; i < n; i++) {
+              fn(i)
+              c.rotate(TAU / n)
+            }
+            c.restore()
+          }
+          function rosette(x, y, r, n, colors, core) {
+            c.save()
+            c.translate(x, y)
+            c.scale(r / 100, r / 100)
+            disk(0, 0, 100, lead, 9)
+            ring(94, amber, 4)
+            ring(86, cyan, 3)
+            repeat(n, (i) => {
+              const w = 246 / n
+              path(
+                'M0 -14 Q' + -w * 1.6 + ' -57 0 -85 Q' + w * 1.6 + ' -57 0 -14Z',
+                colors[i % colors.length],
+                4,
+              )
+              path('M0 -25 L-8 -52 0 -71 8 -52Z', i % 2 ? blue : core, 2)
+              disk(0, -58, 4, light, 1.2)
+            })
+            disk(0, 0, 28, core, 7)
+            disk(0, 0, 15, light, 3)
+            c.restore()
+          }
+          function belt(r1, r2, n, colors, w) {
+            repeat(n, (i) => {
+              let t = PI / n
+              c.beginPath()
+              c.arc(0, 0, r1, -t, t)
+              c.arc(0, 0, r2, t, -t, true)
+              c.closePath()
+              fill(colors[i % colors.length])
+              ink(lead, w)
+            })
+          }
+          if (rose) {
+            c.translate(800, 800)
+            // Two rings of lights. Dark stone boundaries separate the main petals,
+            // while thin lead strips hold the smaller pieces of glass inside each.
+            disk(0, 0, 796, lead, 8)
+            belt(741, 780, 120, [ice, aqua, blue, cyan, amber, light, amber, cyan, blue, aqua], 7)
+            ring(787, amber, 4)
+            ring(733, light, 4)
+            belt(709, 724, 72, [amber, red, blue, blue, red, amber], 5)
+            repeat(12, (i) => {
+              const hot = i % 2 === 0
+              path(
+                'M0 -183 Q-24 -284 -137 -485 Q-199 -618 0 -702 Q199 -618 137 -485 Q24 -284 0 -183Z',
+                hot ? cyan : blue,
+                19,
+              )
+              path(
+                'M0 -202 Q-26 -309 -127 -493 Q-182 -611 0 -690 Q182 -611 127 -493 Q26 -309 0 -202Z',
+                hot ? blue : violet,
+                6,
+                hot ? ice : amber,
+              )
+              path(
+                'M0 -262 Q-28 -385 -98 -480 Q-31 -443 0 -523 Q31 -443 98 -480 Q28 -385 0 -262Z',
+                hot ? pink : cyan,
+                7,
+              )
+              path(
+                'M0 -285 Q-36 -410 -66 -442 Q-21 -419 0 -495 Q21 -419 66 -442 Q36 -410 0 -285Z',
+                hot ? amber : aqua,
+                5,
+              )
+              path('M0 -313 Q-35 -397 0 -437 Q35 -397 0 -313Z', hot ? light : ice, 5)
+              disk(0, -390, 11, hot ? ice : amber, 4)
+              path('M-61 -375 Q0 -407 61 -375 M-19 -298 Q0 -267 19 -298', null, 4)
+              disk(0, -560, 106, lead, 14)
+              rosette(0, -560, 100, 8, hot ? [light, amber] : [ice, aqua], hot ? red : pink)
+              for (let k of [-1, 1]) {
+                c.save()
+                c.scale(k, 1)
+                path('M25 -673 Q45 -676 104 -616 L72 -646Z', light, 4)
+                path('M113 -552 Q151 -529 65 -421 Q107 -491 113 -552Z', hot ? aqua : amber, 4)
+                disk(24, -461, 5, aqua, 2)
+                c.restore()
+              }
+            })
+            repeat(
+              12,
+              (i) => {
+                path(
+                  'M0 -196 Q-12 -438 -66 -570 Q-83 -659 0 -700 Q83 -659 66 -570 Q12 -438 0 -196Z',
+                  i % 2 ? blue : cyan,
+                  18,
+                )
+                path('M0 -282 L-37 -570 Q0 -528 37 -570Z', i % 2 ? cyan : aqua, 7)
+                path('M0 -363 L-16 -530 0 -509 16 -530Z', ice, 4)
+                rosette(0, -614, 58, 6, [ice, amber], pink)
+                disk(0, -675, 8, light, 3)
+              },
+              PI / 12,
+            )
+            disk(0, 0, 235, lead, 6)
+            belt(199, 224, 72, [light, amber, red, blue, cyan, aqua], 5)
+            disk(0, 0, 186, red, 5)
+            ring(190, light, 4)
+            repeat(12, () => {
+              path('M0 -59 Q-76 -135 0 -183 Q76 -135 0 -59Z', amber, 8)
+              path('M0 -74 Q-43 -135 0 -166 Q43 -135 0 -74Z', light, 5)
+              disk(0, -131, 13, ice, 4)
+            })
+            rosette(0, 0, 82, 8, [light, ice], amber)
+          } else {
+            c.translate(250, 0)
+            path('M-244 1600V480 Q-244 179 0 10 Q244 179 244 480V1600Z', blue, 22)
+            for (let j = 0; j < 13; j++) {
+              for (let i = -3; i <= 3; i++) {
+                let x = i * 76,
+                  y = 390 + j * 100
+                path(
+                  'M' + x + ' ' + (y - 71) + 'l38 71 -38 71 -38 -71Z',
+                  [cyan, ice, blue, violet, amber, pink][(j + abs(i) * 3) % 6],
+                  7,
+                )
+              }
+            }
+            for (let s of [-1, 1]) {
+              c.save()
+              c.scale(s, 1)
+              path('M10 1600V635 Q10 497 113 391 Q215 497 215 635V1600Z', cyan, 23)
+              for (let j = 0; j < 5; j++) {
+                let y = 610 + j * 218
+                path('M113 ' + (y - 123) + 'q-144 120 0 244q144 -124 0 -244Z', j % 2 ? light : ice, 8)
+                rosette(113, y, 71, 6, j % 2 ? [pink, amber] : [aqua, blue], light)
+              }
+              path('M231 1600V480 Q231 196 0 25', null, 9, light)
+              c.restore()
+            }
+            rosette(0, 290, 147, 8, [amber, pink, ice, cyan], ice)
+          }
+          // Small variations in transmitted light give each stained pane some grain.
+          const a = c.getImageData(0, 0, surface.width, surface.height),
+            pixels = a.data
+          for (let i = 0; i < pixels.length; i += 4) {
+            const x = (i / 4) % surface.width,
+              y = Math.floor(i / 4 / surface.width)
+            const v =
+              0.755 +
+              random() * 0.245 +
+              0.092 * sin(x * 0.12 + 1.8 * sin(y * 0.08)) +
+              0.049 * cos(y * 0.19 + x * 0.2)
+            pixels[i] *= v
+            pixels[i + 1] *= v
+            pixels[i + 2] *= v
+          }
+          c.putImageData(a, 0, 0)
+          return surface
+        }
+
+        // Static surface pass. Camera space looks down the nave toward z = 0.
+        const quad = `#version 300 es
+precision highp float;
+out vec2 uv;
+void main(){
+  uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(uv*2.-1.,0.,1.);
+}`
+        const common = `
+precision highp float;
+precision highp sampler2D;
+uniform vec3 eye,front,right,up;
+uniform vec2 size,lens;
+uniform float time,age;
+uniform vec3 impulse;
+uniform sampler2D noiseMap,rose,lancet;
+const vec2 rc=vec2(0.,9.6);
+const float radius=3.92;
+const vec2 slope=vec2(.277,.816);
+const float tau=6.283185307;
+float sq(float a){return a*a;}
+float sat(float t){return clamp(t,0.,1.);}
+float gauss(float x){return exp(-x*x);}
+vec3 viewRay(vec2 tex){vec2 k=(tex*2.-1.)*lens;return front+right*k.x+up*k.y;}
+float n2(vec2 a){return textureLod(noiseMap,a/256.,0.).r;}
+float hash(vec2 a){
+  vec3 p=fract(a.xyx*vec3(.1031,.1030,.0973));
+  p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z);
+}
+vec3 roseLight(vec2 p,float lod){
+  vec2 q=(p-rc)/radius;
+  vec3 v=textureLod(rose,.5+.5*q,lod).rgb;
+  return v*v*(1.-smoothstep(.95,1.,length(q)));
+}
+vec3 glass(vec2 uv,float lod){
+  vec3 v=textureLod(lancet,uv,lod).rgb;
+  return v*v;
+}
+vec3 encode(vec3 c){return sqrt(max(vec3(0),c)*.1);}
+vec3 decode(vec3 c){return 10.*c*c;}
+const vec3 marine=vec3(.036,.45,.53);
+const vec3 sun=vec3(1.,.79,.41);
+`
+        const field = `
+// Fold a bay around a bundle of engaged shafts. The spring line is at 6.1.
+float octagon(vec2 a){return max(max(a.x,a.y),(a.x+a.y)*.707107);}
+float mould(vec2 p,float r){return length(p)-r;}
+float bundle(vec2 a,float y){
+  float r=length(a);
+  vec2 v=vec2(max(a.x,a.y),min(a.x,a.y));
+  vec2 rot=vec2(v.x+v.y,v.x-v.y)*.707107;
+  v=vec2(max(v.x,rot.x),min(v.y,rot.y));
+  float flute=min(length(v-vec2(.521,0.))-.148,length((v-vec2(.506,.153)))-.073);
+  float d=min(r-.51,flute);
+  float o=octagon(a);
+  // Plinth, rolls and carved capital.
+  d=min(d,max(o-1.04,y-.24));
+  d=min(d,max(o-.945,y-.44));
+  d=min(d,max(o-.79,y-.68));
+  d=min(d,length(vec2(o-.79,y-.55))-.121);
+  d=min(d,length(vec2(o-.71,y-.74))-.07);
+  d=min(d,max(r-.69,abs(y-1.02)-.048));
+  d=min(d,max(r-.685,abs(y-5.38)-.06));
+  d=min(d,length(vec2(o-.668,y-5.49))-.087);
+  d=min(d,max((o-.715-.43*(y-5.54))*.9,abs(y-5.79)-.265));
+  d=min(d,max(o-.997,abs(y-6.06)-.113));
+  d=min(d,length(vec2(o-.922,y-5.91))-.077);
+  d=min(d,max(o-.91,abs(y-6.25)-.065));
+  return d;
+}
+float rib(float h,float w){
+  float d=max(abs(h)-.14,w-.29);
+  d=min(d,length(vec2(h-.128,w))-.175);
+  d=min(d,length(vec2(h-.051,w-.25))-.087);
+  return min(d,length(vec2(h+.13,w-.34))-.055);
+}
+float pointed(vec2 q,float w,float h){
+  float c=(h*h-w*w)/(2.*w);
+  return length(vec2(abs(q.x)+c,max(0.,q.y)))-w-c;
+}
+float architecture(vec3 p){
+  float x=abs(p.x), y=p.y, z=p.z;
+  float dz=abs(mod(z+3.,6.)-3.);
+  float dx=abs(x-6.);
+  float d=min(14.4-x,15.6-y);
+  vec2 a=vec2(dx,dz);
+  float yy=max(0.,y-6.1);
+  // A lower bound avoids fine tests far from the gallery and vaults.
+  if(y<5.0 && dx>1.25){
+    d=min(d,min(dx-1.04,6.1-y));
+  }else{
+    d=min(d,bundle(a,y));
+    float sideH=4.21-length(vec2(4.50-dz,yy));
+    d=min(d,max(sideH,dx-.414));
+    d=min(d,max(sideH-.124,dx-.255));
+    d=min(d,max(sideH+.24,dx-.572));
+    d=min(d,mould(vec2(sideH-.023,dx-.396),.127));
+    d=min(d,mould(vec2(sideH+.257,dx-.554),.082));
+    d=min(d,max(abs(y-10.23)-.12,dx-.77));
+    d=min(d,max(abs(y-10.44)-.044,dx-.72));
+    // Transverse ogives and paired diagonal ribs.
+    float h=9.25-length(vec2(x+3.25,yy));
+    float diagonal=abs(dz+.5*x-3.)*.89443;
+    float crossH=4.78-length(vec2(4.78-dz,max(0.,y-10.72)));
+    float vault=max(h+.03,crossH*.92);
+    d=min(d,max(vault,x-6.));
+    d=min(d,rib(h,dz));
+    d=min(d,max(length(vec2(h-.075,diagonal))-.192,x-5.85));
+    d=min(d,max(length(vec2(h+.02,abs(diagonal-.209)))-.064,x-5.85));
+    d=min(d,min(length(vec2(x,y-14.78))-.136,
+                length(vec3(x,(y-14.735)*1.4,min(dz,3.-dz)))-.295));
+  }
+  // The lower vaults of the side aisles.
+  if(x>4.){
+    float outer=7.25-length(vec2(1.25+abs(x-10.2),yy));
+    d=min(d,max(6.-x,min(outer+.1,rib(outer,dz))));
+    d=min(d,max(13.84-x,dz-.57));
+    float q=abs(3.-dz);
+    float a=pointed(vec2(q,y-6.84),2.13,3.31);
+    d=min(d,max(13.91-x,max(-a,y-11.8)));
+    d=min(d,mould(vec2(a-.09,x-13.81),.17));
+    d=min(d,max(13.75-x,max(y-1.48,-a)));
+  }
+  // Chancel steps.
+  d=min(d,max(z-6.4,y-.178));
+  d=min(d,max(z-5.94,y-.356));
+  d=min(d,max(z-5.48,y-.534));
+  d=min(d,max(z-5.02,y-.712));
+  d=min(d,max(z-4.56,y-.89));
+  // The west front, archivolts, and recessed lancets.
+  if(z<1.5){
+    float ring=length(p.xy-rc)-radius;
+    d=min(d,max(z-.425,-ring));
+    d=min(d,max(z-.624,abs(ring-.282)-.146));
+    d=min(d,mould(vec2(ring-.094,z-.604),.105));
+    d=min(d,mould(vec2(ring-.419,z-.616),.12));
+    d=min(d,mould(vec2(ring-.622,z-.44),.09));
+    d=min(d,mould(vec2(ring-.753,z-.426),.04));
+    float wx=x<.906?x:abs(x-1.812);
+    float arch=pointed(vec2(wx,y-3.995),.62,1.23);
+    float a=max(arch,1.54-y);
+    d=max(d,min(-a,max(3.0-x,0.)));
+    d=min(d,mould(vec2(a-.125,z-.511),.12));
+    d=min(d,mould(vec2(a-.265,z-.418),.072));
+    float narrow=pointed(vec2(abs(x-4.14),y-4.74),.67,1.625);
+    float b=max(narrow,1.52-y);
+    d=max(d,min(-b,5.2-x));
+    d=min(d,mould(vec2(b-.118,z-.48),.105));
+    d=min(d,mould(vec2(b-.256,z-.415),.06));
+    d=min(d,max(abs(y-1.33)-.14,z-.71));
+    d=min(d,max(abs(y-1.17)-.07,z-.84));
+  }else{d=min(d,z-.86);}
+  return d;
+}
+vec3 normalAt(vec3 p,float e){
+  vec2 k=vec2(1,-1)*e;
+  return normalize(k.xyy*architecture(p+k.xyy)+k.yyx*architecture(p+k.yyx)
+                  +k.yxy*architecture(p+k.yxy)+k.xxx*architecture(p+k.xxx));
+}
+`
+        const stonePass = `#version 300 es
+${common}
+${field}
+uniform sampler2D contact;
+in vec2 uv;
+out vec4 surface;
+float groove(float u){return abs(fract(u+.5)-.5);}
+float wire(float dist,float width,float pixel){
+  float sigma=length(vec2(width,pixel*.39));
+  return gauss(dist/sigma)*width/sigma;
+}
+float fbm(vec2 q){
+  return n2(q)*.49+n2(q*2.21)*.26+n2(q*4.6)*.15+n2(q*9.3)*.10;
+}
+vec3 backWindow(vec3 p,float lod){
+  vec2 a=vec2(abs(p.x),p.y);
+  if(length(p.xy-rc)<radius+.04){
+    vec2 q=(p.xy-rc)/radius;
+    vec3 g=roseLight(p.xy,lod);
+    float sunspot=gauss(length(q-vec2(.32,.47))*3.1);
+    float core=gauss(length(q)*6.);
+    float rim=gauss((length(q)-.84)*6.);
+    vec3 lit=g*g*vec3(5.2,4.05,5.77)*(1.+1.8*sunspot+.38*rim);
+    lit+=vec3(1.,.53,.088)*(g.r*.68+.019)*(1.6*sunspot+core*5.1);
+    return lit+marine*.013;
+  }
+  bool small=a.x>3.;
+  vec2 st=vec2(small?(a.x-4.14)/1.34:(a.x-1.812*floor(a.x/1.812+.5))/1.244,
+               (a.y-1.52)/(small?4.85:3.72));
+  vec3 g=glass(st+vec2(.5,0),lod+.43);
+  return g*g*vec3(1.67,1.1,1.36)*(.14+st.y*.81)+marine*.013;
+}
+vec3 stone(vec3 p,vec3 n,bool ground){
+  float x=abs(p.x),y=p.y,z=p.z;
+  float dz=abs(mod(z+3.,6.)-3.),dx=abs(x-6.);
+  float wall=length(p.xy-rc)-radius;
+  float dist=length(eye-p);
+  float col=length(vec2(dx,dz));
+  // Limestone courses and shafts share a band-limited mineral texture.
+  vec2 tex=ground?p.xz:vec2(p.x+p.z*.76+p.y*.183,p.y+p.z*.51-p.x*.218);
+  float m=fbm(tex*2.);
+  float s=n2(tex*28.), grain=n2(tex*102.);
+  float crust=n2(tex*12.+m*4.);
+  float wear=.68*m+.24*s+.08*grain;
+  vec3 mat=mix(vec3(.45,.59,.58),vec3(1.12,.955,.73),smoothstep(.28,.68,wear));
+  mat*=.31+1.09*wear*wear+crust*.41+grain*.14;
+  mat*=.67+.43*smoothstep(.17,.5,crust);
+  float trim=0.,ao=1.,block=1.;
+  float irregular=(grain-.5)*.009+(s-.5)*.016;
+  if(ground){
+    ao*=textureLod(contact,vec2(.5,0.)+p.xz/24.,0.).r;
+    float u=x<3.05?(p.x+.61)/1.22:(x-3.05)/.85;
+    float v=z/.92;
+    float edge=min(groove(u)*.95,groove(v))+irregular;
+    block=.66+.54*hash(floor(vec2(u,v)));
+    mat*=block*(.25+.75*smoothstep(.002,.022,edge))+.16*gauss((edge-.025)*130.);
+    float pixel=2.*lens.y*dist/size.y;
+    float band=abs(x-3.12);
+    float edge2=abs(x-3.55);
+    trim=wire(band-.058,.014,pixel)+wire(edge2-.072,.012,pixel);
+    if(x>3.17&&x<3.5){
+      mat*=.21;
+      float t=abs(x-3.335)+abs(fract(z*2.)-.5)*.5;
+      trim+=.96*wire(t-.146,.014,pixel*dist/eye.y);
+    }
+    // Brass and porphyry compass set into the central paving.
+    vec2 q=p.xz-vec2(0.,13.65);
+    float r=length(q);
+    if(r<2.86){
+      float a=atan(q.y,q.x);
+      float spoke=abs(mod(a+.261799,.523599)-.261799);
+      vec2 iris=vec2(r*cos(spoke),r*sin(spoke));
+      float arc=abs(length(iris-vec2(1.79,0.))-.455);
+      float petal=abs(length(iris-vec2(1.065,-1.02))-1.205);
+      float diamond=abs(abs(r-2.56)+.78*groove(a*11.459)-.184);
+      float inlay=min(min(abs(r-2.79),abs(r-2.33)),min(abs(r-.493),abs(r-2.265)));
+      inlay=min(inlay,r>2.34?diamond:min(arc,petal));
+      mat*=r>2.33||arc<.018||r<.5?vec3(.27,.32,.38):vec3(.7,.9,.99);
+      mat*=.41+.59*smoothstep(.015,.04,inlay);
+      trim+=1.56*wire(inlay,.016,pixel*dist/eye.y);
+    }
+    mat*=mix(vec3(.89,.96,1.),vec3(.32,.44,.45),smoothstep(3.03,4.,x));
+    mat*=.77+.36*n2(p.xz*.85);
+    ao*=.42+.58*smoothstep(1.,2.25,col);
+    ao*=.47+.53*smoothstep(0.,.69,z-6.4);
+  }else{
+    vec2 f=vec2(p.x+z,y)*vec2(.86,1.93);
+    f.x+=floor(f.y)*.5;
+    float joint=min(groove(f.x),groove(f.y)*.5);
+    if(col<1.1 && y<6.4){
+      joint=groove(y*.84)*.8;
+      mat*=.75+.34*hash(vec2(floor(y*.84),floor(z/6.+.5)));
+      ao*=.35+.65*smoothstep(.47,.675,col);
+      if(y<1.15||y>5.31){
+        ao=.75;
+        trim+=smoothstep(.39,.59,crust)*(.8*gauss((y-1.02)*27.)+gauss((y-5.38)*25.)+gauss((y-.55)*19.));
+        if(y>5.6&&y<5.92)mat*=.83+.31*sin(atan(dz,dx)*40.+y*5.);
+      }
+    }else if(z<.88&&abs(wall)<.83){
+      joint=groove(atan(y-rc.y,x)*14.)*.29;
+      trim+=gauss((wall-.617)*15.)+gauss((wall-.408)*27.);
+    }else if(y>6.2 && dz<.49){
+      joint=groove(atan(y-6.1,x+3.25)*17.)*.36;
+    }
+    if(y>6.25){
+      float ribH=9.25-length(vec2(x+3.25,y-6.1));
+      float diagonal=abs(dz+.5*x-3.)*.89443;
+      trim+=.41*gauss((ribH-.25)*29.)*(1.-smoothstep(.13,.32,dz));
+      trim+=.42*gauss((ribH-.221)*38.)*(1.-smoothstep(.05,.15,diagonal));
+    }
+    if(z<.85&&wall>0.){
+      float scallop=groove(atan(y-rc.y,x)*15.278874);
+      trim+=.74*gauss((wall-.32+.27*scallop)*26.);
+      mat*=.58+.54*smoothstep(.05,.46,wall);
+    }
+    mat*= .52+.48*smoothstep(.0001,.022,joint+irregular);
+    mat*=.86+.35*hash(floor(f));
+    ao*=.29+.71*smoothstep(0.,1.2,y);
+    ao*=.71+.29*sat(architecture(p+.34*n)*3.);
+    ao*=.56+.44*sat(architecture(p+.89*n)*1.18);
+    if(z<6.5&&y<1.){
+      ao*=.79;
+      float lip=groove(y/.178)*.178;
+      trim+=.067*gauss(lip*58.)*(.54+crust);
+    }
+  }
+  mat=mix(mat,vec3(1.72,.77,.185),sat(trim)*.92);
+  // Cool bounce from the aisles and a warm key transmitted through the rose.
+  vec3 sw=rc.xyx+vec3(0.,0.,.9)-p;
+  float back=max(0.,dot(n,normalize(sw)));
+  float edge=1.-abs(dot(n,normalize(eye-p)));
+  float high=smoothstep(.2,5.,y);
+  float top=max(0.,dot(n,normalize(vec3(.49,.89,-.48))));
+  float local=max(0.,dot(n,normalize(vec3(sign(p.x),.85,-.42))));
+  float inner=max(0.,dot(n,normalize(vec3(-sign(p.x),.68,-.8))));
+  float skylight=(.25+1.08*sq(dz/3.))*(.3+.7*smoothstep(1.,5.,x));
+  // Thin layers of dark patina settle in the mouldings.
+  if(col<1.21&&z>1.&&y<6.4){
+    float flute=abs(sin(atan(dz,dx)*8.+y*.57));
+    float rope=gauss((y-6.06+.038*cos(flute*7.))*35.);
+    trim+=.87*rope+.68*gauss((y-5.46)*32.)+.58*gauss((y-.73)*38.);
+    mat*=.67+.72*crust+.19*(grain-.5);
+    if(y>5.53&&y<5.94)mat*=.46+.98*sq(flute);
+  }
+  float windowLight=6./(18.+dot(sw,sw)*.21);
+  vec3 fill=vec3(.007,.016,.042)*(.32+.61*high+.24*n.y);
+  fill+=vec3(.048,.23,.36)*(top*.25+.57*back*back+.24*inner)*(.44+.6*n2(tex*.64));
+  fill+=vec3(.089,.61,.82)*skylight*(.18+local*.87)*(.46+.89*high);
+  fill+=vec3(.042,.31,.48)*sq(edge)*(.68*back+.12);
+  fill+=vec3(1.,.49,.19)*(back*.9+.05)*windowLight;
+  if(z<1.1)fill+=vec3(.089,.23,.34)*(.27+top*.66+(1.-smoothstep(.0,.98,abs(wall))));
+  float pool=gauss((p.x-.75+.13*z)*.42)*gauss((z-14.5)*.19);
+  if(ground)fill=vec3(.023,.061,.094)*(.27+.4*block)
+    +vec3(.028,.34,.43)*(.07+skylight*.4+pool*1.15+gauss((z-8.)*.5)*.56);
+  vec2 onGlass=p.xy+p.z*slope;
+  vec3 thrown=roseLight(onGlass,5.5);
+  vec2 spot=(onGlass-rc)/radius;
+  float focus=gauss(length(spot)*3.9)+gauss(length(spot-vec2(.32,.47))*2.7);
+  vec3 key=thrown*vec3(3.4,1.45,1.86)+focus*vec3(2.7,1.27,.24);
+  vec3 color=mat*(fill*.52+key*(top+.04))*ao;
+  if(!ground){
+    float wash=gauss((z-1.3)*.24)*gauss(length(p.xy-rc)*.144);
+    color+=mat*vec3(.16,.32,.36)*wash*ao*(.23+max(-n.y,0.)+.21*n.z);
+    color+=.066*mat*vec3(.18,.91,1.)*gauss(dx-.7)*sq(edge)*step(2.,z);
+  }
+  color+=vec3(.58,.312,.093)*trim*(back+top+sq(edge)+.15)*(.13+.59*m)*ao;
+  if(!ground&&z>3.&&col<1.36){
+    color+=vec3(.38,.194,.053)*trim*(.62+sin(atan(dx,dz)*80.)*.35)*smoothstep(.24,.51,crust);
+  }
+  if(!ground&&col<1.18){
+    float sculpt=gauss((col-.631)*8.)*smoothstep(.3,1.12,y);
+    color+=vec3(.1,.36,.48)*sculpt*sat(dot(n,normalize(vec3(-sign(p.x),.28,-.53))))*.68*ao;
+  }
+  if(!ground)color*=mix(.54,1.2,smoothstep(8.,21.,dist));
+  if(!ground&&x>4.7){
+    // Light grazes the flutes from the aisles and reveals the raised rings.
+    float accent=gauss((x-6.)*.76)*(.48+.52*sq(sin(y*1.4+.75)));
+    float grazing=sq(sat(dot(n,normalize(vec3(sign(p.x),.69,.19)))));
+    color+=vec3(.053,.33,.42)*grazing*accent*mat;
+    color+=vec3(.041,.22,.32)*sat(n.y)*accent;
+    color*=.51+.68*sq(1.-abs(n.x));
+  }
+  return color;
+}
+void main(){
+  vec3 rd=viewRay(uv);
+  float vl=length(rd);rd/=vl;
+  float groundT=rd.y<-.0001?-eye.y/rd.y:80.;
+  float endT=rd.z<-.0001?-eye.z/rd.z:80.;
+  float limit=min(groundT,endT);
+  float t=.21;
+  for(int j=0;j<118;j++){
+    vec3 a=eye+rd*t;
+    float d=architecture(a);
+    if(d<max(.0008,t*.000145)||t>=limit)break;
+    t+=d*.937;
+  }
+  t=min(t,limit);
+  vec3 p=eye+rd*t;
+  float footprint=max(0.,log2(t*lens.y*380./size.y));
+  float kind=0.;
+  vec3 color;
+  if(t>=endT-.004){
+    color=backWindow(p,footprint);
+    kind=.5;
+  }else{
+    bool ground=t>=groundT-.004;
+    vec3 n=ground?vec3(0,1,0):normalAt(p,.0035);
+    if(ground)kind=.25;
+    color=stone(p,n,ground);
+    if(abs(p.x)>14.36){
+      vec2 q=vec2(mod(p.z,6.)-3.,p.y-6.84);
+      float a=pointed(q,2.13,3.31);
+      if(a<0.&&p.y>1.48){
+        vec2 st=vec2(fract((q.x+2.13)/1.42),(p.y-1.48)/8.67);
+        float cut=smoothstep(.036,.066,min(st.x,1.-st.x));
+        color+=cut*mix(glass(st,footprint+1.)*vec3(.64,1.26,1.5),vec3(.095,.65,.76),.21)*(.051+2.6*st.y*st.y);
+        kind=.5;
+      }
+    }
+  }
+  surface=vec4(encode(color),kind);
+  gl_FragDepth=1.-.15*vl/t;
+}`
+
+        // Integrate the transmitted light only as far as the first visible stone.
+        const mistPass = `#version 300 es
+${common}
+in vec2 uv;
+uniform sampler2D depthMap;
+uniform float samples;
+out vec4 mist;
+void main(){
+  vec3 ray=viewRay(uv);
+  float endT=.15/(1.-texture(depthMap,uv).r);
+  float len=length(ray)*endT;
+  float j=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  vec3 P=vec3(0.), side=vec3(0.);
+  vec2 start=eye.xy+eye.z*slope-rc;
+  vec2 delta=(ray.xy+slope*ray.z)*endT;
+  vec2 dir=normalize(delta);
+  float nearPt=-dot(start,dir);
+  float spread=sqrt(max(0.,radius*radius-sq(dot(start,vec2(-dir.y,dir.x)))));
+  float a=max(0.,nearPt-spread);
+  float b=min(length(delta),nearPt+spread);
+  // Integrate in the footprint of the rose only. Light travels parallel
+  // to the projected pattern on the chancel and flagstones.
+  if(b>a){
+    for(int i=0;i<int(samples);i++){
+      float x=mix(a,b,(float(i)+j)/samples);
+      vec2 s=(start+dir*x)/radius;
+      vec3 v=textureLod(rose,.5+.5*s,3.25).rgb;
+      float t=x/length(delta);
+      float z=eye.z+ray.z*endT*t;
+      float core=gauss(length(s)*6.);
+      float sunspot=gauss(length(s-vec2(.32,.47))*3.9);
+      float slices=.17+1.65*smoothstep(.18,.92,n2(11.5*s)+.16*n2(36.*s));
+      float lit=(.06+1.2*smoothstep(.1,3.1,z))*exp(-.083*z);
+      vec3 beam=mix(v*v*v,vec3(v.r*v.r+.17*v.b*v.b)*vec3(1.,.34,.075),.63);
+      P+=lit*slices*(beam*(.84+3.23*sunspot+3.31*core)
+        + vec3(1.,.35,.048)*(.16*sunspot+.21*core));
+    }
+    P*=(b-a)/length(delta)*len/samples;
+    P*=vec3(.245,.216,.211);
+  }
+  // Break the cooler beams into narrow streaks at the side arcades.
+  float sideSamples=samples*.7;
+  for(int i=0;i<int(sideSamples);i++){
+    float t=(float(i)+j)/sideSamples;
+    vec3 p=eye+ray*endT*t;
+    vec3 q=vec3(p.y+1.26*(6.-p.x),p.z-.52*(6.-p.x),6.-p.x);
+    float bay=abs(mod(q.y,6.)-3.);
+    float f=sat(4.35-length(vec2(bay+1.45,max(0.,q.x-6.05))));
+    float streak=n2(q.xy*vec2(1.1,1.35))*.75+n2(q.xy*vec2(6.1,3.2))*.25;
+    float s=smoothstep(.25,.84,streak);
+    float w=f*(.09+1.5*s*s)*gauss((q.x-8.25)*.48)*gauss((q.y-10.)*.129);
+    w*=.65+.35*smoothstep(0.,4.,q.z);
+    float l=abs(mod(p.z-(p.x+6.)*.32,6.)-3.);
+    float left=gauss((p.y+1.4*(p.x+6.)-8.)*.53)*(1.-smoothstep(.6,2.78,l));
+    side+=vec3(.026,.414,.727)*(w+left*.14)*(.4+.6*gauss((p.y-5.)*.24));
+  }
+  mist=vec4(encode(P+side*len*(.1316/sideSamples)),sat(endT/48.));
+}`
+
+        // Refract a sheet of parallel rays through several wave trains, accumulating
+        // the inverse area of each deformed triangle onto a wrapping light map.
+        const waterVert = `#version 300 es
+precision highp float;
+uniform float time,grid;
+out vec2 st;
+const float tau=6.283185307;
+vec2 wave(vec2 k,float rate,float amp){
+  return normalize(k)*sin(dot(k,st)*tau+rate*time)*amp;
+}
+void main(){
+  int stride=int(grid)+1;
+  st=vec2(gl_VertexID%stride,gl_VertexID/stride)*(1.2/grid)-.1;
+  vec2 a=wave(vec2(2,4),.69,.022)+wave(vec2(-4,2),.64,.019)
+       + wave(vec2(1,-6),.84,.014)+wave(vec2(4,5),-.75,.012)
+       + wave(vec2(8,-2),-.96,.007)+wave(vec2(7,8),1.1,.005)
+       + wave(vec2(-6,-9),1.02,.0045)+wave(vec2(-2,11),1.22,.0035)
+       + wave(vec2(-14,3),1.37,.0029);
+  gl_Position=vec4((st+a)*2.-1.,0.,1.);
+}`
+        const waterFrag = `#version 300 es
+precision highp float;
+in vec2 st;
+uniform float pixels;
+out vec4 energy;
+void main(){
+  float l=abs(determinant(mat2(dFdx(st),dFdy(st))))*pixels*pixels;
+  energy=vec4(min(.87,l*.081));
+}`
+        const lightPass = `#version 300 es
+${common}
+in vec2 uv;
+uniform sampler2D depthMap,albedo,mistMap,water;
+uniform vec3 preset;
+out vec4 outputLight;
+vec3 volume(float z){
+  // Reject taps on the wrong side of an occluding edge.
+  vec2 k=.49/vec2(textureSize(mistMap,0));
+  vec4 a=texture(mistMap,uv+vec2(k.x,k.y)), b=texture(mistMap,uv+vec2(-k.x,k.y));
+  vec4 c=texture(mistMap,uv+vec2(k.x,-k.y)), d=texture(mistMap,uv-k);
+  vec4 delta=vec4(a.a,b.a,c.a,d.a)-z/48.;
+  vec4 w=1./(.00019+delta*delta);
+  vec3 v=(a.rgb*w.x+b.rgb*w.y+c.rgb*w.z+d.rgb*w.w)/dot(w,vec4(1));
+  return decode(v);
+}
+vec3 grade(vec3 a){
+  float l=dot(a,vec3(.26,.58,.16));
+  vec3 cold=a*vec3(.227,.52,1.22)+l*vec3(.012,.016,.16);
+  vec3 warm=a*vec3(1.24,.69,.69)+l*vec3(.59,.12,.061);
+  warm+=vec3(.52,.44,.035)*a.r+vec3(.009,.001,.009);
+  return a*preset.x+cold*preset.y+warm*preset.z;
+}
+void main(){
+  vec3 ray=viewRay(uv);
+  float d=.15/(1.-texture(depthMap,uv).x);
+  float dist=d*length(ray);
+  vec3 p=eye+d*ray;
+  vec4 hit=texture(albedo,uv);
+  vec3 base=decode(hit.rgb);
+  float y=p.y;
+  vec2 xy=p.xz+vec2(.44,-.56)*p.y;
+  float wake=0.;
+  if(age<3.){
+    vec3 radial=p-impulse;
+    float delta=length(radial)-age*3.4;
+    wake=gauss(delta*1.38)*(1.-smoothstep(.15,3.,age));
+    xy+=.123*wake*sin(delta*8.)*radial.xz/max(.05,length(radial));
+  }
+  float light=texture(water,xy*.175).r;
+  float other=texture(water,xy*.235+vec2(.2,.4)).r;
+  float caustic=light+other*.467;
+  float cloud=n2(xy*.51+time*.071);
+  float pool=gauss((p.x+.42)*.24)*gauss((p.z-14.)*.167);
+  float fog=1.-exp(-dist*.039);
+  vec3 v=volume(d);
+  bool windowPane=hit.a>.43 && hit.a<.6;
+  bool ground=hit.a>.19&&hit.a<.33;
+  if(!windowPane){
+    float c=(.51+cloud)*(.56+pool*.96);
+    vec3 tint=mix(vec3(.36,1.22,1.52),vec3(1.12,1.12,1.23),smoothstep(.08,.37,base.r));
+    float amount=ground?1.:.43*(1.-.87*smoothstep(4.,12.,y));
+    if(!ground&&abs(p.x)>4.7){
+      float side=smoothstep(.28,.88,n2(p.zy*.305+p.x*.27+time*.033));
+      base*=.38+side*1.5;
+      amount*=.17+side*2.;
+    }
+    base+=vec3(.023,.14,.17)*wake;
+    base*=mix(vec3(.69),vec3(.22)+caustic*c*7.5*tint,amount);
+    base+=tint*max(0.,caustic-.12)*(.092+base*1.16)*c*amount;
+    // Grazing glints of stained glass in the polished flagstones.
+    if(ground){
+      vec2 j=texture(noiseMap,p.xz*vec2(.034,.21)).rg-.5;
+      vec2 back=eye.xy-eye.z*ray.xy/ray.z;
+      back.y=-back.y;
+      back+=vec2(.69,1.12)*j+vec2(.17,.43)*(cloud-.5);
+      vec3 reflected=roseLight(back,5.25);
+      if(back.y<5.31&&back.y>1.5&&abs(back.x)<2.54){
+        float x=fract(back.x/1.81+.5);
+        reflected+=glass(vec2(x,(back.y-1.53)/3.76),5.)*.48*smoothstep(0.,.16,min(x,1.-x));
+      }
+      base+=reflected*vec3(1.77,1.24,.99)*(.22+light+sq(j.x*1.96))*(1.-smoothstep(.1,.76,abs(normalize(ray).y)));
+    }
+  }else{base*=(.91+cloud*.27)*(.86+.38*n2(p.xy*9.6));}
+  vec3 attenuation=exp(-vec3(.055,.043,.036)*dist);
+  vec3 ambient=vec3(.005,.039,.085)*fog*fog;
+  ambient+=vec3(.001,.037,.045)*sq(fog)*smoothstep(0.,6.,y)*(.6+.4*cloud);
+  ambient+=vec3(.002,.121,.184)*smoothstep(5.,11.6,abs(p.x))*fog*sq(sat(y*.13+.14));
+  if(abs(p.x)>7.)ambient*=.54+.66*smoothstep(1.,7.,p.y);
+  vec3 col=base*mix(attenuation,sqrt(attenuation),windowPane?.85:.02)+ambient;
+  if(windowPane && abs(p.x)<6.)col-=ambient*.91;
+  vec2 source=eye.xy-eye.z*ray.xy/ray.z-rc;
+  // Approximate the entry point in each bundle to modulate the shaft
+  // intensity perpendicular to the ray by slow ripples on the surface.
+  vec2 axis=normalize(ray.xy+ray.z*slope);
+  float offset=dot(source,vec2(-axis.y,axis.x));
+  float u=offset+.071*sin(time*.59+offset*4.);
+  float beamNoise=n2(vec2(u*2.4,time*.174))*.72+n2(vec2(u*8.,time*.35))*.28;
+  vec3 s=eye+ray*min(d,11.);
+  float lateral=dot(s.yz,vec2(.39,1.))-.072*s.x;
+  float bands=n2(vec2(lateral*5.,time*.126));
+  float flicker=mix(.55+.96*bands,.28+3.45*sq(beamNoise),smoothstep(.02,.18,v.r));
+  vec3 shaft=mix(v,vec3(v.r*1.11,v.g*1.12,v.b*.68),smoothstep(.5,2.,v.r/(v.b+.001)));
+  col+=shaft*flicker*(.93+cloud*.22);
+  col+=vec3(.122,.063,.013)*gauss(length(source)*.66);
+  col=grade(col);
+  outputLight=vec4(encode(col),1.);
+}`
+        const brightPass = `#version 300 es
+${common}
+in vec2 uv;
+uniform sampler2D frame;
+out vec4 bloom;
+void main(){
+  vec3 c=decode(texture(frame,uv).rgb);
+  c*=smoothstep(.08,.72,max(c.r,max(c.g,c.b)));
+  bloom=vec4(encode(c),1.);
+}`
+        const blurPass = `#version 300 es
+${common}
+in vec2 uv;
+uniform sampler2D frame;
+uniform vec2 stepSize;
+out vec4 blur;
+void main(){
+  vec3 v=texture(frame,uv).rgb*.183;
+  for(int i=1;i<=4;i++){
+    float a=float(i)*2.-.55;
+    float w=i==1?.26:i==2?.112:i==3?.031:.0055;
+    v+=w*(texture(frame,uv+stepSize*a).rgb+texture(frame,uv-stepSize*a).rgb);
+  }
+  blur=vec4(v,1.);
+}`
+        const finalPass = `#version 300 es
+${common}
+in vec2 uv;
+uniform sampler2D frame,bloom;
+out vec4 pixel;
+vec3 aces(vec3 x){
+  return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
+}
+void main(){
+  vec2 dx=vec2(1./size.x,0.),dy=vec2(0.,1./size.y);
+  vec3 center=texture(frame,uv).rgb;
+  vec3 l=texture(frame,uv-dx).rgb,r=texture(frame,uv+dx).rgb;
+  vec3 t=texture(frame,uv+dy).rgb,b=texture(frame,uv-dy).rgb;
+  // Smooth thin high-contrast edges along their tangent in encoded space.
+  float gx=length(l+r-2.*center), gy=length(t+b-2.*center);
+  float blend=smoothstep(.045,.26,max(gx,gy));
+  vec3 smoothColor=mix(l+r,t+b,(gx+.01)/(gx+gy+.02));
+  vec3 col=decode(mix(center,smoothColor*.5,.39*blend));
+  vec3 glow=decode(texture(bloom,uv).rgb);
+  col+=glow*.49;
+  vec2 q=uv*2.-1.;
+  col*=max(.19,1.108-.51*dot(q,q));
+  col*=.65+.35*smoothstep(0.,.134,uv.y);
+  col*=1.-.43*smoothstep(.73,1.,uv.y);
+  col=aces(col*1.14);
+  col=pow(col,vec3(.495));
+  col+=vec3(.003,.011,.017);
+  col+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5)*.015;
+  pixel=vec4(col,1.);
+}`
+
+        // Fine, irregular forms can share the raymarched depth buffer. Their
+        // positions, contact shadows and colours are all generated from one seed.
+        const detailVert = `#version 300 es
+${common}
+layout(location=0) in vec3 point;
+layout(location=1) in vec3 tint;
+out vec3 world;
+out vec3 paint;
+void main(){
+  vec3 r=point-eye;
+  float z=dot(front,r);
+  gl_Position=vec4(vec2(dot(r,right),dot(r,up))/lens,z-.3,z);
+  world=point;paint=tint;
+}`
+        const detailFrag = `#version 300 es
+${common}
+in vec3 world;
+in vec3 paint;
+out vec4 frag;
+void main(){
+  vec3 n=normalize(cross(dFdx(world),dFdy(world)));
+  float r=n2(55.*(world.xy+world.z*.73));
+  float key=dot(n,vec3(.35,.84,-.43));
+  float rim=1.-abs(dot(n,normalize(world-eye)));
+  float v=.24+.46*max(0.,key)+.47*sq(rim);
+  float fromRose=gauss((world.x+3.52)*.54)*gauss((world.z-11.)*.25);
+  vec3 col=paint*mix(vec3(.46,.73,.84),vec3(1.1,.96,.67),fromRose)*v;
+  col*=.49+r*.96;
+  col*=.41+.76*smoothstep(.0,.68,world.y);
+  col+=paint*(vec3(.65,.48,.18)*fromRose+vec3(.16,.51,.63)*sq(rim))*(.17+.67*r);
+  col+=paint*max(0.,max(paint.r,paint.g)-.55)*.87;
+  frag=vec4(encode(col),.75);
+}`
+        let rockVAO, detailCount
+        function makeDetails() {
+          const shade = document.createElement('canvas')
+          shade.width = shade.height = 1024
+          const ctx = shade.getContext('2d')
+          ctx.scale(1024 / 24, 1024 / 24)
+          ctx.translate(12, 0)
+          ctx.fillStyle = '#fff'
+          ctx.fillRect(-12, 0, 24, 24)
+          function shadow(x, z, r, a) {
+            const c = ctx.createRadialGradient(x, z, 0, x, z, r)
+            c.addColorStop(0, 'rgba(0,0,0,' + a + ')')
+            c.addColorStop(1, 'rgba(0,0,0,0)')
+            ctx.fillStyle = c
+            ctx.fillRect(x - r, z - r, r * 2, r * 2)
+          }
+          const data = [],
+            rand = () => random() * 2 - 1
+          const tint = (v, t) => [v[0] * t, v[1] * t, v[2] * t]
+          const point = (a, c) => {
+            data.push(a[0], a[1], a[2], c[0], c[1], c[2])
+          }
+          function tri(a, b, c, t, top = t) {
+            point(a, t)
+            point(b, t)
+            point(c, top)
+          }
+          function quad(a, b, c, d, t, top = t) {
+            tri(a, b, c, t, top)
+            point(a, t)
+            point(c, top)
+            point(d, top)
+          }
+          function stone(x, y, z, r) {
+            const h = (0.32 + random() * 0.97) * r,
+              b = (0.52 + random() * 0.7) * r
+            const n = r > 0.105 ? 7 : 4,
+              shift = random(),
+              col = tint(random() < 0.3 ? [0.24, 0.25, 0.173] : [0.089, 0.21, 0.235], 0.51 + random() * 0.93)
+            const base = [],
+              cap = []
+            let top = [x + r * 0.17 * rand(), y + h, z + 0.17 * b * rand()]
+            for (let j = 0; j < n; j++) {
+              let t = (j * TAU) / n + shift
+              base.push([
+                x + cos(t) * r * (1 + 0.19 * rand()),
+                y - 0.035,
+                z + sin(t) * b * (1 + 0.2 * rand()),
+              ])
+              cap.push([
+                x + cos(t) * r * (0.72 + 0.18 * rand()),
+                y + h * (0.63 + 0.26 * rand()),
+                z + sin(t) * b * (0.71 + 0.18 * rand()),
+              ])
+            }
+            for (let j = 0; j < n; j++) {
+              let k = (j + 1) % n
+              quad(base[j], base[k], cap[k], cap[j], tint(col, 0.15), col)
+              tri(cap[j], cap[k], top, tint(col, 1.23))
+            }
+            if (r > 0.016) shadow(x, z, r * 1.74, 1)
+          }
+          function grass(x, y, z, h, n) {
+            let warm = random() < 0.18
+            const c = warm ? [0.42, 0.24, 0.061] : [0.027, 0.22, 0.161]
+            for (let j = 0; j < n; j++) {
+              let baseX = x + 0.24 * rand() * h,
+                baseZ = z + 0.22 * rand() * h
+              let sway = rand() * 0.65,
+                w = h * (0.022 + 0.043 * random()),
+                offset = random() * TAU
+              let height = h * (0.36 + 0.8 * random()),
+                k = rand() * 0.6
+              const color = tint(c, 0.58 + random())
+              let a, b
+              for (let s = 0; s <= 9; s++) {
+                let t = s / 9,
+                  center = baseX + height * (sway * t * t + 0.095 * sin(6.4 * t + offset) * t - 0.18 * t)
+                let width = w * (0.53 + 0.47 * cos(9 * t + offset)) * (1 - t ** 4)
+                let p = baseZ + height * (k * t * t + 0.055 * cos(6.4 * t + offset))
+                let u = [center - width, y + height * t, p + w * 0.5],
+                  v = [center + width, y + height * t, p - w * 0.5]
+                if (s) quad(a, b, v, u, tint(color, 0.095 + t * 0.77), tint(color, 0.22 + t * 0.88))
+                a = u
+                b = v
+              }
+            }
+            shadow(x, z, h * 0.54, 0.61)
+          }
+          function fan(x, y, z, H) {
+            const angle = rand() * 0.82,
+              dX = cos(angle),
+              dZ = sin(angle)
+            const c = random() < 0.54 ? [0.53, 0.077, 0.059] : [0.53, 0.23, 0.06]
+            const tips = tint(c, 1.78)
+            function branch(a, t, r, len, k) {
+              const skew = sin(t) * len
+              const b = [a[0] + skew * dX, a[1] + cos(t) * len, a[2] + skew * dZ + rand() * len * 0.28]
+              const end = (pt, u) => [pt[0] + u * cos(t) * dX, pt[1] - u * sin(t), pt[2] + u * cos(t) * dZ]
+              // The convex side of each branch picks up a fleck of light.
+              const mid = end(
+                [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5],
+                sin(a[0] * 27 + a[1] * 9) * r * 1.16,
+              )
+              quad(
+                end(a, -r),
+                end(a, r),
+                end(mid, r * 0.86),
+                end(mid, -r * 0.86),
+                tint(c, 0.94 - 0.155 * k),
+                tint(c, 0.99 - 0.15 * k),
+              )
+              quad(
+                end(mid, -r * 0.86),
+                end(mid, r * 0.86),
+                end(b, r * 0.72),
+                end(b, -r * 0.72),
+                tint(c, 0.86 - 0.14 * k),
+                tint(c, 1.1 - 0.15 * k),
+              )
+              if (k === 0) {
+                const size = H * 0.009 * (1.27 + 0.71 * sin(173 * b[1]))
+                let u = [b[0], b[1] + size, b[2]],
+                  v = [b[0], b[1] - size, b[2]]
+                quad(u, [b[0] + size, b[1], b[2]], v, [b[0] - size, b[1], b[2]], tips, c)
+              }
+              if (k > 0) {
+                branch(b, t * 0.76 + rand() * 0.46, r * 0.81, len * (0.69 + 0.21 * random()), k - 1)
+                branch(
+                  b,
+                  t * 0.82 + (random() < 0.5 ? -1 : 1) * (0.32 + 0.69 * random()),
+                  r * 0.71,
+                  len * (0.64 + 0.21 * random()),
+                  k - 1,
+                )
+              }
+            }
+            for (let i = -2; i <= 2; i++)
+              branch([x, y, z], i * 0.47, H * 0.034, H * (0.24 + random() * 0.059), 5)
+            shadow(x, z, H * 0.32, 0.69)
+          }
+          for (let s of [-1, 1]) {
+            for (let z of [6, 12, 18, 24]) {
+              let y = z === 6 ? 0.18 : 0
+              shadow(s * 6, z, 2.37, 0.98)
+              for (let i = 0; i < 122; i++) {
+                const x = s * (5.88 + rand() * 2.14),
+                  p = z + rand() * 2
+                if (p < 6.41 || hypot(x - s * 6, p - z) < 0.8) continue
+                stone(x, 0, p, 0.023 + random() ** 3 * 0.39)
+              }
+              for (let i = 0; i < 10; i++) {
+                let a = random() * TAU
+                let x = s * (6 + cos(a) * 1.38),
+                  p = max(6.46, z + 1.47 * sin(a))
+                grass(x, y * 0.15, p, 0.33 + random() * 0.78, 9)
+              }
+              fan(s * 4.92, y, z + 1.14, 0.91 + random() * 0.54)
+            }
+            for (let i = 0; i < 260; i++) {
+              let x = s * (2.32 + random() ** 0.48 * 3),
+                z = 6.56 + random() * 14
+              stone(x, 0, z, 0.014 + random() ** 4 * 0.131)
+            }
+            for (let j = 0; j < 10; j++) {
+              let z = 6.64 + random() * 12
+              let x = s * (4.1 + random() * 0.84),
+                r = 0.35 + random() * 0.46
+              grass(x, 0, z, r, 11)
+              if (random() < 0.63) fan(x, 0.06, z, r * 1.13)
+            }
+            grass(s * 4.69, 0.88, 3.75, 1.65, 18)
+            grass(s * 3.51, 0.88, 2.87, 0.94, 15)
+            fan(s * 4.16, 0.87, 3.3, 0.86)
+            for (let i = 0; i < 38; i++) {
+              stone(s * (2.98 + random() * 2.53), 0.89, 2.75 + random() * 1.65, 0.072 + random() * 0.28)
+            }
+          }
+          grass(-4.84, 0, 15.24, 1.67, 17)
+          fan(-4.15, 0.03, 15.59, 1.12)
+          grass(4.35, 0, 15.73, 1.3, 17)
+          fan(4.42, 0, 16.15, 1.47)
+          grass(-4, 0, 16.74, 0.8, 15)
+          grass(3.61, 0, 16.97, 0.7, 12)
+          for (let i = 0; i < 139; i++)
+            stone(rand() * 3.1, 0, 6.5 + random() * 11.3, 0.01 + random() ** 3 * 0.05)
+          // Fluted cup sponges, in little clusters around the bases of the piers.
+          function sponge(x, z, r) {
+            const hue = random() < 0.53 ? [0.86, 0.153, 0.036] : [0.95, 0.454, 0.11]
+            const h = r * (2 + random() * 3),
+              lean = 0.49 * rand() * h,
+              o = random() * TAU
+            function shell(u, t, size) {
+              const a = o + (u * TAU) / 9
+              return [x + lean * t + r * size * cos(a), h * t + 0.17 * r * sin(a * 3), z + r * size * sin(a)]
+            }
+            for (let j = 0; j < 9; j++) {
+              let side = tint(hue, 0.36 + 0.44 * cos(o + (j * TAU) / 9) ** 2)
+              const e = shell(j, 1, 1),
+                f = shell(j + 1, 1, 1),
+                a = shell(j, 1, 0.72),
+                b = shell(j + 1, 1, 0.72)
+              quad(shell(j, 0, 0.61), shell(j + 1, 0, 0.61), f, e, tint(side, 0.12), side)
+              quad(e, f, b, a, tint(hue, 1.29), tint(hue, 0.8))
+              quad(a, b, shell(j + 1, 0.54, 0.35), shell(j, 0.54, 0.35), tint(hue, 0.24), tint(hue, 0.026))
+            }
+            shadow(x, z, r * 1.6, 0.75)
+          }
+          for (let side of [-1, 1]) {
+            for (let i = 0; i < 8; i++) {
+              const x = side * (3.65 + random() * 1.42),
+                z = 9.2 + random() * 10.14
+              for (let j = 0; j < 14; j++)
+                sponge(x + rand() * 0.32, z + rand() * 0.27, 0.027 + random() * 0.074)
+            }
+            grass(side * 4.31, 0, 18.72, 1.65, 16)
+            grass(side * 3.61, 0, 19.5, 1.1, 13)
+            fan(side * 3.87, 0, 18.7, 1.34)
+            fan(side * 4.76, 0.06, 17.43, side < 0 ? 1.84 : 1.35)
+          }
+          texture('contact', 1024, 1024, shade)
+          rockVAO = gl.createVertexArray()
+          gl.bindVertexArray(rockVAO)
+          let vbo = gl.createBuffer()
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo)
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW)
+          for (let i = 0; i < 2; i++) {
+            gl.enableVertexAttribArray(i)
+            gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, i * 12)
+          }
+          detailCount = data.length / 6
+          gl.bindVertexArray(null)
+        }
+
+        // The fish use an instanced, articulated mesh. The direction follows the
+        // tangent of a slow elliptical path so the shoals can turn in the nave.
+        const shoalVert = `#version 300 es
+${common}
+layout(location=0) in vec3 position;
+layout(location=1) in float silver;
+out float shine;
+out vec3 pos,local;
+out float phase;
+void main(){
+  int i=gl_InstanceID;
+  float a=float(i)+.5;
+  vec3 u=vec3(hash(vec2(a,23)),hash(vec2(3,a)),hash(vec2(8,a)))-.5;
+  vec3 v=vec3(hash(vec2(a,12)),hash(vec2(a,17)),hash(vec2(a,77)))-.5;
+  bool nearSchool=i<12;
+  // Staggered rows follow the same moving curve. The tail bends more
+  // than the head and each fish banks into its own vertical movement.
+  float row=nearSchool?float(i/4-1):float((i-12)/6)-1.5;
+  float lane=nearSchool?float(i%4)-1.5:float((i-12)%6)-2.5;
+  float speed=nearSchool?.117:.086;
+  float angle=(nearSchool?4.107:.69)+time*speed+lane*(nearSchool?.212:.148)+u.z*.065+.086*row;
+  float orbit=4.62+v.x*.7;
+  float zRadius=nearSchool?2.41:2.93;
+  float level=nearSchool?3.68:4.94;
+  vec3 center=vec3(orbit*cos(angle),level,nearSchool?14.53:6.5);
+  float bob=time*.72+a*2.417;
+  center+=vec3(u.x*.32,row*(nearSchool?.55:.37)+u.y*.24+.52*sin(angle*2.)+.142*sin(bob),
+               sin(angle)*zRadius+v.y*1.55);
+  vec3 dir=normalize(vec3(-orbit*sin(angle),.63*cos(angle*2.)+.53*cos(bob),zRadius*cos(angle)));
+  if(age<3.){
+    vec3 offset=center-impulse;
+    float dist=max(.06,length(offset));
+    float kick=smoothstep(0.,.34,age)*gauss(dist*.24)*gauss((age-.44)*1.26);
+    center+=kick*offset/dist*(.79+u.x);
+    dir=normalize(dir+offset*(.59*kick/dist));
+  }
+  vec3 side=normalize(cross(dir,vec3(0,1,0))),rise=cross(side,dir);
+  phase=time*1.72+u.x*17.;
+  float wave=sin(time*(5.44+v.x)+position.x*5.+v.z*24.);
+  float scale=nearSchool?.578+v.z*.29:.418+v.z*.237;
+  vec3 q=position;
+  q.z+=wave*(.02+.24*sq(max(0.,.21-q.x)));
+  q.y+=sin(phase)*q.z*.19;
+  pos=center+scale*(dir*q.x+rise*q.y+side*q.z);
+  vec3 r=pos-eye;
+  float z=dot(front,r);
+  gl_Position=vec4(vec2(dot(r,right),dot(r,up))/lens,z-.3,z);
+  local=position;
+  shine=silver;
+}`
+        const shoalFrag = `#version 300 es
+${common}
+in vec3 pos,local;
+in float shine,phase;
+uniform sampler2D depthMap;
+uniform vec3 preset;
+out vec4 frag;
+void main(){
+  if(gl_FragCoord.z>texelFetch(depthMap,ivec2(gl_FragCoord.xy),0).r)discard;
+  float d=length(pos-eye);
+  vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+  float lit=.11+.85*max(0.,dot(n,vec3(.34,.9,-.37)));
+  float f=gauss(length(pos.xy+slope*pos.z-rc)*.36);
+  float glint=sq(sq(.5+.5*sin(phase+local.x*4.)));
+  vec3 metal=mix(vec3(.09,.34,.45),vec3(.87,.58,.27),sat(1.32*f+.86*preset.z-.52*preset.y));
+  float streak=gauss((local.y-.026+local.x*.04)*73.)*smoothstep(-.34,.09,local.x);
+  vec3 color=vec3(.003,.016,.031)+metal*(lit*(.062+.49*shine*shine)*(.39+glint)+streak*.17*glint);
+  if(local.x<-.31||abs(local.y)>.147)color+=vec3(.038,.021,.007)*(.3+f+.18*sin(local.y*635.));
+  float scalePattern=sin(local.x*208.+sin(local.y*325.)*1.7);
+  float gill=gauss((local.x-.22+local.y*.27-.024*cos(local.y*24.))*75.);
+  color*=.97+.089*scalePattern-.33*gill;
+  color+=metal*gauss((local.y+.08)*28.)*smoothstep(-.25,.13,local.x)*(.09+.17*glint);
+  float eyeSpot=length(local.xy-vec2(.294,.022));
+  color=mix(color,vec3(.002),1.-smoothstep(.013,.019,eyeSpot));
+  color+=vec3(.52,.39,.17)*gauss((eyeSpot-.022)*168.)*.61;
+  color+=mix(vec3(.004,.071,.127),vec3(.12,.056,.023),sat(preset.z+f))*sq(sat((d-4.)/23.));
+  frag=vec4(encode(color),1.);
+}`
+        let fishVAO, fishCount
+        function makeFish() {
+          const data = []
+          function tri(a, b, c) {
+            data.push(...a, ...b, ...c)
+          }
+          const sections = [
+            [-0.34, 0.018, 0.011],
+            [-0.28, 0.029, 0.014],
+            [-0.2, 0.061, 0.029],
+            [-0.132, 0.091, 0.039],
+            [-0.04, 0.123, 0.053],
+            [0.062, 0.139, 0.065],
+            [0.16, 0.133, 0.067],
+            [0.239, 0.116, 0.061],
+            [0.307, 0.085, 0.05],
+            [0.368, 0.047, 0.032],
+            [0.405, 0.018, 0.015],
+            [0.417, 0, 0],
+          ]
+          let prev
+          for (let [x, h, b] of sections) {
+            let next = []
+            for (let j = 0; j < 10; j++) {
+              let q = (j * TAU) / 10
+              next.push([x, cos(q) * h, sin(q) * b, j === 0 ? 0.83 : j === 2 || j === 8 ? 0.37 : 0.04])
+            }
+            if (prev)
+              for (let j = 0; j < 10; j++) {
+                let k = (j + 1) % 10
+                tri(prev[j], prev[k], next[k])
+                tri(prev[j], next[j], next[k])
+              }
+            prev = next
+          }
+          for (let s of [-1, 1]) {
+            // Forked tail, a swept dorsal fin and two pectoral fins.
+            const root = [-0.31, 0, 0, 0.12]
+            const fan = [
+              [-0.27, 0.025],
+              [-0.39, 0.062],
+              [-0.504, 0.156],
+              [-0.552, 0.168],
+              [-0.499, 0.095],
+              [-0.448, 0.045],
+              [-0.436, 0],
+            ]
+            for (let i = 1; i < fan.length; i++) {
+              const fin = ([x, y]) => [x, y * s, 0, 0.18]
+              tri(root, fin(fan[i - 1]), fin(fan[i]))
+            }
+            tri(
+              [0.11, -0.013, 0.05 * s, 0.14],
+              [-0.078, -0.091, 0.113 * s, 0.24],
+              [-0.01, 0.01, 0.047 * s, 0.04],
+            )
+            const h = s < 0 ? 0.73 : 1
+            const crest = [
+              [-0.22, 0.04],
+              [-0.17, 0.101],
+              [-0.162, 0.168],
+              [-0.061, 0.194],
+              [0.051, 0.153],
+              [0.12, 0.115],
+            ]
+            for (let j = 1; j < crest.length; j++) {
+              const fin = ([x, y]) => [x, y * s * h, 0, 0.15]
+              tri([-0.02, 0.068 * s, 0, 0.07], fin(crest[j - 1]), fin(crest[j]))
+            }
+          }
+          fishVAO = gl.createVertexArray()
+          gl.bindVertexArray(fishVAO)
+          const buffer = gl.createBuffer()
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW)
+          gl.enableVertexAttribArray(0)
+          gl.enableVertexAttribArray(1)
+          gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0)
+          gl.vertexAttribPointer(1, 1, gl.FLOAT, false, 16, 12)
+          fishCount = data.length / 4
+          gl.bindVertexArray(null)
+        }
+        const planktonVert = `#version 300 es
+${common}
+uniform sampler2D depthMap;
+uniform vec3 preset;
+out vec3 tint;
+out float blur,bubble;
+void main(){
+  float id=float(gl_VertexID)+1.;
+  vec3 h=vec3(hash(vec2(id,1)),hash(vec2(id,2)),hash(vec2(id,3)));
+  float r=hash(vec2(id,9)),s=hash(vec2(id,13));
+  vec3 p=(h-vec3(.5,0,0))*vec3(20.,14.5,32.);
+  p.y=mod(p.y+time*(.034+.074*r),14.5);
+  p.x+=.52*sin(time*.27+p.y*.61+5.*s);
+  p.z+=.34*sin(time*.37+id);
+  // A handful of warmer springs on the chancel release trails of air.
+  bubble=step(4100.,id);
+  if(bubble>.5){
+    float column=mod(id,4.);
+    float speed=.47+.31*s;
+    p.y=mod(time*speed+15.*h.y,14.);
+    p.x=(column<2.?-1.:1.)*(3.44+.85*mod(column,2.));
+    p.z=column==0.?11.29:column==1.?15.17:column==2.?14.4:7.7;
+    p.x+=.17*sin(p.y*2.+h.z*4.)+.4*h.x-.22+.09*sin(time+p.y);
+    p.z+=.27*cos(p.y*2.1+time)+.49*h.z;
+  }
+  // Only draw the new motes during the lifetime of the disturbance.
+  bool fresh=id>4187.;
+  if(fresh){
+    float phi=h.y*tau+age*(.62+1.15*h.x);
+    float spread=(.07+2.13*age/(1.+age))*(.16+1.17*sqrt(h.x));
+    p=impulse+spread*vec3(cos(phi),sin(phi),h.z*2.-1.);
+    p.y+=age*(.12+.93*s);
+    bubble=step(.94,s);
+  }else if(age<3.){
+    vec3 offset=p-impulse;
+    float dist=length(offset);
+    float push=gauss((dist-3.4*age)*.71)*(1.-smoothstep(.15,3.,age));
+    p+=push*.52*offset/max(.05,dist);
+  }
+  vec3 d=p-eye;
+  float z=dot(d,front);
+  gl_Position=vec4(vec2(dot(d,right),dot(d,up))/lens,z-.3,z);
+  vec2 q=.5+.5*gl_Position.xy/z;
+  float vis=step(1.-.15/z,textureLod(depthMap,q,0.).r);
+  blur=1.-smoothstep(.6,5.,z);
+  float dia=(.016+.038*r*r)*size.y/(1.65*lens.y*max(1.65,z));
+  float width=mix(dia,2.47*dia+.73,bubble);
+  gl_PointSize=clamp(width+blur*6.,1.3,24.);
+  float f=gauss(length(p.xy+p.z*slope-rc)/3.3);
+  float t=.26+.74*sq(.5+.5*sin(6.*s+time*(.67+.72*h.x)));
+  float fade=smoothstep(.65,2.4,z)*(1.-.79*smoothstep(9.,24.,z));
+  float brightness=(.24+.68*r+f*.96)*(.6+t*.75)*vis*fade;
+  brightness*=mix(1.,(.64+1.19*t)*smoothstep(0.,.91,p.y),bubble);
+  if(fresh)brightness*=1.88*smoothstep(.01,.19,age)*(1.-smoothstep(.08,2.91,age));
+  tint=mix(vec3(.114,.244,.27),vec3(.49,.375,.19),sat(step(.78,s)+f*.72+preset.z*.66-preset.y*.45))*brightness;
+}`
+        const planktonFrag = `#version 300 es
+precision highp float;
+in vec3 tint;
+in float blur,bubble;
+out vec4 frag;
+void main(){
+  vec2 q=gl_PointCoord*2.-1.;
+  float v=dot(q,q);
+  float a=(exp(-v*7.)+.19*exp(-v*2.9))*(1.-blur)+blur*.22*(1.-smoothstep(.12,1.,v));
+  if(bubble>.5){
+    float glint=length(q-vec2(-.33,-.54));
+    float edge=length(q)-.72;
+    a=.36*exp(-edge*edge*53.)+1.38*exp(-glint*glint*17.)+.18*max(q.y,0.)*exp(-edge*edge*37.);
+  }
+  frag=vec4(tint*a,0.);
+}`
+
+        // WebGL resources all belong to one context and can be rebuilt on restore.
+        const modes = ['low', 'medium', 'high', 'ultra'],
+          params = new URLSearchParams(location.search)
+        let quality = modes.indexOf(params.get('quality'))
+        if (quality < 0) quality = 2
+        const camera = { yaw: 0, pitch: 0, zoom: 1 }
+        let impulse = [0, 0, 0],
+          pulseTime = -4
+        let paused = matchMedia('(prefers-reduced-motion: reduce)').matches
+        let currentPreset = 0,
+          weights = [1, 0, 0],
+          time = 0,
+          dirty = true,
+          redraw = true,
+          moving = false
+        let W = 0,
+          H = 0,
+          clock = 0,
+          raf,
+          programs = {},
+          images = {},
+          fb = {},
+          view
+        function compile(type, src) {
+          const s = gl.createShader(type)
+          gl.shaderSource(s, src)
+          gl.compileShader(s)
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s))
+          return s
+        }
+        function program(fragment, vertex = quad) {
+          const a = compile(gl.VERTEX_SHADER, vertex),
+            b = compile(gl.FRAGMENT_SHADER, fragment),
+            p = gl.createProgram()
+          gl.attachShader(p, a)
+          gl.attachShader(p, b)
+          gl.linkProgram(p)
+          gl.deleteShader(a)
+          gl.deleteShader(b)
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p))
+          const uniforms = {}
+          for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+            let { name } = gl.getActiveUniform(p, i)
+            uniforms[name] = gl.getUniformLocation(p, name)
+          }
+          return { p, uniforms }
+        }
+        function texture(name, w, h, data = null, repeat = false, depth = false, nearest = false) {
+          const id = gl.createTexture()
+          gl.bindTexture(gl.TEXTURE_2D, id)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE)
+          let f = depth || nearest ? gl.NEAREST : gl.LINEAR
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, f)
+          gl.texParameteri(
+            gl.TEXTURE_2D,
+            gl.TEXTURE_MIN_FILTER,
+            data && !repeat ? gl.LINEAR_MIPMAP_LINEAR : f,
+          )
+          if (depth)
+            gl.texImage2D(
+              gl.TEXTURE_2D,
+              0,
+              gl.DEPTH_COMPONENT24,
+              w,
+              h,
+              0,
+              gl.DEPTH_COMPONENT,
+              gl.UNSIGNED_INT,
+              null,
+            )
+          else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data)
+          if (data && !repeat) gl.generateMipmap(gl.TEXTURE_2D)
+          images[name] = id
+          return id
+        }
+        function buffer(name, w, h, depth = false) {
+          let obj = gl.createFramebuffer()
+          gl.bindFramebuffer(gl.FRAMEBUFFER, obj)
+          gl.framebufferTexture2D(
+            gl.FRAMEBUFFER,
+            gl.COLOR_ATTACHMENT0,
+            gl.TEXTURE_2D,
+            texture(name, w, h, null, name === 'water', false, depth),
+            0,
+          )
+          if (depth)
+            gl.framebufferTexture2D(
+              gl.FRAMEBUFFER,
+              gl.DEPTH_ATTACHMENT,
+              gl.TEXTURE_2D,
+              texture('depthMap', w, h, null, false, true),
+              0,
+            )
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+            throw Error('Incomplete framebuffer')
+          fb[name] = { obj, w, h }
+        }
+        // A smaller caustic sheet in Low mode reduces the geometry and blend cost
+        // even when the display is dense enough to hit the pixel budget.
+        let waterVAO,
+          grid = 0
+        function setWater() {
+          const cells = quality === 0 ? 96 : 192
+          if (grid === cells) return
+          grid = cells
+          if (fb.water) {
+            gl.deleteFramebuffer(fb.water.obj)
+            gl.deleteTexture(images.water)
+          }
+          const side = quality === 0 ? 256 : 512
+          buffer('water', side, side)
+          const indices = new Uint16Array(grid * grid * 6)
+          for (let y = 0, i = 0; y < grid; y++) {
+            for (let x = 0; x < grid; x++) {
+              let a = y * (grid + 1) + x,
+                b = a + grid + 1
+              indices[i++] = a
+              indices[i++] = a + 1
+              indices[i++] = b + 1
+              indices[i++] = a
+              indices[i++] = b + 1
+              indices[i++] = b
+            }
+          }
+          gl.bindVertexArray(waterVAO)
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW)
+          gl.bindVertexArray(null)
+        }
+        function setResolution() {
+          setWater()
+          const dpr = min(2, devicePixelRatio || 1)
+          const budget = [380000, 950000, 2100000, 4200000][quality]
+          const area = max(1, innerWidth * innerHeight)
+          let scale = min(dpr * [0.5, 0.75, 1, 1.5][quality], sqrt(budget / area))
+          if (moving) scale = min(scale, sqrt((quality === 0 ? 148000 : 260000) / area))
+          let w = max(1, Math.round(innerWidth * scale)),
+            h = max(1, Math.round(innerHeight * scale))
+          if (W === w && H === h) return
+          W = w
+          H = h
+          canvas.width = W
+          canvas.height = H
+          for (let k of Object.keys(fb)) {
+            if (k === 'water') continue
+            if (fb[k].depth) gl.deleteRenderbuffer(fb[k].depth)
+            gl.deleteFramebuffer(fb[k].obj)
+            gl.deleteTexture(images[k])
+          }
+          if (images.depthMap) gl.deleteTexture(images.depthMap)
+          buffer('albedo', W, H, true)
+          buffer('mistMap', Math.ceil(W * 0.5), Math.ceil(H * 0.5))
+          buffer('frame', W, H)
+          const depth = gl.createRenderbuffer()
+          fb.frame.depth = depth
+          gl.bindRenderbuffer(gl.RENDERBUFFER, depth)
+          gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, W, H)
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, depth)
+          for (let name of ['bright', 'temp', 'bloom']) buffer(name, Math.ceil(W * 0.25), Math.ceil(H * 0.25))
+          dirty = true
+        }
+        function cameraRig() {
+          const aspect = innerWidth / max(1, innerHeight),
+            portrait = clamp((1.25 - aspect) / 0.83, 0, 1)
+          const len = (17.9 - 3.2 * portrait) / camera.zoom
+          const homeY = 3.46 + 0.73 * portrait + 0.68 * (camera.zoom - 1)
+          const reach = Math.asin(min(0.68, 3.85 / len))
+          return { aspect, portrait, len, homeY, reach }
+        }
+        function cameraUniforms() {
+          const { aspect, portrait, len, homeY, reach } = cameraRig()
+          camera.yaw = clamp(camera.yaw, -reach, reach)
+          camera.pitch = clamp(
+            camera.pitch,
+            -Math.asin((homeY - 1.2) / len),
+            min(0.54, Math.asin((9.1 - homeY) / len)),
+          )
+          const { yaw, pitch, zoom } = camera
+          const eye = [
+            len * sin(yaw) * cos(pitch),
+            homeY + len * sin(pitch),
+            9.4 + len * cos(yaw) * cos(pitch),
+          ]
+          const tilt = 0.032 + 0.077 * (zoom - 1) - pitch - 0.001 * portrait
+          const fov = 0.436 * zoom ** -0.14 * max(1, (1.28 / aspect) ** 0.7)
+          return {
+            eye,
+            front: [-sin(yaw) * cos(tilt), sin(tilt), -cos(yaw) * cos(tilt)],
+            right: [cos(yaw), 0, -sin(yaw)],
+            up: [sin(yaw) * sin(tilt), cos(tilt), cos(yaw) * sin(tilt)],
+            size: [W, H],
+            lens: [fov * aspect, fov],
+            time,
+            preset: weights,
+            impulse,
+            age: time - pulseTime,
+          }
+        }
+        function use(pass, dest, data = {}) {
+          const { p, uniforms } = programs[pass],
+            target = fb[dest]
+          gl.useProgram(p)
+          gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.obj : null)
+          gl.viewport(0, 0, target ? target.w : W, target ? target.h : H)
+          let index = 0
+          for (let [name, loc] of Object.entries(uniforms)) {
+            let val = data[name] ?? view[name]
+            if (images[name]) {
+              gl.activeTexture(gl.TEXTURE0 + index)
+              gl.bindTexture(gl.TEXTURE_2D, images[val ?? name])
+              gl.uniform1i(loc, index++)
+            } else if (typeof val === 'number') gl.uniform1f(loc, val)
+            else if (val.length === 3) gl.uniform3fv(loc, val)
+            else gl.uniform2fv(loc, val)
+          }
+        }
+        function pass(shader, target, data) {
+          use(shader, target, data)
+          gl.drawArrays(gl.TRIANGLES, 0, 3)
+        }
+        // Stone, vegetation and light volumes depend on the camera. Cache them
+        // between camera changes, then relight the moving water and add wildlife
+        // in front of the cached depth buffer before applying bloom and tone mapping.
+        function render() {
+          setResolution()
+          view = cameraUniforms()
+          if (dirty) {
+            gl.enable(gl.DEPTH_TEST)
+            gl.depthFunc(gl.ALWAYS)
+            pass('stone', 'albedo')
+            gl.depthFunc(gl.LESS)
+            use('detail', 'albedo')
+            gl.bindVertexArray(rockVAO)
+            gl.drawArrays(gl.TRIANGLES, 0, detailCount)
+            gl.bindVertexArray(null)
+            gl.disable(gl.DEPTH_TEST)
+            pass('mist', 'mistMap', { samples: quality === 0 || moving ? 20 : 40 })
+            dirty = false
+          }
+          use('waves', 'water', { grid, pixels: fb.water.w })
+          gl.clearColor(0, 0, 0, 0)
+          gl.clear(gl.COLOR_BUFFER_BIT)
+          gl.enable(gl.BLEND)
+          gl.blendFunc(gl.ONE, gl.ONE)
+          gl.bindVertexArray(waterVAO)
+          gl.drawElements(gl.TRIANGLES, grid * grid * 6, gl.UNSIGNED_SHORT, 0)
+          gl.bindVertexArray(null)
+          gl.disable(gl.BLEND)
+          pass('lighting', 'frame')
+          use('fish', 'frame')
+          gl.enable(gl.DEPTH_TEST)
+          gl.clear(gl.DEPTH_BUFFER_BIT)
+          gl.bindVertexArray(fishVAO)
+          gl.drawArraysInstanced(gl.TRIANGLES, 0, fishCount, 36)
+          gl.bindVertexArray(null)
+          gl.disable(gl.DEPTH_TEST)
+          use('motes', 'frame')
+          gl.enable(gl.BLEND)
+          gl.blendFunc(gl.ONE, gl.ONE)
+          const first = quality === 0 ? 1960 : 0
+          gl.drawArrays(gl.POINTS, first, (view.age < 3 ? 4443 : 4187) - first)
+          gl.disable(gl.BLEND)
+          pass('bright', 'bright')
+          pass('blur', 'temp', { frame: 'bright', stepSize: [1.45 / fb.bright.w, 0] })
+          pass('blur', 'bloom', { frame: 'temp', stepSize: [0, 1.45 / fb.bright.h] })
+          pass('finish', null)
+          message.hidden = true
+        }
+        function requestFrame() {
+          if (programs.finish && !raf && !document.hidden && !gl.isContextLost())
+            raf = requestAnimationFrame(loop)
+        }
+        function loop(now) {
+          raf = 0
+          const dt = clock ? min(0.14, (now - clock) * 0.001) : 0
+          clock = now
+          if (!paused) time += dt
+          let changing = false
+          weights = weights.map((v, i) => {
+            const diff = Number(i === currentPreset) - v
+            if (abs(diff) < 0.001) return Number(i === currentPreset)
+            changing = true
+            return v + diff * (1 - Math.exp(-dt * 6.25))
+          })
+          if (dirty || !paused || redraw || changing) {
+            render()
+            redraw = false
+          }
+          if (!paused || changing) requestFrame()
+          else clock = 0
+        }
+        function start() {
+          try {
+            seed = 47281
+            programs = {
+              fish: program(shoalFrag, shoalVert),
+              motes: program(planktonFrag, planktonVert),
+              detail: program(detailFrag, detailVert),
+              stone: program(stonePass),
+              mist: program(mistPass),
+              waves: program(waterFrag, waterVert),
+              lighting: program(lightPass),
+              bright: program(brightPass),
+              blur: program(blurPass),
+              finish: program(finalPass),
+            }
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+            for (let r of [true, false]) {
+              let s = stainedGlass(r)
+              texture(r ? 'rose' : 'lancet', s.width, s.height, s)
+            }
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false)
+            const noise = new Uint8Array(256 * 256 * 4)
+            for (let i = 0; i < noise.length; i++) noise[i] = random() * 256
+            texture('noiseMap', 256, 256, noise, true)
+            grid = 0
+            waterVAO = gl.createVertexArray()
+            gl.bindVertexArray(waterVAO)
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+            gl.bindVertexArray(null)
+            makeDetails()
+            makeFish()
+            dirty = true
+            W = H = 0
+            requestFrame()
+          } catch (e) {
+            cancelAnimationFrame(raf)
+            raf = 0
+            $('#hud').hidden = true
+            message.textContent = 'The renderer could not start. Check WebGL2 support.'
+            console.error(e)
+          }
+        }
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault()
+          cancelAnimationFrame(raf)
+          raf = 0
+          message.textContent = 'Waiting for the graphics context…'
+          message.hidden = false
+        })
+        canvas.addEventListener('webglcontextrestored', () => {
+          view = null
+          fb = {}
+          images = {}
+          start()
+        })
+        // Orbit about a fixed point in the nave. Keep the eye out of the piers.
+        const pointers = new Map(),
+          options = $('#options'),
+          qualityButton = $('#resolution')
+        const presets = Array.from(document.querySelectorAll('.presets button'))
+        const qualityItems = Array.from(options.querySelectorAll('button'))
+        let settleTimer,
+          tap = null
+        function stir(x, y) {
+          if (!view || paused) return
+          const { eye, front, right, up, lens } = view
+          const u = ((x / innerWidth) * 2 - 1) * lens[0],
+            v = (1 - (y / innerHeight) * 2) * lens[1]
+          const ray = front.map((a, i) => a + right[i] * u + up[i] * v)
+          // Intersect the tap ray with the region occupied by the near shoal.
+          let d = clamp((eye[2] - 12.5) / max(0.01, -ray[2]), 2.8, 16)
+          if (ray[1] < 0) d = min(d, (eye[1] - 0.28) / -ray[1])
+          if (ray[1] > 0) d = min(d, (13.4 - eye[1]) / ray[1])
+          if (abs(ray[0]) > 0.01) d = min(d, (5.2 - Math.sign(ray[0]) * eye[0]) / abs(ray[0]))
+          impulse = eye.map((a, i) => a + d * ray[i])
+          pulseTime = time
+          requestFrame()
+        }
+        function changeCamera(dx, dy, ratio = 1) {
+          camera.zoom = clamp(camera.zoom * ratio, 0.736, 2.8)
+          const { reach } = cameraRig()
+          camera.yaw -= dx * min(1.2, 1.8 * reach)
+          camera.pitch += dy * 0.68
+          dirty = true
+          moving = true
+          requestFrame()
+          clearTimeout(settleTimer)
+          settleTimer = setTimeout(() => {
+            moving = false
+            dirty = true
+            requestFrame()
+          }, 185)
+        }
+        function resetView() {
+          clearTimeout(settleTimer)
+          Object.assign(camera, { yaw: 0, pitch: 0, zoom: 1 })
+          moving = false
+          dirty = true
+          requestFrame()
+        }
+        function pinchDistance() {
+          const [a, b] = pointers.values()
+          return max(1, hypot(a.x - b.x, a.y - b.y))
+        }
+        canvas.addEventListener('pointerdown', (e) => {
+          if (e.button !== 0) return
+          tap = pointers.size ? null : { x: e.clientX, y: e.clientY }
+          canvas.setPointerCapture(e.pointerId)
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        })
+        canvas.addEventListener('pointermove', (e) => {
+          const a = pointers.get(e.pointerId)
+          if (!a) return
+          const x = e.clientX,
+            y = e.clientY,
+            d = pointers.size > 1 ? pinchDistance() : 0
+          if (tap && hypot(x - tap.x, y - tap.y) < 5) return
+          tap = null
+          pointers.set(e.pointerId, { x, y })
+          if (d) changeCamera(0, 0, pinchDistance() / d)
+          else if (x !== a.x || y !== a.y)
+            changeCamera((x - a.x) / min(innerHeight, innerWidth), (y - a.y) / innerHeight)
+        })
+        for (let type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+          canvas.addEventListener(type, (e) => {
+            if (!pointers.delete(e.pointerId)) return
+            if (type === 'pointerup' && tap) {
+              if ($('#hud').inert) toggleHud(false)
+              else stir(tap.x, tap.y)
+            }
+            tap = null
+          })
+        canvas.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault()
+            const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1
+            changeCamera(
+              0,
+              0,
+              Math.exp(-clamp(e.deltaY * scale * (e.ctrlKey ? 0.008 : 0.00118), -0.46, 0.46)),
+            )
+          },
+          { passive: false },
+        )
+        canvas.ondblclick = () => {
+          if (!paused) pulseTime = -4
+          resetView()
+        }
+        $('#home').onclick = resetView
+        function selectPreset(i, instant = false) {
+          currentPreset = i
+          presets.forEach((b, j) => b.setAttribute('aria-pressed', i === j))
+          if (instant || paused) weights = presets.map((_, j) => Number(j === i))
+          redraw = true
+          requestFrame()
+        }
+        presets.forEach((b, i) => (b.onclick = () => selectPreset(i)))
+        function menu(show) {
+          options.hidden = !show
+          qualityButton.setAttribute('aria-expanded', show)
+        }
+        function setQuality(i) {
+          quality = i
+          qualityItems.forEach((b, j) => b.setAttribute('aria-pressed', i === j))
+          qualityButton.querySelector('span').textContent = qualityItems[i].firstChild.nodeValue.trim()
+          qualityButton.setAttribute('aria-label', 'Render quality, ' + modes[i])
+          menu(false)
+          redraw = true
+          requestFrame()
+        }
+        qualityButton.onclick = () => menu(options.hidden)
+        qualityItems.forEach(
+          (b, i) =>
+            (b.onclick = () => {
+              setQuality(i)
+              qualityButton.focus()
+            }),
+        )
+        document.addEventListener('pointerdown', (e) => {
+          if (!e.target.closest('.quality')) menu(false)
+        })
+        document.addEventListener('focusin', (e) => {
+          if (!e.target.closest('.quality')) menu(false)
+        })
+        function icon(button, alt, label, key) {
+          button.setAttribute('aria-label', label)
+          button.title = label + ' (' + key + ')'
+          button.firstElementChild.toggleAttribute('hidden', alt)
+          button.lastElementChild.toggleAttribute('hidden', !alt)
+        }
+        function motion() {
+          icon($('#pause'), paused, paused ? 'Resume motion' : 'Pause motion', 'Space')
+        }
+        $('#pause').onclick = () => {
+          paused = !paused
+          motion()
+          redraw = true
+          requestFrame()
+        }
+        const full = $('#full')
+        full.hidden = !document.fullscreenEnabled
+        full.onclick = async () => {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen()
+            else await document.documentElement.requestFullscreen()
+          } catch {
+            full.title = 'Fullscreen unavailable in this view'
+          }
+        }
+        document.addEventListener('fullscreenchange', () => {
+          const active = !!document.fullscreenElement
+          icon(full, active, active ? 'Exit fullscreen' : 'Enter fullscreen', 'F')
+        })
+        let noticeTimer
+        function notify(text) {
+          const notice = $('#notice')
+          clearTimeout(noticeTimer)
+          notice.textContent = text
+          notice.classList.toggle('on', !!text)
+          if (text) noticeTimer = setTimeout(() => notice.classList.remove('on'), 2100)
+        }
+        $('#hide').onclick = () => {
+          toggleHud(true)
+          notify('Tap the scene to restore controls')
+        }
+        $('#capture').onclick = () => {
+          if (!view || gl.isContextLost()) return
+          // Reuse the last lit frame for a clean capture without preserving the
+          // default drawing buffer on every animation frame.
+          pass('finish', null)
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              notify('Image unavailable')
+              return
+            }
+            const a = document.createElement('a')
+            a.href = URL.createObjectURL(blob)
+            a.download = 'caustic-cathedral.png'
+            a.click()
+            setTimeout(() => URL.revokeObjectURL(a.href), 12000)
+          })
+        }
+        function toggleHud(hide) {
+          notify('')
+          menu(false)
+          $('#hud').classList.toggle('off', hide)
+          $('#hud').inert = hide
+          if (hide) canvas.focus()
+        }
+        window.addEventListener('keydown', (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return
+          if (e.key === ' ' && e.target.tagName === 'BUTTON' && e.target.matches(':focus-visible')) return
+          let k = e.key.toLowerCase()
+          if (k === 'escape') {
+            if (!options.hidden) {
+              menu(false)
+              qualityButton.focus()
+            } else toggleHud(false)
+          } else if (k === 'h') toggleHud(!$('#hud').inert)
+          else if (k === 'f') full.click()
+          else if (k === 'r') resetView()
+          else if (k === 'enter' && e.target === canvas) stir(innerWidth * 0.45, innerHeight * 0.5)
+          else if (k === 'p') $('#capture').click()
+          else if (k === ' ') $('#pause').click()
+          else if (['1', '2', '3'].includes(k)) selectPreset(Number(k) - 1)
+          else if (k === 'arrowleft' || k === 'arrowright') changeCamera(k === 'arrowleft' ? -0.09 : 0.09, 0)
+          else if (k === 'arrowup' || k === 'arrowdown') changeCamera(0, k === 'arrowup' ? 0.058 : -0.058)
+          else if (k === '=' || k === '+') changeCamera(0, 0, 1.135)
+          else if (k === '-' || k === '_') changeCamera(0, 0, 1 / 1.135)
+          else return
+          e.preventDefault()
+        })
+        window.addEventListener('resize', () => {
+          dirty = true
+          requestFrame()
+        })
+        document.addEventListener('visibilitychange', () => {
+          clock = 0
+          if (document.hidden) {
+            cancelAnimationFrame(raf)
+            raf = 0
+          } else {
+            redraw = true
+            requestFrame()
+          }
+        })
+        if (params.has('paused')) paused = params.get('paused') !== '0'
+        selectPreset(
+          max(0, ['dawn-flood', 'deep-azure', 'golden-vespers'].indexOf(params.get('preset'))),
+          true,
+        )
+        motion()
+        setQuality(quality)
+        toggleHud(params.get('hud') === '0')
+        start()
+      })()
+    </script>
+  </body>
+</html>

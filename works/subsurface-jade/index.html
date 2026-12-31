@@ -1,0 +1,2668 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#080b0a" />
+    <meta
+      name="description"
+      content="Real-time WebGL2 sculpture of a carved imperial jade lotus and swirling dragon ring with multi-step subsurface scattering, 3D mineral veining, and dark lacquer reflections."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'"
+    />
+    <title>Subsurface Imperial Jade · Lightform</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3CradialGradient id='g' cx='38%25' cy='30%25' r='70%25'%3E%3Cstop offset='0' stop-color='%23b5f5cc'/%3E%3Cstop offset='.5' stop-color='%231e8c57'/%3E%3Cstop offset='1' stop-color='%2308291a'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)' stroke='%23d8c493' stroke-width='1.1'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23080b0a' stroke='%23d8c493' stroke-width='.9'/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #080b0a;
+        --text: #f6f2e8;
+        --muted: rgba(235, 229, 214, 0.72);
+        --gold: #ecd29d;
+        --edge: rgba(235, 224, 198, 0.2);
+        --glass: rgba(11, 15, 14, 0.62);
+        --glass-hi: rgba(26, 36, 33, 0.78);
+        --gap: clamp(18px, 2.6vw, 40px);
+        --vgap: clamp(18px, 3.6vh, 42px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          13.5px/1.3 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          Helvetica,
+          Arial,
+          sans-serif;
+        user-select: none;
+        overscroll-behavior: none;
+      }
+      canvas#stage {
+        display: block;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+        outline: none;
+      }
+      canvas#stage:active {
+        cursor: grabbing;
+      }
+      canvas#stage.lantern-mode {
+        cursor: crosshair;
+      }
+
+      #hud {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+        background: linear-gradient(#03060842, transparent 17%, transparent 81%, #0305076b);
+      }
+      #hud.hidden-ui {
+        opacity: 0;
+      }
+      #hud.hidden-ui * {
+        pointer-events: none !important;
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      header,
+      footer {
+        position: absolute;
+        left: max(var(--gap), env(safe-area-inset-left));
+        right: max(var(--gap), env(safe-area-inset-right));
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        top: max(var(--vgap), env(safe-area-inset-top));
+        align-items: flex-start;
+      }
+      footer {
+        bottom: max(var(--vgap), env(safe-area-inset-bottom));
+      }
+
+      .brand {
+        text-shadow: 0 2px 18px rgba(0, 0, 0, 0.72);
+        pointer-events: none;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .eyebrow svg {
+        width: 24px;
+        height: 24px;
+        stroke-width: 1.25;
+      }
+      h1 {
+        margin: 8px 0 0 -1px;
+        font:
+          400 clamp(26px, 2.55vw, 42px)/1.05 'Liberation Serif',
+          Georgia,
+          'Times New Roman',
+          serif;
+        letter-spacing: -0.028em;
+        color: #faf6ed;
+      }
+
+      button,
+      .pill-group {
+        pointer-events: auto;
+        border-radius: 999px;
+        border: 1px solid var(--edge);
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.055), transparent 60%), var(--glass);
+        backdrop-filter: blur(16px) saturate(125%);
+        -webkit-backdrop-filter: blur(16px) saturate(125%);
+        box-shadow:
+          0 6px 24px rgba(0, 0, 0, 0.34),
+          inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      }
+      button {
+        color: var(--text);
+        font: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 15px;
+        white-space: nowrap;
+        transition:
+          background 0.2s,
+          border-color 0.2s,
+          color 0.2s,
+          transform 0.15s;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:hover {
+        background: var(--glass-hi);
+        border-color: rgba(240, 228, 198, 0.44);
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid var(--gold);
+        outline-offset: 3px;
+      }
+
+      svg.ico {
+        display: block;
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex-shrink: 0;
+      }
+
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .tools button.icon-btn {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+      }
+      .hint {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        color: var(--muted);
+        text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+        letter-spacing: 0.015em;
+      }
+
+      .presets {
+        display: flex;
+        align-items: center;
+        padding: 4px;
+        gap: 3px;
+      }
+      .presets button {
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        height: 38px;
+        padding: 0 15px;
+        font-size: 13px;
+        color: rgba(246, 242, 232, 0.82);
+      }
+      .presets button:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+      .presets button[aria-pressed='true'] {
+        color: #181611;
+        background: linear-gradient(170deg, #fffdf7, #ebd8b4);
+        box-shadow:
+          0 2px 10px rgba(0, 0, 0, 0.35),
+          inset 0 1px 0 #ffffff;
+      }
+
+      .gem {
+        position: relative;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        box-shadow:
+          inset 1px 1px 2px rgba(255, 255, 255, 0.55),
+          inset -1px -1px 2px rgba(0, 0, 0, 0.45),
+          0 1px 4px rgba(0, 0, 0, 0.4);
+      }
+      .gem::after {
+        content: '';
+        position: absolute;
+        top: 2.5px;
+        left: 3.5px;
+        width: 4.5px;
+        height: 3px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.72);
+        transform: rotate(-28deg);
+      }
+      .gem-emerald {
+        background: radial-gradient(circle at 35% 30%, #bdfad0, #239659 45%, #07381f 92%);
+      }
+      .gem-mutton {
+        background: radial-gradient(circle at 35% 30%, #ffffff, #e9ebe0 48%, #9aa798 94%);
+      }
+      .gem-amber {
+        background: radial-gradient(circle at 35% 30%, #ffefc2, #e58a24 46%, #6a2107 92%);
+      }
+
+      .right-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+        pointer-events: auto;
+      }
+      #dragModeBtn {
+        height: 42px;
+        padding: 0 14px;
+        font-size: 12.5px;
+      }
+      #dragModeBtn[aria-pressed='true'] {
+        border-color: rgba(255, 206, 118, 0.65);
+        color: #ffe3a8;
+        background: linear-gradient(145deg, rgba(164, 102, 24, 0.34), rgba(14, 14, 12, 0.76));
+      }
+
+      #panel {
+        position: absolute;
+        top: calc(max(var(--vgap), env(safe-area-inset-top)) + 54px);
+        right: max(var(--gap), env(safe-area-inset-right));
+        width: min(312px, calc(100vw - 32px));
+        padding: 18px 20px 16px;
+        border-radius: 20px;
+        border: 1px solid var(--edge);
+        background: rgba(10, 14, 13, 0.84);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+        pointer-events: auto;
+        max-height: calc(100dvh - 104px);
+        z-index: 2;
+        overflow-y: auto;
+      }
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .panel-head h2 {
+        margin: 0;
+        font:
+          400 20px/1.1 'Liberation Serif',
+          Georgia,
+          serif;
+        letter-spacing: -0.02em;
+      }
+      .panel-head button {
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+      }
+      .panel-head button:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .ctrl {
+        display: block;
+        margin: 13px 0;
+        font-size: 12.5px;
+        color: rgba(246, 242, 232, 0.9);
+      }
+      .ctrl output {
+        float: right;
+        font-variant-numeric: tabular-nums;
+        color: var(--gold);
+        font-size: 12px;
+      }
+      .ctrl input[type='range'] {
+        display: block;
+        width: 100%;
+        margin: 7px 0 0;
+        height: 22px;
+        appearance: none;
+        background: linear-gradient(90deg, #ecd29d var(--pct, 50%), rgba(255, 255, 255, 0.22) var(--pct, 50%))
+          center / 100% 3px no-repeat;
+        cursor: pointer;
+      }
+      .ctrl input[type='range']::-webkit-slider-thumb {
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fbf2dd;
+        border: 1px solid #ffffff;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+      }
+      .ctrl input[type='range']::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        background: #fbf2dd;
+        border: 1px solid #ffffff;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+      }
+      .panel-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .panel-actions button {
+        flex: 1;
+        height: 35px;
+        font-size: 12px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(max(var(--vgap), env(safe-area-inset-bottom)) + 62px);
+        transform: translateX(-50%) translateY(8px);
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(12, 16, 15, 0.85);
+        border: 1px solid var(--edge);
+        color: var(--gold);
+        font-size: 12px;
+        letter-spacing: 0.02em;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.25s,
+          transform 0.25s;
+      }
+      #toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      #status {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: var(--bg);
+        color: var(--muted);
+        text-align: center;
+        padding: 24px;
+        transition: opacity 0.4s ease;
+      }
+
+      #status .pulse {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #40c47a;
+        box-shadow: 0 0 16px #40c47a;
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        50% {
+          opacity: 0.28;
+          transform: scale(0.8);
+        }
+      }
+
+      #tuneBtn[aria-expanded='true'],
+      #audioBtn[aria-pressed='true'] {
+        color: var(--gold);
+        border-color: var(--gold);
+      }
+      #orbitBtn[aria-pressed='true'] svg:last-child,
+      #orbitBtn[aria-pressed='false'] svg:first-child {
+        display: none;
+      }
+      .hint {
+        margin-right: 10px;
+        font-size: 12px;
+        pointer-events: none;
+      }
+      #dragModeBtn {
+        gap: 7px;
+      }
+      #qualityMenu {
+        display: flex;
+        padding: 3px;
+        border: 1px solid var(--edge);
+        border-radius: 24px;
+        margin: 8px 0 15px;
+      }
+      #qualityMenu button {
+        flex: 1;
+        background: none;
+        border: 0;
+        box-shadow: none;
+        height: 34px;
+        padding: 0 5px;
+        font-size: 12px;
+      }
+      #qualityMenu button[aria-pressed='true'] {
+        color: var(--gold);
+        background: #ecd29d1f;
+      }
+      .aux {
+        padding-top: 14px;
+        border-top: 1px solid var(--edge);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .aux button {
+        padding: 0 11px;
+        height: 37px;
+        font-size: 12px;
+      }
+      .aux button.icon-btn {
+        width: 38px;
+        padding: 0;
+      }
+      .panel-actions {
+        margin-top: 12px;
+      }
+      #toast {
+        white-space: nowrap;
+      }
+      .panel-head {
+        margin-bottom: 16px;
+      }
+      .touch-only {
+        display: none;
+      }
+      @media (pointer: coarse) {
+        .desktop-only {
+          display: none;
+        }
+        .touch-only {
+          display: inline;
+        }
+      }
+      @media (max-width: 980px) {
+        .hint {
+          display: none;
+        }
+      }
+      @media (max-width: 740px) {
+        :root {
+          --gap: 14px;
+          --vgap: 16px;
+        }
+        .eyebrow {
+          font-size: 9px;
+          letter-spacing: 0.2em;
+          gap: 6px;
+        }
+        .eyebrow svg {
+          width: 19px;
+          height: 19px;
+        }
+        .tools {
+          gap: 5px;
+        }
+        h1 {
+          font-size: clamp(18px, 5.75vw, 27px);
+          margin-top: 5px;
+        }
+        .presets button {
+          padding: 0 12px;
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 560px) {
+        footer {
+          flex-direction: column-reverse;
+          gap: 10px;
+          align-items: stretch;
+        }
+        .presets {
+          width: 100%;
+          justify-content: center;
+        }
+        .presets button {
+          flex: 1;
+          padding: 0 4px;
+        }
+        .hint {
+          display: block;
+          margin-right: auto;
+          font-size: 11px;
+          max-width: 44vw;
+        }
+        .right-controls {
+          justify-content: flex-end;
+          pointer-events: none;
+        }
+        #toast {
+          bottom: calc(max(var(--vgap), env(safe-area-inset-bottom)) + 117px);
+        }
+        .tools button.icon-btn {
+          height: 39px;
+          width: 39px;
+        }
+      }
+      @media (max-width: 365px) {
+        .tools button.icon-btn {
+          width: 35px;
+          height: 36px;
+        }
+        header {
+          gap: 5px;
+        }
+        h1 {
+          font-size: clamp(15px, 5.45vw, 19px);
+        }
+        #dragModeBtn {
+          padding: 0 10px;
+        }
+        .hint {
+          max-width: 38vw;
+        }
+      }
+      @media (max-height: 530px) {
+        :root {
+          --vgap: 10px;
+          --gap: 12px;
+        }
+        .eyebrow {
+          display: none;
+        }
+        h1 {
+          font-size: clamp(17px, 4vw, 23px);
+        }
+        .tools button.icon-btn,
+        button.icon-btn,
+        #dragModeBtn,
+        .presets button {
+          height: 34px;
+        }
+        .tools button.icon-btn {
+          width: 34px;
+        }
+        .presets button {
+          padding: 0 9px;
+        }
+        #panel {
+          top: 52px;
+          max-height: calc(100dvh - 65px);
+        }
+      }
+      @media (max-height: 570px) and (max-width: 560px) {
+        footer {
+          flex-direction: row;
+          align-items: center;
+          gap: 4px;
+        }
+        .right-controls {
+          gap: 5px;
+        }
+        .hint,
+        .presets button span {
+          display: none;
+        }
+        .presets {
+          width: auto;
+        }
+        .presets button {
+          width: 36px;
+        }
+        .presets button[aria-pressed='true'] {
+          background: #f6dbac52;
+        }
+        .gem {
+          width: 20px;
+          height: 20px;
+        }
+        #dragModeBtn {
+          padding: 0 10px;
+        }
+        #toast {
+          bottom: 68px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="stage"
+      tabindex="0"
+      aria-label="Carved jade dragon and lotus. Drag to orbit, scroll or pinch to zoom. Use Shift and drag or toggle Lantern to move the light."
+    ></canvas>
+    <div id="hud">
+      <header>
+        <div class="brand">
+          <div class="eyebrow">
+            <svg class="ico" viewBox="0 0 28 28" aria-hidden="true">
+              <path
+                d="M14 23C5 23 2 17 1 11c6 1 10 4 13 12Zm0 0c9 0 12-6 13-12-6 1-10 4-13 12ZM10 15C9 10 11 6 14 3c3 3 5 7 4 12M5 12V6l6 4m12 2V6l-6 4"
+              />
+            </svg>
+            <span>Lightform · Matter</span>
+          </div>
+          <h1>Subsurface Imperial Jade</h1>
+        </div>
+        <div class="tools" role="group" aria-label="Scene tools">
+          <button
+            class="icon-btn"
+            id="orbitBtn"
+            aria-label="Auto orbit"
+            aria-pressed="true"
+            title="Play or pause (Space)"
+          >
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3" /></svg>
+            <svg class="ico" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8Z" fill="currentColor" /></svg>
+          </button>
+          <button
+            class="icon-btn"
+            id="tuneBtn"
+            aria-label="Optical adjustments"
+            aria-expanded="false"
+            aria-controls="panel"
+            title="Adjustments (A)"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M4 7h4m4 0h8M4 17h10m4 0h2" />
+              <circle cx="10" cy="7" r="2" />
+              <circle cx="16" cy="17" r="2" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="hideBtn" aria-label="Hide interface" title="Hide interface (H)">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="2.7" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <footer>
+        <nav class="pill-group presets" aria-label="Mineral presets">
+          <button data-preset="0" aria-label="Imperial Emerald" aria-pressed="true" title="Imperial Emerald (1)">
+            <i class="gem gem-emerald" aria-hidden="true"></i><span>Emerald</span>
+          </button>
+          <button data-preset="1" aria-label="Mutton-Fat White" aria-pressed="false" title="Mutton-Fat White (2)">
+            <i class="gem gem-mutton" aria-hidden="true"></i><span>White jade</span>
+          </button>
+          <button data-preset="2" aria-label="Amber Agate" aria-pressed="false" title="Amber Agate (3)">
+            <i class="gem gem-amber" aria-hidden="true"></i><span>Agate</span>
+          </button>
+        </nav>
+        <div class="right-controls tools">
+          <div class="hint" aria-hidden="true">
+            <span class="desktop-only">Drag to orbit · Scroll to zoom</span>
+            <span class="touch-only">Drag to orbit · Pinch to zoom</span>
+          </div>
+          <button
+            id="dragModeBtn"
+            aria-pressed="false"
+            aria-label="Move lantern with drag"
+            title="Drag the lantern (L or Shift + drag)"
+          >
+            <svg class="ico" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+            </svg>
+            Lantern
+          </button>
+          <button class="icon-btn" id="homeBtn" title="Reset view and light (R)" aria-label="Reset view and light">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 11a8.3 8.3 0 1 1 2 7M4 5v6h6" /></svg>
+          </button>
+        </div>
+      </footer>
+      <section id="panel" aria-label="Optical adjustments" hidden>
+        <div class="panel-head">
+          <h2>Light &amp; stone</h2>
+          <button id="closePanel" aria-label="Close adjustments">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <div class="ctrl">Quality <output id="resReadout"></output></div>
+        <div id="qualityMenu" role="group" aria-label="Render quality">
+          <button data-q="auto" aria-pressed="true">Auto</button>
+          <button data-q="low" aria-pressed="false">Eco</button>
+          <button data-q="medium" aria-pressed="false">Medium</button>
+          <button data-q="high" aria-pressed="false">High</button>
+        </div>
+        <label class="ctrl"
+          >Lantern angle <output id="outLightAz">142°</output>
+          <input id="slLightAz" type="range" min="-180" max="180" step="1" value="142" />
+        </label>
+        <label class="ctrl"
+          >Lantern height <output id="outLightEl">23°</output>
+          <input id="slLightEl" type="range" min="-18" max="62" step="1" value="23" />
+        </label>
+        <label class="ctrl"
+          >Brightness <output id="outLanternPow">1.15</output>
+          <input id="slLanternPow" type="range" min="0.4" max="2.1" step="0.05" value="1.15" />
+        </label>
+        <label class="ctrl"
+          >Scattering depth <output id="outSSS">1.00</output>
+          <input id="slSSS" type="range" min="0.35" max="1.75" step="0.05" value="1.00" />
+        </label>
+        <label class="ctrl"
+          >Mineral veins <output id="outVein">1.00</output>
+          <input id="slVein" type="range" min="0.0" max="1.8" step="0.05" value="1.00" />
+        </label>
+        <div class="aux">
+          <button class="capture" id="shotBtn" aria-label="Save PNG still" title="Save PNG still (S)">
+            <svg class="ico" viewBox="0 0 24 24">
+              <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2" /></svg
+            >Save PNG
+          </button>
+          <button
+            class="icon-btn"
+            id="audioBtn"
+            aria-label="Toggle jade chime sound"
+            aria-pressed="false"
+            title="Jade resonance chime (M)"
+          >
+            <svg class="ico" id="audioIco" viewBox="0 0 24 24">
+              <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+              <path d="M15.5 9.5a3.8 3.8 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10" opacity="0.35" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="fullBtn" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></svg>
+          </button>
+        </div>
+        <div class="panel-actions">
+          <button id="resetBtn">Reset view and light</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="status" role="status">
+      <div class="pulse"></div>
+      <span>Carving Imperial Jade…</span>
+    </div>
+    <noscript
+      ><div
+        style="
+          position: fixed;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          color: #e8dfd0;
+          background: #080b0a;
+          font: 15px sans-serif;
+        "
+      >
+        Enable JavaScript and WebGL2 to view Subsurface Imperial Jade.
+      </div></noscript
+    >
+
+    <script>
+      ;(() => {
+        'use strict'
+
+        // Model space is Y-up. The rear hoop sits behind the blossom, in the XY plane.
+        const { sin, cos, PI, pow, abs, exp } = Math,
+          tau = 2 * PI
+        const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+        const mix = (a, b, t) => a + (b - a) * t
+        const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+        const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+        const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k]
+        const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+        const unit = (a) => mul(a, 1 / (Math.hypot(...a) || 1))
+        const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+        const offset = (p, a, x, b, y) => add(p, add(mul(a, x), mul(b, y)))
+        const X = [1, 0, 0],
+          Y = [0, 1, 0],
+          Z = [0, 0, 1]
+
+        // The last four vertex components store the finish, polish tint and two carving coordinates.
+        const JADE = 0,
+          GOLD = 1,
+          PEARL = 2,
+          ONYX = 3,
+          PETAL = 4,
+          SCALE = 5,
+          BAND = 6
+        function sculpture(fine) {
+          const vertices = [],
+            indices = []
+          function patch(rows, cols, sample, material = JADE, tint = 1, wrap = true) {
+            const start = vertices.length / 10
+            const stride = cols + 1
+            const pts = []
+            for (let i = 0; i <= rows; i++) {
+              for (let j = 0; j <= cols; j++) pts.push(sample(i / rows, j / cols))
+            }
+            for (let i = 0; i <= rows; i++) {
+              for (let j = 0; j <= cols; j++) {
+                const s = i * stride + j,
+                  k = start + s
+                const du = sub(pts[i === rows ? s : s + stride], pts[i === 0 ? s : s - stride])
+                const dv = sub(
+                  pts[j === cols ? s + (wrap ? 1 - cols : 0) : s + 1],
+                  pts[j === 0 ? s + (wrap ? cols - 1 : 0) : s - 1],
+                )
+                const p = pts[s],
+                  n = unit(cross(du, dv))
+                vertices.push(p[0], p[1], p[2], ...n, material, p[3] ?? tint, p[4] ?? i / rows, p[5] ?? j / cols)
+                if (i < rows && j < cols) indices.push(k, k + 1, k + stride, k + stride, k + 1, k + stride + 1)
+              }
+            }
+          }
+          function bead(c, r, m = JADE, tint = 1, n = 14, axes = [X, Y, Z]) {
+            const [a, b, d] = axes
+            patch(
+              n >> 1,
+              n,
+              (u, v) => {
+                const lat = (u - 0.5) * (PI - 0.001),
+                  ang = v * tau
+                const p = add(c, mul(b, r[1] * sin(lat)))
+                return offset(p, a, r[0] * cos(lat) * cos(ang), d, r[2] * cos(lat) * sin(ang))
+              },
+              m,
+              tint,
+            )
+          }
+          // A transported frame keeps bends smooth, including the tips of the whiskers.
+          function stroke(knots, m = JADE, tint = 1, sides = 9, steps = 5, ribs = 0) {
+            const rings = [],
+              count = (knots.length - 1) * steps
+            for (let i = 0; i <= count; i++) {
+              const k = Math.min(knots.length - 2, Math.floor(i / steps)),
+                t = i / steps - k
+              const p = knots[k],
+                q = knots[k + 1],
+                a = knots[k - 1] || p,
+                b = knots[k + 2] || q
+              rings.push(
+                p.map(
+                  (x, h) =>
+                    x +
+                    0.5 *
+                      t *
+                      (q[h] -
+                        a[h] +
+                        t * (2 * a[h] - 5 * x + 4 * q[h] - b[h] + t * (3 * (x - q[h]) + b[h] - a[h]))),
+                ),
+              )
+            }
+            let axis
+            const frames = rings.map((p, i) => {
+              const dir = unit(sub(rings[i + 1] || p, rings[i - 1] || p))
+              axis ??= abs(dir[2]) < 0.85 ? Z : X
+              const right = unit(cross(dir, axis))
+              axis = cross(right, dir)
+              return [axis, right]
+            })
+            // Close the ends with rounded caps, including those buried in other carvings.
+            const start = rings[0][3] > 0.008 ? 3 : 1,
+              end = rings[count][3] > 0.008 ? 3 : 1
+            const long = count + start + end
+            patch(
+              long,
+              sides,
+              (u, v) => {
+                const j = Math.round(u * long) - start,
+                  i = clamp(j, 0, count)
+                const [a, b] = frames[i],
+                  cap = ((j - i) * 1.567) / (j < 0 ? start : end)
+                const p = add(rings[i], mul(cross(a, b), sin(cap) * rings[i][3] * 0.83))
+                const r = Math.max(0.00015, rings[i][3] * cos(cap)) * (1 + ribs * cos(5 * tau * v))
+                return offset(p, a, r * cos(tau * v), b, r * sin(tau * v))
+              },
+              m,
+              tint,
+            )
+          }
+          function lathe(center, profile, material, tint = 1, flutes = 0) {
+            patch(
+              profile.length - 1,
+              fine ? 160 : 96,
+              (u, v) => {
+                const [radius, y, amp = 0] = profile[Math.round(u * (profile.length - 1))]
+                const a = v * tau,
+                  r = radius + amp * cos(a * flutes)
+                return add(center, [r * cos(a), y, r * sin(a)])
+              },
+              material,
+              tint,
+            )
+          }
+          function inlay(center, y, r, h) {
+            patch(
+              8,
+              128,
+              (u, v) => {
+                const s = r + h * cos(tau * u)
+                return add(center, [s * cos(tau * v), y + h * sin(tau * u), s * sin(tau * v)])
+              },
+              GOLD,
+            )
+          }
+
+          // Turned nephrite foot, beaded lips and a fluted calyx.
+          const foot = [0, 0, 0.08]
+          lathe(
+            foot,
+            [
+              [0.001, -1.072],
+              [0.493, -1.071],
+              [0.532, -1.052],
+              [0.54, -1.03],
+              [0.525, -1.012],
+              [0.46, -0.998],
+              [0.44, -0.958],
+              [0.38, -0.923],
+              [0.28, -0.91],
+              [0.001, -0.91],
+            ],
+            JADE,
+            0.72,
+          )
+          inlay(foot, -1.057, 0.531, 0.009)
+          inlay(foot, -1.005, 0.504, 0.006)
+          lathe(
+            foot,
+            [
+              [0.47, -1],
+              [0.476, -0.982],
+              [0.44, -0.965, 0.012],
+              [0.355, -0.916, 0.031],
+              [0.296, -0.875, 0.035],
+              [0.282, -0.83, 0.024],
+              [0.31, -0.758, 0.025],
+              [0.44, -0.72],
+              [0.01, -0.68],
+            ],
+            JADE,
+            1,
+            16,
+          )
+          inlay(foot, -0.81, 0.311, 0.015)
+          inlay(foot, -0.782, 0.319, 0.005)
+          // Overlapping, hollowed petals. Each continuous section sweeps over both
+          // faces and a rounded lip. Thin tips and stout roots transmit differently.
+          const flower = [0, 0, 0.258]
+          function tier(n, phase, root, tall, reach, width, cup, bow, tint) {
+            for (let j = 0; j < n; j++) {
+              const a = (tau * j) / n + phase,
+                h = tall * (1 + 0.092 * sin(j * 4.3 + phase))
+              const R = [sin(a), 0, cos(a)],
+                S = [cos(a), 0, -sin(a)]
+              const hyp = Math.hypot(reach, h)
+              patch(
+                fine ? 32 : 22,
+                fine ? 44 : 28,
+                (u, v) => {
+                  const t = 0.002 + 0.996 * (0.5 - 0.5 * cos(PI * u)),
+                    angle = tau * v,
+                    x = cos(angle)
+                  const mid = sin(t * PI),
+                    w = width * pow(mid, 0.78) * (1.12 - 0.26 * t)
+                  const r = 0.073 + reach * t + bow * mid + 0.021 * sin(a * 7.39) * t
+                  const y =
+                    root + h * (0.39 * t + 0.61 * t * t) + 0.027 * sin(a * 12.17) * t * t + 0.026 * sin(a * 3) * t
+                  const thick = (0.064 - 0.037 * t) * pow(mid, 0.52) * sin(angle)
+                  const groove = 0.0098 * cos(3.5 * PI * x) * mid * (1 - x * x)
+                  const c = (0.086 * x * x * mid + thick + groove) * cup
+                  const p = offset(
+                    add(flower, [0, y + (c * reach) / hyp, 0]),
+                    R,
+                    r - (c * h) / hyp,
+                    S,
+                    x * w + 0.036 * mid * sin(2 * a),
+                  )
+                  return [...p, tint * (0.54 + 0.52 * t), t, x]
+                },
+                PETAL,
+              )
+            }
+          }
+          tier(12, 0.13, -0.84, 0.35, 0.757, 0.217, 1.1, 0.037, 0.86)
+          tier(10, 0.434, -0.79, 0.56, 0.671, 0.228, 1.08, 0.071, 1.03)
+          tier(8, 0.16, -0.698, 0.68, 0.493, 0.196, 0.94, 0.093, 1.22)
+          tier(7, 0.56, -0.586, 0.646, 0.312, 0.147, 0.91, 0.074, 1.32)
+          tier(6, 0.13, -0.51, 0.53, 0.17, 0.124, 0.87, 0.058, 1.42)
+          bead(add(flower, [0, -0.133, 0]), [0.184, 0.197, 0.184], JADE, 1.5, 28)
+          for (let i = 0; i < 24; i++) {
+            const a = (i * tau) / 24,
+              r = 0.168,
+              y = 0.055 + 0.044 * sin(i * 1.72)
+            const p = add(flower, [r * sin(a), y, r * cos(a)])
+            stroke(
+              [
+                [0.55 * p[0], -0.21, flower[2] + 0.55 * r * cos(a), 0.013],
+                [...p, 0.008],
+              ],
+              GOLD,
+              1,
+              6,
+              2,
+            )
+            bead(p, [0.013, 0.028, 0.013], GOLD, 1, 10)
+          }
+          for (let i = 0; i < 8; i++) {
+            const a = (tau * i) / 8
+            bead(add(flower, [0.091 * sin(a), 0.043, 0.091 * cos(a)]), [0.022, 0.021, 0.022], GOLD, 1, 10)
+          }
+          // The narrow annulus is a continuous carving with two wire inlays.
+          function radial(a, r, z) {
+            return [r * cos(a), 0.095 + r * sin(a), z - 0.32]
+          }
+          function hoop(r, w, d, m) {
+            patch(
+              fine ? 224 : 140,
+              m === BAND ? 32 : 8,
+              (u, v) => {
+                const a = u * tau,
+                  b = v * tau
+                return radial(a, r + w * cos(b), d * sin(b))
+              },
+              m,
+              0.88,
+            )
+          }
+          hoop(0.946, 0.09, 0.064, BAND)
+          hoop(0.874, 0.006, 0.048, GOLD)
+          hoop(1.018, 0.006, 0.048, GOLD)
+
+          // The body passes in front of the hoop, behind it and out through the centre.
+          function spine(t) {
+            const a = 0.82 + 4.94 * t
+            const r = 0.974 + 0.069 * sin(4 * a - 0.3) + 0.028 * cos(7 * a)
+            const z = 0.038 + 0.145 * sin(a * 3.5 - 2) + 0.234 * exp(-t * t * 110)
+            return radial(a, r, z)
+          }
+          function skin(t, v, d = 0) {
+            const a = 0.82 + 4.94 * t,
+              p = spine(t)
+            const dir = unit(sub(spine(t + 0.001), spine(t - 0.001)))
+            const front = unit(cross([cos(a), sin(a), 0], dir)),
+              out = cross(dir, front)
+            const r = 0.15 - 0.058 * t - 0.018 * sin(3 * a) + d
+            return offset(p, out, r * cos(v), front, r * sin(v))
+          }
+          patch(174, 28, (t, v) => skin(t, tau * v), JADE, 0.55)
+          const scales = fine ? 53 : 44,
+            rows = 12
+          for (let i = 0; i < scales; i++) {
+            for (let j = 0; j < rows; j++) {
+              patch(
+                fine ? 6 : 4,
+                fine ? 6 : 4,
+                (u, v) => {
+                  const x = 2 * v - 1
+                  const t = (i + (j % 2) * 0.5 + u * (1.27 - 0.5 * x * x)) / scales
+                  const phi = ((j + x * 0.63) * tau) / rows + 0.16 * sin(t * 20)
+                  const lip = (1 - x * x) * sin(PI * u * 0.84)
+                  const lift = 0.016 * lip - 0.002 + 0.005 * cos(PI * x) * u
+                  return [
+                    ...skin(t, phi, lift),
+                    (0.67 + 0.37 * u + 0.17 * lip) * (0.96 + 0.06 * sin(i + 4 * j)),
+                    u,
+                    x,
+                  ]
+                },
+                SCALE,
+                1,
+                false,
+              )
+            }
+          }
+          for (let i = 0; i < 31; i++) {
+            const t = (i + 0.8) / 32,
+              h = 0.132 * (1 - 0.47 * t) * (0.8 + 0.2 * cos(i * 2.9))
+            const base = skin(t, 0, -0.024)
+            stroke(
+              [
+                [...base, h * 0.45],
+                [...skin(t + 0.006, 0, h * 0.34), h * 0.32],
+                [...skin(t + 0.021, 0.09, h * 0.78), h * 0.16],
+                [...skin(t + 0.033, 0.19, h), 0.001],
+              ],
+              JADE,
+              1.3,
+              10,
+              4,
+            )
+          }
+          const tail = spine(1)
+          for (let i = 0; i < 3; i++) {
+            const a = i * 0.037
+            stroke(
+              [
+                [0.92 + a, -0.216, -0.155, 0.027],
+                [0.975 + a, -0.034, -0.076, 0.024],
+                [0.978 + a, 0.126, -0.068, 0.02],
+                [0.921 + a, 0.216, -0.007, 0.015],
+                [0.875 + a, 0.239, 0.016, 0.002],
+              ],
+              JADE,
+              1.31,
+              9,
+            )
+          }
+          stroke(
+            [
+              [...tail, 0.11],
+              [0.98, -0.18, -0.16, 0.104],
+              [1.068, 0.073, -0.142, 0.092],
+              [1.016, 0.246, -0.101, 0.081],
+              [0.86, 0.286, -0.037, 0.065],
+              [0.77, 0.18, 0.013, 0.054],
+              [0.795, 0.073, 0.042, 0.039],
+              [0.872, 0.072, 0.069, 0.026],
+              [0.882, 0.132, 0.06, 0.004],
+            ],
+            JADE,
+            1.12,
+            16,
+            9,
+            0.07,
+          )
+          stroke(
+            [
+              [1.01, -0.09, -0.14, 0.065],
+              [1.153, 0.066, -0.132, 0.059],
+              [1.175, 0.243, -0.13, 0.036],
+              [1.139, 0.362, -0.11, 0.022],
+              [1.178, 0.449, -0.1, 0.002],
+            ],
+            JADE,
+            1.26,
+            12,
+          )
+          stroke(
+            [
+              [0.973, -0.17, -0.118, 0.053],
+              [0.961, -0.011, 0.001, 0.045],
+              [0.863, 0.048, 0.033, 0.023],
+              [0.854, 0.125, 0.05, 0.003],
+            ],
+            JADE,
+            1.18,
+          )
+          // Forelegs fork into three curved talons. Rounded pads sit astride the band.
+          function claw(points, sgn) {
+            stroke(points, JADE, 0.94, 16, 6, 0.047)
+            const [a, b, c] = points[1]
+            for (let i = 0; i < 3; i++) {
+              const dy = 0.037 * i
+              stroke(
+                [
+                  [a, b - dy, c, 0.041],
+                  [a - 0.076, b + 0.067 - dy, c + 0.061, 0.035],
+                  [a - 0.136, b + 0.114 - dy, c + 0.053, 0.016],
+                  [a - 0.14, b + 0.158 - dy, c + 0.046, 0.001],
+                ],
+                JADE,
+                1.27,
+              )
+            }
+            const [x, y, z] = points.at(-1)
+            bead([x, y, z], [0.084, 0.073, 0.074], JADE, 0.92)
+            for (let k = -1; k <= 1; k++) {
+              const a = k * 0.065,
+                tx = x + sgn * (0.102 - 0.028 * k * k)
+              stroke(
+                [
+                  [x, y + 0.5 * a, z, 0.044],
+                  [tx, y + a, z + 0.038, 0.032],
+                  [tx + 0.038 * sgn, y + a - 0.024, z + 0.037, 0.019],
+                ],
+                JADE,
+                1.16,
+                10,
+                4,
+              )
+              stroke(
+                [
+                  [tx + 0.029 * sgn, y + a - 0.01, z + 0.037, 0.021],
+                  [tx + 0.063 * sgn, y + a - 0.041, z + 0.021, 0.013],
+                  [tx + 0.047 * sgn, y + a - 0.078, z, 0.001],
+                ],
+                GOLD,
+                1,
+                8,
+                4,
+              )
+            }
+          }
+          claw(
+            [
+              [...spine(0.326), 0.091],
+              [-0.698, 0.646, -0.094, 0.084],
+              [-0.714, 0.488, -0.043, 0.067],
+              [-0.587, 0.454, 0.034, 0.061],
+              [-0.531, 0.374, 0.114, 0.059],
+            ],
+            1,
+          )
+          claw(
+            [
+              [...spine(0.948), 0.096],
+              [0.764, -0.565, -0.226, 0.085],
+              [0.937, -0.455, -0.108, 0.068],
+              [0.947, -0.303, -0.076, 0.061],
+              [0.887, -0.226, -0.069, 0.065],
+            ],
+            -1,
+          )
+
+          // Local dragon coordinates run from the poll to the snout, upwards and across.
+          const origin = [0.508, 0.806, 0.088],
+            f = unit([-0.855, -0.524, 0.24])
+          const up = unit(cross(f, Z)),
+            across = cross(up, f)
+          function head(x, y, z) {
+            return add(offset(origin, f, x, up, y), mul(across, z))
+          }
+          const bulge = (c, r, m = JADE, tint = 1, n = 26) => bead(head(...c), r, m, tint, n, [f, up, across])
+          function curl(path, m = JADE, tint = 1, n = 12, ribs = 0) {
+            stroke(
+              path.map(([x, y, z, r]) => [...head(x, y, z), r]),
+              m,
+              tint,
+              n,
+              6,
+              ribs,
+            )
+          }
+          curl(
+            [
+              [-0.18, -0.07, 0.009, 0.142],
+              [-0.115, -0.023, -0.023, 0.198],
+              [0.005, -0.01, 0, 0.184],
+              [0.167, -0.009, 0, 0.11],
+              [0.322, 0.006, 0, 0.093],
+              [0.411, 0.005, 0, 0.08],
+            ],
+            JADE,
+            1.03,
+            28,
+          )
+          bulge([0.026, 0.045, 0], [0.199, 0.159, 0.185], JADE, 1.14, 36)
+          bulge([0.385, 0.04, 0], [0.097, 0.088, 0.128], JADE, 1.18)
+          bulge([0.363, -0.032, 0], [0.125, 0.059, 0.115], JADE, 1.15)
+          // Lacquered mouth, curling lip and beard.
+          curl(
+            [
+              [0.02, -0.057, 0, 0.108],
+              [0.131, -0.107, 0, 0.073],
+              [0.223, -0.128, 0, 0.022],
+              [0.25, -0.13, 0, 0.001],
+            ],
+            ONYX,
+            1,
+          )
+          curl(
+            [
+              [-0.034, -0.107, 0, 0.084],
+              [0.114, -0.169, 0, 0.077],
+              [0.233, -0.226, 0, 0.056],
+              [0.35, -0.254, 0, 0.058],
+              [0.4, -0.229, 0, 0.04],
+              [0.423, -0.209, 0, 0.002],
+            ],
+            JADE,
+            1.02,
+            20,
+          )
+          curl(
+            [
+              [0.194, -0.222, 0, 0.043],
+              [0.257, -0.289, 0, 0.045],
+              [0.235, -0.37, 0, 0.027],
+              [0.295, -0.431, 0, 0.001],
+            ],
+            JADE,
+            1.3,
+          )
+          for (const side of [-1, 1]) {
+            function pair(path, m = JADE, tint = 1, n = 12, ribs = 0) {
+              curl(
+                path.map(([x, y, z, r]) => [x, y, z * side, r]),
+                m,
+                tint,
+                n,
+                ribs,
+              )
+            }
+            function gem(x, y, z, r, m, tint = 1, n = 20) {
+              bulge([x, y, z * side], r, m, tint, n)
+            }
+            // Antlers, ear and a layered swept mane, with a second, raised ridge on each lock.
+            pair(
+              [
+                [-0.048, 0.126, 0.098, 0.052],
+                [-0.138, 0.271, 0.121, 0.045],
+                [-0.334, 0.363, 0.161, 0.035],
+                [-0.429, 0.48, 0.196, 0.024],
+                [-0.543, 0.494, 0.211, 0.001],
+              ],
+              JADE,
+              1.46,
+              16,
+              0.07,
+            )
+            pair(
+              [
+                [-0.244, 0.337, 0.151, 0.034],
+                [-0.273, 0.437, 0.142, 0.023],
+                [-0.246, 0.543, 0.142, 0.001],
+              ],
+              JADE,
+              1.57,
+            )
+            pair(
+              [
+                [-0.416, 0.471, 0.191, 0.026],
+                [-0.529, 0.457, 0.235, 0.019],
+                [-0.574, 0.38, 0.288, 0.001],
+              ],
+              JADE,
+              1.42,
+            )
+            pair(
+              [
+                [-0.08, 0.038, 0.133, 0.058],
+                [-0.188, 0.127, 0.178, 0.055],
+                [-0.292, 0.223, 0.205, 0.027],
+                [-0.34, 0.298, 0.24, 0.001],
+              ],
+              JADE,
+              1.18,
+            )
+            for (let i = 0; i < 6; i++) {
+              const y = 0.089 - i * 0.061,
+                x = -0.064 + 0.065 * sin(i * 0.65),
+                z = 0.139 - 0.012 * i
+              const lock = [
+                [x, y, z, 0.055],
+                [x - 0.132, y + 0.019, z + 0.05, 0.059],
+                [x - 0.281, y - 0.056, z + 0.067, 0.05],
+                [x - 0.45, y + 0.016, z + 0.055, 0.036],
+                [x - 0.56, y - 0.003, z + 0.04, 0.016],
+                [x - 0.613, y - 0.065, z + 0.033, 0.001],
+              ]
+              pair(lock, JADE, 1.07 + 0.12 * cos(i * 2.2), 14, 0.095)
+              pair(
+                lock.map(([a, b, c, r]) => [a, b + 0.014, c + 0.94 * r, r * 0.127]),
+                i === 1 || i === 4 ? GOLD : JADE,
+                1.42,
+                7,
+              )
+            }
+            gem(0.038, -0.058, 0.128, [0.129, 0.095, 0.078], JADE, 0.99)
+            pair(
+              [
+                [0.13, -0.041, 0.118, 0.039],
+                [0.047, -0.101, 0.198, 0.034],
+                [-0.074, -0.134, 0.211, 0.028],
+                [-0.173, -0.085, 0.226, 0.005],
+              ],
+              JADE,
+              1.34,
+            )
+            // Recessed socket with a gilded iris, dark pupil and a high arched brow.
+            gem(0.114, 0.049, 0.153, [0.082, 0.071, 0.032], ONYX)
+            gem(0.129, 0.055, 0.17, [0.049, 0.048, 0.031], GOLD)
+            gem(0.14, 0.055, 0.194, [0.019, 0.03, 0.013], ONYX)
+            gem(0.151, 0.07, 0.204, [0.007, 0.007, 0.006], PEARL)
+            pair(
+              [
+                [0.204, 0.066, 0.116, 0.03],
+                [0.141, 0.099, 0.157, 0.035],
+                [0.032, 0.15, 0.169, 0.045],
+                [-0.076, 0.173, 0.178, 0.022],
+                [-0.108, 0.242, 0.188, 0.002],
+              ],
+              JADE,
+              1.35,
+              14,
+              0.04,
+            )
+            pair(
+              [
+                [0.185, 0.044, 0.154, 0.013],
+                [0.118, -0.003, 0.174, 0.021],
+                [0.053, 0.025, 0.195, 0.015],
+                [0.021, 0.052, 0.206, 0.002],
+              ],
+              JADE,
+              1.27,
+            )
+            gem(0.405, 0.056, 0.092, [0.055, 0.047, 0.042], JADE, 1.32)
+            gem(0.427, 0.071, 0.123, [0.027, 0.02, 0.012], ONYX)
+            pair(
+              [
+                [0.457, -0.018, 0.056, 0.035],
+                [0.391, -0.053, 0.104, 0.028],
+                [0.29, -0.05, 0.097, 0.023],
+                [0.183, -0.057, 0.113, 0.021],
+                [0.109, -0.1, 0.152, 0.008],
+              ],
+              JADE,
+              1.35,
+            )
+            for (const x of [0.408, 0.327, 0.258]) {
+              pair(
+                [
+                  [x, -0.067, 0.071, 0.024],
+                  [x - 0.004, -0.1, 0.073, 0.016],
+                  [x - 0.029, x > 0.4 ? -0.163 : -0.124, 0.073, 0.001],
+                ],
+                JADE,
+                1.8,
+                10,
+              )
+            }
+            pair(
+              [
+                [0.369, -0.249, 0.031, 0.02],
+                [0.366, -0.208, 0.044, 0.016],
+                [0.35, -0.17, 0.057, 0.001],
+              ],
+              JADE,
+              1.72,
+            )
+            // Long, tapering barbels sweep past the pearl, clear of the muzzle.
+            pair(
+              [
+                [0.385, -0.021, 0.099, 0.019],
+                [0.47, -0.007, 0.182, 0.015],
+                [0.517, 0.114, 0.233, 0.012],
+                [0.626, 0.162, 0.262, 0.01],
+                [0.757, 0.1, 0.269, 0.008],
+                [0.813, 0.136, 0.286, 0.006],
+                [0.798, 0.208, 0.31, 0.003],
+                [0.759, 0.222, 0.32, 0.001],
+              ],
+              JADE,
+              1.52,
+              9,
+            )
+            pair(
+              [
+                [0.095, -0.097, 0.157, 0.024],
+                [0.092, -0.224, 0.174, 0.021],
+                [0.139, -0.327, 0.19, 0.014],
+                [0.11, -0.392, 0.184, 0.007],
+                [0.056, -0.414, 0.201, 0.001],
+              ],
+              JADE,
+              1.35,
+              9,
+            )
+          }
+          for (let j = 0; j < 4; j++) {
+            const x = 0.118 - j * 0.064
+            curl(
+              [
+                [x, 0.129, 0, 0.035],
+                [x - 0.032, 0.218, 0, 0.041],
+                [x - 0.115, 0.297, 0.006, 0.02],
+                [x - 0.153, 0.376, 0.004, 0.001],
+              ],
+              JADE,
+              1.17,
+              12,
+            )
+          }
+          const pearl = [-0.095, 0.356, 0.23]
+          bead(pearl, [0.089, 0.089, 0.089], PEARL, 1, 42)
+          return { vertices: new Float32Array(vertices), indices: new Uint32Array(indices) }
+        }
+
+        const quadVS = `#version 300 es
+  out vec2 uv;
+  void main(){
+    uv = vec2((gl_VertexID << 1) & 2,gl_VertexID & 2);
+    gl_Position = vec4(uv*2.-1.,0.,1.);
+  }`
+        const camera = `
+  uniform mat3 view, lightView;
+  uniform vec3 eye;
+  uniform vec2 scale, pan;
+  const float table = -1.072;
+  const vec3 pearl = vec3(-.095,.356,.23);
+  vec4 project(vec3 p) {
+    vec3 q = (p-eye)*view;
+    return vec4(q.xy*scale-q.z*pan, -1.75*(q.z+5.8),-q.z);
+  }
+  vec3 shadowPos(vec3 p) {
+    vec3 q = p*lightView;
+    return vec3(q.xy,-q.z)/1.65;
+  }
+  `
+        const depthVS = `#version 300 es
+  layout(location=0) in vec3 position;
+  ${camera}
+  void main(){ gl_Position=vec4(shadowPos(position),1.); }`
+        const depthFS = `#version 300 es
+  precision highp float;
+  void main(){}`
+        const modelVS = `#version 300 es
+  layout(location=0) in vec3 position;
+  layout(location=1) in vec3 normal;
+  layout(location=2) in vec4 detail;
+  out vec3 N;
+  out vec4 params;
+  uniform bool mirror;
+  ${camera}
+  void main(){
+    vec3 p=position;
+    if(mirror) p.y=2.*table-p.y;
+    gl_Position=project(p);
+    N=normal;
+    params=detail;
+    params.x+=mirror?8.:0.;
+  }`
+        const modelFS = `#version 300 es
+  precision highp float;
+  in vec3 N;
+  in vec4 params;
+  layout(location=0) out vec4 normalTint;
+  layout(location=1) out vec4 detail;
+  void main(){
+    normalTint=vec4(.5+.5*normalize(N),params.y*.5);
+    detail=vec4((params.x+1.)/16.,params.z,params.w*.5+.5,1.);
+  }`
+        const sceneFS = `#version 300 es
+  precision highp float;
+  precision highp sampler3D;
+  precision highp sampler2D;
+  ${camera}
+  in vec2 uv;
+  out vec4 frag;
+  uniform sampler2D normalMap, detailMap, zMap, lightMap;
+  uniform sampler3D cloud;
+  uniform vec2 resolution;
+  uniform int preset;
+  uniform float power, path, vein;
+  const float pi=3.14159265;
+  const vec3 gold=vec3(1.,.57,.205);
+  const vec3 warm=vec3(1.,.82,.56);
+  const vec3 key=vec3(-.63,.68,.37);
+  const mat2 turn=mat2(-.73737,.67549,-.67549,-.73737);
+  float sat(float x){return clamp(x,0.,1.);}
+  float square(float x){return x*x;}
+  float lobe(vec3 a, vec3 b, float k){return pow(max(0.,dot(a,b)),k);}
+  float hash(vec2 p){
+    vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+    q+=dot(q,q.yzx+33.33);
+    return fract((q.x+q.y)*q.z);
+  }
+  // Tileable noise in the stone's own coordinate system.
+  vec3 field(vec3 p){return textureLod(cloud,p/64.,0.).rgb-.5;}
+  vec3 inclusion(vec3 p, vec3 rd, vec3 n){
+    vec3 q=(p+refract(rd,n,.608)*.039)*vec3(5.1,6.9,5.25);
+    q.y+=.47*q.x+.33*q.z;
+    vec3 w=field(q*.61);
+    q+=1.12*w+.3*field(q*2.45);
+    vec3 a=field(q);
+    vec3 b=field(2.4*q);
+    vec3 c=field(6.5*q);
+    vec3 d=field(18.*q);
+    float fiber=a.g+.48*b.g+.19*c.g+.07*d.g;
+    float silk=exp(-abs(fiber+.1)*21.)*(.7+.8*b.b);
+    float moss=smoothstep(.094,.39,a.r+.6*b.r+.23*c.r+.13*d.r);
+    float milk=.54*w.r+.71*a.b+.48*b.b+.32*c.b+.24*d.b;
+    return vec3(milk,silk,moss)*vein;
+  }
+  vec3 ray(vec2 xy){return view*vec3((xy*2.-1.-pan)/scale,-1.);}
+  float zAt(vec2 xy){return 10.15/(2.75-2.*texture(zMap,xy).r);}
+  // Screen-space hemisphere integral. Depth in camera units keeps the carving
+  // relief at the same scale as the visitor zooms in.
+  float cavity(vec3 pos, vec3 N, float z) {
+    float occlusion=0.;
+    vec2 dir=vec2(.782,.623);
+    #ifdef ECO
+      const int count=7;
+    #else
+      const int count=15;
+    #endif
+    for(int i=0;i<count;i++){
+      float t=(float(i)+.5)/float(count);
+      vec2 xy=uv+(.006+.178*t*t)*dir*scale*(.5/z);
+      vec3 v=eye+ray(xy)*zAt(xy)-pos;
+      float d=length(v);
+      float horizon=sat((dot(v,N)-.001)/max(d,.001)-.055);
+      occlusion+=horizon*(1.-smoothstep(.045,.29,d));
+      dir=turn*dir;
+    }
+    return max(.07,exp(-4.3*occlusion/float(count)));
+  }
+  // The front light-space depth is the entry point. Integrate RGB extinction
+  // over a finite disk of entry rays to diffuse the edges of the shadows.
+  vec3 diffuseLight(vec3 p,vec3 n,vec3 extinction,out float lit) {
+    vec3 s=.5+.5*shadowPos(p);
+    vec3 sum=vec3(0);
+    float vis=0.;
+    vec2 d=vec2(.305,-.952);
+    #ifdef ECO
+      const int taps=6;
+    #else
+      const int taps=13;
+    #endif
+    float facing=dot(n,lightView[2]);
+    for(int i=0;i<taps;i++){
+      float r=float(i)/float(taps);
+      vec2 delta=d*(.00055+.015*r*r);
+      float depth=texture(lightMap,s.xy+delta).r;
+      float distance=max(0.,(s.z-depth)*3.3-.002);
+      // Distinct layers are separated by air. Keep a little forward scatter in the gap.
+      float optical=min(distance,.38)+max(0.,distance-.38)*.17;
+      sum+=exp(-extinction*(optical+.016)/path);
+      vis+=1.-smoothstep(.002,.014+.046*r*r,distance);
+      d=turn*d;
+    }
+    lit=vis/float(taps);
+    return sum/float(taps)*(.6+.4*sat(.5-facing));
+  }
+  // Long strip lights, window and lantern reflected in the polished surface.
+  vec3 studio(vec3 r,vec3 L,float haze) {
+    float w=dot(r,vec3(.73,.68,0.));
+    float strip=exp(-square(w*18.))*lobe(r,normalize(vec3(-.66,.71,.21)),4.);
+    float panel=lobe(r,normalize(vec3(-.54,.8,-.29)),14.);
+    float rim=exp(-square((r.x-.82)*23.))*smoothstep(-.55,.55,r.y-r.z);
+    float slit=exp(-square((r.x+.91)*27.))*smoothstep(-.5,.4,r.z);
+    float white=lobe(r,normalize(vec3(-.51,.38,.775)),68.);
+    float bright=lobe(r,L,58.)*1.6+lobe(r,L,9.)*.32;
+    return vec3(.96,1.,.95)*(strip*9.1+white*8.63+slit*3.5)
+      +vec3(.54,.86,1.)*(panel*.48+rim*4.74)
+      +warm*(bright*power*2.1+haze*.021)
+      +vec3(.056,.072,.071)*sat(.5+r.y);
+  }
+  vec3 stone(vec3 p,vec3 rd,vec3 N,float tint,vec3 detail,float ao) {
+    vec3 V=-rd, L=lightView[2];
+    int m=int(round(detail.x*16.))-1;
+    vec2 st=vec2(detail.y,detail.z*2.-1.);
+    float nv=sat(dot(N,V)), nl=dot(N,L);
+    vec3 R=reflect(rd,N);
+    float fres=.052+.88*pow(1.-nv,5.);
+    vec3 env=studio(R,L,1.);
+    vec3 toPearl=pearl-p;
+    float d2=dot(toPearl,toPearl);
+    vec3 point=toPearl*inversesqrt(max(d2,.001));
+    float nearby=.013/(d2+.014);
+    vec3 spec=env*fres*pow(ao,.62);
+    float keySpec=lobe(R,key,205.);
+    spec+=ao*(vec3(1.2)*keySpec+3.2*warm*lobe(R,L,254.)*power
+           +nearby*warm*(4.*lobe(R,point,49.)+.38));
+    if(m==2) {
+      float roundness=pow(1.-nv,3.);
+      return vec3(1.,.391,.055)*(.36+2.9*sat(dot(N,-key)))
+        +vec3(1.,.79,.43)*roundness*.65+spec*1.25+vec3(1.,.84,.6)*1.87*lobe(R,key,25.);
+    }
+    if(m==3) return vec3(.008,.005,.003)+spec*.56;
+    if(m==1) {
+      vec3 metal=vec3(1.,.565,.167);
+      return metal*(.065+.31*sat(N.y)+env*1.23+.27*lobe(R,-key,3.))*ao+spec;
+    }
+
+    vec3 rock=inclusion(p,rd,N);
+    float density=clamp(1.-.83*rock.x+.79*rock.z-.19*rock.y,.43,1.84);
+    vec3 body=vec3(.002,.154,.079), ice=vec3(.57,1.,.72);
+    vec3 sigma=vec3(25.,7.1,13.5);
+    if(preset==1) {
+      body=vec3(.417,.412,.348);ice=vec3(1.,.992,.85);sigma=vec3(10.8,11.,14.6);
+    } else if(preset==2) {
+      body=vec3(.49,.085,.008);ice=vec3(1.,.6,.19);sigma=vec3(6.6,18.6,38.);
+    }
+    float milk=clamp(-.026+.48*rock.x+.081*rock.y+.14*(tint-.95),0.,.59);
+    if(m==6) {
+      float a=st.x*2.*pi;
+      float groove=smoothstep(.45,.85,cos(st.y*12.*pi+sin(a*42.)*1.36));
+      tint*=.81+.19*groove;
+    }
+    if(m==4) {
+      float x=abs(st.y);
+      float central=1.-smoothstep(.01,.095,x);
+      float line=pow(.5+.5*cos((x+.05*sin(st.x*5.))*pi*9.),10.);
+      milk+=.072*central+.031*line;
+      tint*=.86+.19*st.x;
+    }
+    if(m==5) tint*=.88+.21*smoothstep(.1,.96,st.x);
+    vec3 pigment=mix(body,ice,milk)*tint/density;
+    vec3 ambient=preset==0?vec3(.47,.87,1.2):vec3(1.);
+    vec3 shallow=mix(body,ice,.52+.3*milk);
+    float lit;
+    vec3 through=diffuseLight(p,N,sigma*density,lit);
+    float back=square(sat(.5-.5*dot(L,V)));
+    float wrap=sat(.41+.59*nl), sky=sat(.37+.63*dot(N,key));
+    float lip=pow(1.-nv,2.);
+    float floorLight=sat(.5-.5*N.y);
+    vec3 diffuse=ambient*pigment*(vec3(.21,.27,.28)*(.34+.48*N.y)
+        +vec3(.88,.98,1.06)*sky*sky*.68+vec3(.046,.071,.074)*floorLight);
+    diffuse+=pigment*warm*(wrap*wrap*(.11+lit*.89)*power+.055);
+    diffuse+=nearby*mix(pigment,shallow,.5)*warm*(.21+1.4*sat(dot(N,point)));
+    diffuse*=ao*max(.2,smoothstep(-1.23,-.94,p.y));
+    // Green survives a much longer path than red through the emerald preset.
+    vec3 transmitted=through*mix(ice,body,.34)*warm*power*(.21+1.77*back)
+      *(.14+.92*sat(.5-.5*nl)+.41*lip)*(.09+.91*ao);
+    vec3 rim=shallow*lip*(.014+.12*sky+.087*wrap)*ao;
+    float wash=smoothstep(-.54,1.04,dot(p,normalize(vec3(.45,.65,-.2))));
+    vec3 scattering=transmitted*(.45+.82*wash)+pigment*warm*path*(.037+.054*wash)*ao;
+    return diffuse+scattering+rim+spec*(1.27+.17*lit);
+  }
+  vec3 backdrop(vec3 rd) {
+    vec2 st=(uv-.5)*resolution/min(resolution.x,resolution.y);
+    vec3 L=lightView[2];
+    vec2 lamp=vec2(dot(L,view[0]),dot(L,view[1]));
+    float visible=sat(.5-.65*dot(L,view[2]));
+    vec2 h=st-.57*lamp;
+    vec3 night=vec3(.0025,.0034,.0061);
+    vec3 mist=vec3(.006,.03,.043);
+    if(preset==2) mist=vec3(.064,.023,.014);
+    vec2 q=st+vec2(eye.x*.04,.0);
+    float f=field(vec3(q*4.,2.)).y+.42*field(vec3(q*9.,.65)).x;
+    float silk=sin(q.x*18.+q.y*2.)*.068+sin(q.x*33.+q.y*5.)*.055;
+    float veil=exp(-3.2*dot(st+vec2(.22,-.22),st+vec2(.22,-.22)));
+    vec3 bg=night+mist*veil*max(.1,.69+.69*f+silk);
+    bg+=gold*visible*power*(.163*exp(-23.*dot(h,h))+.021*exp(-3.*dot(h,h)))*(.74+.86*f+silk*1.3);
+    bg*=.22+.78*smoothstep(-.52,.03,st.y);
+    return bg;
+  }
+  // Analytical lacquer surface, undercut edge and turned gilt fillets.
+  vec3 plinth(vec3 rd,vec3 bg,vec3 reflected) {
+    if(rd.y>=-.001) return bg;
+    vec3 p=eye+rd*((table-eye.y)/rd.y);
+    float r=length(p.xz);
+    const float radius=1.69;
+    vec3 L=lightView[2];
+    vec2 light=normalize(L.xz+.0001);
+    float band=dot(light,p.xz);
+    float glow=exp(-square(dot(light.yx*vec2(-1.,1.),p.xz)*2.2));
+    float falloff=exp(-max(0.,r-1.)*1.9);
+    vec3 metal=gold*(.12+1.24*glow+.52*square(sin(atan(p.x,p.z)*3.)));
+    if(r<radius){
+      float contact=smoothstep(.43,1.09,length(p.xz-vec2(0.,.08)));
+      vec3 base=vec3(.003,.005,.006)+bg*.22;
+      base+=gold*power*glow*sat(.42+.48*band)*.21;
+      base+=vec3(.009,.032,.025)*exp(-square((r-.75)*2.8))*.43;
+      float lines=min(abs(r-1.55),abs(r-1.578));
+      float aa=clamp(4.3/(resolution.y*max(.15,-rd.y)),.003,.041);
+      base=mix(base,metal,(1.-smoothstep(.0,aa+.003,lines))*.006/(aa+.003));
+      base+=metal*(.42*exp(-abs(r-1.676)*205.));
+      return base*(.19+.81*contact)+reflected*(.18+.38*pow(1.+rd.y,4.))*(1.-smoothstep(.55,.87,view[2].y))*(.71+.29*contact);
+    }
+    vec2 d=rd.xz;
+    float b=dot(eye.xz,d),a=dot(d,d);
+    float det=b*b-a*(dot(eye.xz,eye.xz)-radius*radius);
+    if(det>0. && b<0.) {
+      vec3 hit=eye+rd*((-b-sqrt(det))/a);
+      float y=table-hit.y;
+      if(y>=0. && y<.231) {
+        float line=exp(-abs(y-.021)*190.)+.5*exp(-abs(y-.171)*270.);
+        float highlight=pow(abs(dot(normalize(hit.xz),light)),14.);
+        return vec3(.002,.002,.003)+(.03+line)*gold*(.11+highlight+.27*sin(hit.x*6.)*.32)
+          +vec3(.015,.024,.028)*smoothstep(.08,.13,y)*highlight;
+      }
+    }
+    return bg+falloff*(.008+gold*glow*.038*power);
+  }
+  void main(){
+    vec3 rayV=ray(uv),rd=normalize(rayV);
+    vec4 info=texture(detailMap,uv);
+    bool mirror=info.r>.5;
+    vec3 color=vec3(0.);
+    if(info.a>.5){
+      float z=zAt(uv);
+      vec3 p=eye+rayV*z;
+      vec4 sampleN=texture(normalMap,uv);
+      vec3 n=normalize(sampleN.rgb*2.-1.);
+      vec3 incident=rd;
+      if(mirror){ p.y=2.*table-p.y;incident.y=-rd.y;info.r-=.5; }
+      if(dot(n,incident)>0.) n=-n;
+      float ao=mirror?.77:cavity(p,n,z);
+      color=stone(p,incident,n,sampleN.a*2.,info.rgb,ao);
+    }
+    if(mirror || info.a<.5) color=plinth(rd,backdrop(rd),color);
+    vec3 delta=pearl-eye;
+    float d=length(delta-rd*dot(delta,rd));
+    color+=gold*(.21*exp(-9.*d)+.37*exp(-square(d*9.)));
+    frag=vec4(sqrt(color/(1.+color)),mirror?0.:1.);
+  }`
+        const dustVS = `#version 300 es
+  ${camera}
+  uniform float clock, height;
+  out vec2 dust;
+  float rnd(float x){return fract(sin(x)*4375.5453);}
+  void main(){
+    float i=float(gl_VertexID)+1.;
+    float t=clock*(.06+.09*rnd(i*1.43));
+    vec3 p=vec3(9.*rnd(i)-4.5+.14*sin(i+t),mod(5.*rnd(i*2.1)+.28*t,5.)-1.6,6.*rnd(i*3.7)-3.);
+    gl_Position=project(p);
+    gl_Position.z=clamp(gl_Position.z,-.99*gl_Position.w,.99*gl_Position.w);
+    float size=rnd(i*4.3);
+    float blur=.4*abs(gl_Position.w-5.8);
+    float a=(.26+.74*pow(size,4.))*(.66+.34*sin(3.*t+i));
+    a*=smoothstep(-1.07,-.69,p.y);
+    float diameter=2.4+size*2.2+blur*blur*26.;
+    gl_PointSize=clamp(height*diameter/972.,1.5,64.);
+    dust=vec2(a/(1.+blur*blur*12.),blur);
+  }`
+        const dustFS = `#version 300 es
+  precision highp float;
+  precision highp sampler2D;
+  uniform sampler2D zMap;
+  uniform vec2 resolution;
+  in vec2 dust;
+  out vec4 frag;
+  void main(){
+    if(texture(zMap,gl_FragCoord.xy/resolution).r<gl_FragCoord.z)discard;
+    float d=length(gl_PointCoord*2.-1.);
+    float f=mix(exp(-6.*d*d),1.-smoothstep(.59,1.,d),smoothstep(.3,.93,dust.y));
+    frag=vec4(vec3(.98,.749,.41)*dust.x*f,1.);
+  }`
+        const bloomFS = `#version 300 es
+  precision highp float;
+  uniform sampler2D scene;
+  in vec2 uv;
+  out vec4 frag;
+  void main() {
+    vec3 a=texture(scene,uv).rgb;
+    frag=vec4(a*smoothstep(.5,.97,max(a.g,max(a.r,a.b))),1.);
+  }`
+        const blurFS = `#version 300 es
+  precision highp float;
+  uniform sampler2D scene;
+  uniform vec2 delta;
+  in vec2 uv;
+  out vec4 frag;
+  void main(){
+    vec3 b=texture(scene,uv).rgb*.227028;
+    b+=.316216*(texture(scene,uv+1.384615*delta).rgb+texture(scene,uv-1.384615*delta).rgb);
+    b+=.070270*(texture(scene,uv+3.230769*delta).rgb+texture(scene,uv-3.230769*delta).rgb);
+    frag=vec4(b,1.);
+  }`
+        const compositeFS = `#version 300 es
+  precision highp float;
+  uniform sampler2D scene, bloom;
+  uniform vec2 resolution;
+  in vec2 uv;
+  out vec4 frag;
+  void main(){
+    vec2 dx=vec2(1./resolution.x,0.),dy=vec2(0.,1./resolution.y);
+    vec4 source=texture(scene,uv);
+    vec3 c=source.rgb;
+    vec3 a=texture(scene,uv+dx).rgb, b=texture(scene,uv-dx).rgb;
+    vec3 d=texture(scene,uv+dy).rgb, e=texture(scene,uv-dy).rgb;
+    vec3 w=vec3(.25,.59,.16);
+    vec2 g=vec2(dot(d-e,w),dot(b-a,w));
+    float edge=length(g);
+    vec2 off=.63*g/(edge+.004)/resolution;
+    vec3 along=.5*(texture(scene,uv+off).rgb+texture(scene,uv-off).rgb);
+    c=mix(c,along,.82*smoothstep(.04,.26,edge));
+    vec3 mean=(a+b+d+e)*.25;
+    c=mix(c,mean,.33*smoothstep(.09,.36,abs(dot(c-mean,w))));
+    if(source.a<.5) {
+      vec3 rough=.5*(texture(scene,uv-2.2*dy).rgb+texture(scene,uv+2.2*dy).rgb);
+      c=.17*c+.55*mean+.28*rough;
+    }
+    c=c*c/max(vec3(.035),1.-c*c);
+    vec3 h=texture(bloom,uv).rgb;
+    c+=.17*h*h+.012*h;
+    c*=1.02-.58*dot(uv-.5,uv-.5);
+    c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);
+    c=pow(max(vec3(0.),c),vec3(.4545));
+    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5;
+    frag=vec4(c+grain*.014,1.);
+  }`
+
+        function initRenderer(gl) {
+          function program(vs, fs) {
+            const p = gl.createProgram()
+            for (const [type, src] of [
+              [gl.VERTEX_SHADER, vs],
+              [gl.FRAGMENT_SHADER, fs],
+            ]) {
+              const s = gl.createShader(type)
+              gl.shaderSource(s, src)
+              gl.compileShader(s)
+              gl.attachShader(p, s)
+              gl.deleteShader(s)
+            }
+            gl.linkProgram(p)
+            if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+              const logs = gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s))
+              throw Error(logs.join(' ') + gl.getProgramInfoLog(p))
+            }
+            const uniforms = {}
+            for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) {
+              const { name } = gl.getActiveUniform(p, i)
+              uniforms[name] = gl.getUniformLocation(p, name)
+            }
+            return { p, ...uniforms }
+          }
+          const shadow = program(depthVS, depthFS),
+            model = program(modelVS, modelFS)
+          const scene = program(quadVS, sceneFS)
+          const eco = program(quadVS, sceneFS.replace('300 es', '300 es\n#define ECO'))
+          const dust = program(dustVS, dustFS),
+            bloom = program(quadVS, bloomFS)
+          const blur = program(quadVS, blurFS),
+            grade = program(quadVS, compositeFS)
+          const tex2D = gl.TEXTURE_2D
+          const vao = gl.createVertexArray()
+          gl.bindVertexArray(vao)
+          function buffer(type) {
+            const b = gl.createBuffer()
+            gl.bindBuffer(type, b)
+            return b
+          }
+          const positions = buffer(gl.ARRAY_BUFFER),
+            elements = buffer(gl.ELEMENT_ARRAY_BUFFER)
+          for (const [i, offset] of [0, 12, 24].entries()) {
+            gl.enableVertexAttribArray(i)
+            gl.vertexAttribPointer(i, i === 2 ? 4 : 3, gl.FLOAT, false, 40, offset)
+          }
+          gl.bindVertexArray(null)
+          // One seamless 64-cubed RGB noise volume serves every scale of inclusion.
+          const cloud = gl.createTexture(),
+            data = new Uint8Array(64 ** 3 * 3)
+          let seed = 1547
+          for (let i = 0; i < data.length; i++) {
+            seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+            data[i] = seed >>> 24
+          }
+          gl.bindTexture(gl.TEXTURE_3D, cloud)
+          gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGB8, 64, 64, 64, 0, gl.RGB, gl.UNSIGNED_BYTE, data)
+          gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+          function target(w, h, count = 1, depth = false, linear = true) {
+            const fbo = gl.createFramebuffer(),
+              textures = [],
+              attachments = []
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+            function attach(slot, z) {
+              const t = gl.createTexture()
+              gl.bindTexture(tex2D, t)
+              gl.texStorage2D(tex2D, 1, z ? gl.DEPTH_COMPONENT24 : gl.RGBA8, w, h)
+              for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+                gl.texParameteri(tex2D, wrap, gl.CLAMP_TO_EDGE)
+              for (const filter of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER])
+                gl.texParameteri(tex2D, filter, linear && !z ? gl.LINEAR : gl.NEAREST)
+              gl.framebufferTexture2D(gl.FRAMEBUFFER, slot, tex2D, t, 0)
+              textures.push(t)
+            }
+            for (let i = 0; i < count; i++) {
+              const slot = gl.COLOR_ATTACHMENT0 + i
+              attach(slot, false)
+              attachments.push(slot)
+            }
+            gl.drawBuffers(count ? attachments : [gl.NONE])
+            if (!count) gl.readBuffer(gl.NONE)
+            if (depth) attach(gl.DEPTH_ATTACHMENT, true)
+            if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+              throw Error('Incomplete framebuffer')
+            return { w, h, fbo, textures }
+          }
+          function release(t) {
+            if (!t) return
+            t.textures.forEach((tex) => gl.deleteTexture(tex))
+            gl.deleteFramebuffer(t.fbo)
+          }
+          let w, h, geometry, film, ping, pong, light, coarse, lightKey, viewKey, indexCount
+          function resize(width, height, low) {
+            if (low !== coarse) {
+              coarse = low
+              const mesh = sculpture(!low)
+              gl.bindVertexArray(vao)
+              gl.bindBuffer(gl.ARRAY_BUFFER, positions)
+              gl.bufferData(gl.ARRAY_BUFFER, mesh.vertices, gl.STATIC_DRAW)
+              gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, elements)
+              gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW)
+              gl.bindVertexArray(null)
+              indexCount = mesh.indices.length
+              release(light)
+              const size = low ? 512 : 1024
+              light = target(size, size, 0, true)
+              lightKey = viewKey = ''
+            }
+            if (w === width && h === height) return
+            w = canvas.width = width
+            h = canvas.height = height
+            ;[geometry, film, ping, pong].forEach(release)
+            geometry = target(w, h, 2, true, false)
+            film = target(w, h)
+            ping = target(w >> 2, h >> 2)
+            pong = target(w >> 2, h >> 2)
+            viewKey = ''
+          }
+          function begin(shader, t) {
+            gl.bindFramebuffer(gl.FRAMEBUFFER, t?.fbo ?? null)
+            gl.viewport(0, 0, t?.w ?? w, t?.h ?? h)
+            gl.useProgram(shader.p)
+            if (shader.resolution) gl.uniform2f(shader.resolution, w, h)
+          }
+          function texture(slot, uniform, t, type = tex2D) {
+            gl.activeTexture(gl.TEXTURE0 + slot)
+            gl.bindTexture(type, t)
+            gl.uniform1i(uniform, slot)
+          }
+          const quad = () => gl.drawArrays(gl.TRIANGLES, 0, 3)
+          const mesh = () => gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0)
+          function basis(az, el) {
+            const x = [cos(az), 0, -sin(az)]
+            const z = [sin(az) * cos(el), sin(el), cos(az) * cos(el)]
+            return [...x, ...cross(z, x), ...z]
+          }
+          function draw(s) {
+            const view = basis(s.camAz, s.camEl)
+            const lightView = basis(s.lightAz, s.lightEl)
+            const eye = add([0, 0.169, 0], mul(view.slice(6), 5.8))
+            const filmScale = (11.6 * Math.min(w / 2.93, h / 3.59) * 4.25) / s.camDist
+            function camera(shader) {
+              gl.uniformMatrix3fv(shader.view, false, view)
+              gl.uniform3fv(shader.eye, eye)
+              gl.uniform2f(shader.scale, filmScale / w, filmScale / h)
+              // Leave room for the controls under the reflected foot on tall screens.
+              gl.uniform2f(shader.pan, s.panX, s.panY + 0.115 * clamp((h / w - 1.52) * 1.8))
+            }
+            const lightID = [s.lightAz, s.lightEl].join()
+            const viewID = [s.camAz, s.camEl, s.camDist, s.panX, s.panY].join()
+            gl.enable(gl.DEPTH_TEST)
+            gl.bindVertexArray(vao)
+            if (lightID !== lightKey) {
+              begin(shadow, light)
+              gl.clear(gl.DEPTH_BUFFER_BIT)
+              gl.uniformMatrix3fv(shadow.lightView, false, lightView)
+              mesh()
+              lightKey = lightID
+            }
+            if (viewID !== viewKey) {
+              begin(model, geometry)
+              gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+              camera(model)
+              gl.uniform1i(model.mirror, 0)
+              mesh()
+              // From above the reflected image fades into the lacquer.
+              if (s.camEl < 1.06) {
+                gl.uniform1i(model.mirror, 1)
+                mesh()
+              }
+              viewKey = viewID
+            }
+            gl.disable(gl.DEPTH_TEST)
+            gl.bindVertexArray(null)
+            const shade = coarse ? eco : scene
+            begin(shade, film)
+            camera(shade)
+            gl.uniformMatrix3fv(shade.lightView, false, lightView)
+            gl.uniform1i(shade.preset, s.preset)
+            gl.uniform1f(shade.power, s.lanternPow)
+            gl.uniform1f(shade.path, s.sss)
+            gl.uniform1f(shade.vein, s.vein)
+            const [normalMap, detailMap, zMap] = geometry.textures
+            texture(0, shade.normalMap, normalMap)
+            texture(1, shade.detailMap, detailMap)
+            texture(2, shade.zMap, zMap)
+            texture(3, shade.lightMap, light.textures[0])
+            texture(4, shade.cloud, cloud, gl.TEXTURE_3D)
+            quad()
+
+            begin(dust, film)
+            camera(dust)
+            gl.uniform1f(dust.clock, s.simTime)
+            gl.uniform1f(dust.height, Math.min(w, h))
+            texture(0, dust.zMap, zMap)
+            gl.enable(gl.BLEND)
+            gl.blendFunc(gl.ONE, gl.ONE)
+            gl.drawArrays(gl.POINTS, 0, coarse ? 310 : 720)
+            gl.disable(gl.BLEND)
+
+            begin(bloom, ping)
+            texture(0, bloom.scene, film.textures[0])
+            quad()
+            for (const k of coarse ? [1.65] : [1, 2.32]) {
+              begin(blur, pong)
+              texture(0, blur.scene, ping.textures[0])
+              gl.uniform2f(blur.delta, k / ping.w, 0)
+              quad()
+              begin(blur, ping)
+              texture(0, blur.scene, pong.textures[0])
+              gl.uniform2f(blur.delta, 0, k / ping.h)
+              quad()
+            }
+            begin(grade, null)
+            texture(0, grade.scene, film.textures[0])
+            texture(1, grade.bloom, ping.textures[0])
+            quad()
+          }
+          return { resize, draw }
+        }
+        let renderer,
+          lastFrame = '',
+          lastTime = 0,
+          sampleTime = 0,
+          samples = 0,
+          raf = 0
+        // --- DOM & State ---
+        const canvas = document.getElementById('stage')
+        const hud = document.getElementById('hud')
+        const statusEl = document.getElementById('status')
+        const toastEl = document.getElementById('toast')
+        const panelEl = document.getElementById('panel')
+        const qualityMenu = document.getElementById('qualityMenu')
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const urlParams = new URLSearchParams(window.location.search)
+        const qParam = (urlParams.get('quality') || '').toLowerCase()
+
+        let qualityMode = 'auto'
+        if (qParam === 'low' || qParam === 'eco' || qParam === 'draft') qualityMode = 'low'
+        else if (qParam === 'medium' || qParam === 'balanced') qualityMode = 'medium'
+        else if (qParam === 'high') qualityMode = 'high'
+
+        const DEFAULTS = {
+          camAz: -0.225,
+          camEl: 0.25,
+          camDist: 4.25,
+          lightAz: (142 * Math.PI) / 180,
+          lightEl: (23 * Math.PI) / 180,
+          lanternPow: 1.15,
+          sss: 1.0,
+          vein: 1.0,
+        }
+
+        const state = {
+          preset: 0,
+          camAz: DEFAULTS.camAz,
+          camEl: DEFAULTS.camEl,
+          camDist: DEFAULTS.camDist,
+          targetCamAz: DEFAULTS.camAz,
+          targetCamEl: DEFAULTS.camEl,
+          targetCamDist: DEFAULTS.camDist,
+          lightAz: DEFAULTS.lightAz,
+          lightEl: DEFAULTS.lightEl,
+          targetLightAz: DEFAULTS.lightAz,
+          targetLightEl: DEFAULTS.lightEl,
+          lanternPow: DEFAULTS.lanternPow,
+          sss: DEFAULTS.sss,
+          vein: DEFAULTS.vein,
+          autoOrbit: !reducedMotion,
+          dragLantern: false,
+          uiHidden: false,
+          audioOn: false,
+          simTime: 0,
+          panX: 0,
+          panY: 0,
+          targetPanX: 0,
+          targetPanY: 0,
+          adaptiveScale: 1,
+        }
+
+        // --- Self-Contained Web Audio Jade Chime Synthesis ---
+        let audioCtx = null
+        function playJadeChime(presetIdx = state.preset) {
+          if (!state.audioOn) return
+          try {
+            if (!audioCtx) {
+              const AC = window.AudioContext || window.webkitAudioContext
+              if (!AC) return
+              audioCtx = new AC()
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume()
+            const now = audioCtx.currentTime
+            const baseFreqs = [392.0, 440.0, 329.63] // G4 (Emerald), A4 (Mutton-Fat), E4 (Amber)
+            const f0 = baseFreqs[presetIdx] || 392.0
+            const ratios = [1.0, 2.756, 5.404]
+            const amps = [0.11, 0.045, 0.018]
+
+            const master = audioCtx.createGain()
+            master.gain.setValueAtTime(0.0001, now)
+            master.gain.exponentialRampToValueAtTime(0.45, now + 0.018)
+            master.gain.exponentialRampToValueAtTime(0.0001, now + 2.8)
+
+            const filter = audioCtx.createBiquadFilter()
+            filter.type = 'lowpass'
+            filter.frequency.setValueAtTime(2400, now)
+            filter.frequency.exponentialRampToValueAtTime(680, now + 2.2)
+
+            master.connect(filter)
+            filter.connect(audioCtx.destination)
+
+            for (let i = 0; i < ratios.length; i++) {
+              const osc = audioCtx.createOscillator()
+              const g = audioCtx.createGain()
+              osc.type = 'sine'
+              osc.frequency.setValueAtTime(f0 * ratios[i], now)
+              g.gain.setValueAtTime(amps[i], now)
+              osc.connect(g)
+              g.connect(master)
+              osc.start(now)
+              osc.stop(now + 2.9)
+            }
+          } catch {}
+        }
+
+        // --- Toast Helper ---
+        let toastTimer = null
+        function showToast(msg) {
+          toastEl.textContent = msg
+          toastEl.classList.add('show')
+          clearTimeout(toastTimer)
+          toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200)
+        }
+
+        // --- UI Bindings & Sliders ---
+        const presetBtns = [...document.querySelectorAll('.presets button')]
+        const orbitBtn = document.getElementById('orbitBtn')
+        const audioBtn = document.getElementById('audioBtn')
+        const audioIco = document.getElementById('audioIco')
+        const tuneBtn = document.getElementById('tuneBtn')
+        const closePanelBtn = document.getElementById('closePanel')
+        const shotBtn = document.getElementById('shotBtn')
+        const fullBtn = document.getElementById('fullBtn')
+        const hideBtn = document.getElementById('hideBtn')
+        const dragModeBtn = document.getElementById('dragModeBtn')
+        const qualityBtns = [...qualityMenu.querySelectorAll('button')]
+        const resetBtn = document.getElementById('resetBtn')
+
+        const slLightAz = document.getElementById('slLightAz')
+        const slLightEl = document.getElementById('slLightEl')
+        const slLanternPow = document.getElementById('slLanternPow')
+        const slSSS = document.getElementById('slSSS')
+        const slVein = document.getElementById('slVein')
+
+        function syncRangeTrack(input) {
+          const min = parseFloat(input.min)
+          const max = parseFloat(input.max)
+          const val = parseFloat(input.value)
+          const pct = ((val - min) / (max - min)) * 100
+          input.style.setProperty('--pct', `${pct.toFixed(1)}%`)
+        }
+
+        function syncSlidersFromState() {
+          let degAz = Math.round((state.targetLightAz * 180) / Math.PI) % 360
+          if (degAz > 180) degAz -= 360
+          if (degAz < -180) degAz += 360
+          const degEl = Math.round((state.targetLightEl * 180) / Math.PI)
+          slLightAz.value = String(degAz)
+          slLightEl.value = String(degEl)
+          slLanternPow.value = state.lanternPow.toFixed(2)
+          slSSS.value = state.sss.toFixed(2)
+          slVein.value = state.vein.toFixed(2)
+
+          document.getElementById('outLightAz').textContent = `${degAz}°`
+          document.getElementById('outLightEl').textContent = `${degEl}°`
+          document.getElementById('outLanternPow').textContent = state.lanternPow.toFixed(2)
+          document.getElementById('outSSS').textContent = state.sss.toFixed(2)
+          document.getElementById('outVein').textContent = state.vein.toFixed(2)
+
+          ;[slLightAz, slLightEl, slLanternPow, slSSS, slVein].forEach(syncRangeTrack)
+        }
+
+        const guide = document.querySelector('.hint')
+        let swing = 0
+        function setPreset(idx) {
+          state.preset = idx
+          presetBtns.forEach((b, i) => b.setAttribute('aria-pressed', i === idx))
+          playJadeChime(idx)
+        }
+        function setDragLantern(on) {
+          state.dragLantern = on
+          dragModeBtn.setAttribute('aria-pressed', on)
+          canvas.classList.toggle('lantern-mode', on)
+          for (const text of guide.children) {
+            const zoom = text.classList.contains('touch-only') ? 'Pinch' : 'Scroll'
+            text.textContent = (on ? 'Drag the light' : 'Drag to orbit') + ' · ' + zoom + ' to zoom'
+          }
+        }
+        function setAutoOrbit(on) {
+          state.autoOrbit = on
+          orbitBtn.setAttribute('aria-pressed', on)
+          orbitBtn.title = on ? 'Pause (Space)' : 'Play (Space)'
+          swing = 0
+        }
+        function setQuality(mode) {
+          qualityMode = mode
+          state.adaptiveScale = mode === 'low' ? 0.69 : mode === 'medium' ? 0.85 : 1
+          qualityBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.q === mode))
+          allocateTargets()
+        }
+        setAutoOrbit(state.autoOrbit)
+        setQuality(qualityMode)
+        syncSlidersFromState()
+        presetBtns.forEach((b, i) => (b.onclick = () => setPreset(i)))
+        qualityBtns.forEach((b) => (b.onclick = () => setQuality(b.dataset.q)))
+        orbitBtn.onclick = () => setAutoOrbit(!state.autoOrbit)
+        dragModeBtn.onclick = () => setDragLantern(!state.dragLantern)
+        audioBtn.onclick = () => {
+          state.audioOn = !state.audioOn
+          audioBtn.setAttribute('aria-pressed', state.audioOn)
+          audioIco.querySelector('path:last-child').setAttribute('opacity', state.audioOn ? 1 : 0.35)
+          if (state.audioOn) playJadeChime()
+          showToast(state.audioOn ? 'Jade chime on' : 'Jade chime off')
+        }
+        function panel(open) {
+          panelEl.hidden = !open
+          tuneBtn.setAttribute('aria-expanded', open)
+          if (open) syncSlidersFromState()
+        }
+        tuneBtn.onclick = () => panel(panelEl.hidden)
+        closePanelBtn.onclick = () => {
+          panel(false)
+          tuneBtn.focus()
+        }
+        function resetView() {
+          for (const key of ['CamAz', 'CamEl', 'CamDist', 'LightAz', 'LightEl']) {
+            state['target' + key] = DEFAULTS[key[0].toLowerCase() + key.slice(1)]
+          }
+          state.lanternPow = DEFAULTS.lanternPow
+          state.sss = DEFAULTS.sss
+          state.vein = DEFAULTS.vein
+          state.targetPanX = state.targetPanY = 0
+          swing = 0
+          setDragLantern(false)
+          syncSlidersFromState()
+          showToast('View and light reset')
+        }
+        document.getElementById('homeBtn').onclick = resetBtn.onclick = resetView
+        slLightAz.oninput = () => {
+          const az = (Number(slLightAz.value) * PI) / 180
+          state.targetLightAz = state.lightAz + Math.atan2(sin(az - state.lightAz), cos(az - state.lightAz))
+          syncSlidersFromState()
+        }
+        slLightEl.oninput = () => {
+          state.targetLightEl = (Number(slLightEl.value) * PI) / 180
+          syncSlidersFromState()
+        }
+        for (const [slider, key] of [
+          [slLanternPow, 'lanternPow'],
+          [slSSS, 'sss'],
+          [slVein, 'vein'],
+        ]) {
+          slider.oninput = () => {
+            state[key] = Number(slider.value)
+            syncSlidersFromState()
+          }
+        }
+        function toggleUI() {
+          panel(false)
+          state.uiHidden = !state.uiHidden
+          hud.classList.toggle('hidden-ui', state.uiHidden)
+          hud.inert = state.uiHidden
+          if (state.uiHidden) {
+            canvas.focus()
+            showToast('Tap the scene or press H to restore')
+          } else toastEl.classList.remove('show')
+        }
+        hideBtn.onclick = toggleUI
+        fullBtn.hidden = !document.fullscreenEnabled
+        fullBtn.onclick = async () => {
+          try {
+            if (document.fullscreenElement) await document.exitFullscreen()
+            else await document.documentElement.requestFullscreen()
+          } catch {
+            showToast('Fullscreen unavailable')
+          }
+        }
+        let capturePending = false
+        shotBtn.onclick = () => {
+          capturePending = true
+        }
+
+        // A second contact takes over zoom. Rebase the remaining finger on release.
+        const pointers = new Map()
+        let tap,
+          lampDrag = false
+        const distance = () => {
+          const [a, b] = pointers.values()
+          return Math.hypot(a.x - b.x, a.y - b.y)
+        }
+        function zoom(factor, x = innerWidth / 2, y = innerHeight / 2) {
+          const next = clamp(state.targetCamDist * factor, 1.55, 6.25)
+          const ratio = state.targetCamDist / next
+          const limit = Math.max(0, DEFAULTS.camDist / next - 1)
+          const yOffset = 0.115 * clamp((innerHeight / innerWidth - 1.52) * 1.8)
+          const boundX = limit * Math.min(1, innerHeight / innerWidth)
+          const boundY = limit * Math.min(1, innerWidth / innerHeight)
+          state.targetPanX = clamp(
+            (1 - ratio) * ((2 * x) / innerWidth - 1) + ratio * state.targetPanX,
+            -boundX,
+            boundX,
+          )
+          state.targetPanY = clamp(
+            (1 - ratio) * (1 - (2 * y) / innerHeight - yOffset) + ratio * state.targetPanY,
+            -boundY,
+            boundY,
+          )
+          state.targetCamDist = next
+          setAutoOrbit(false)
+        }
+        function move(dx, dy, light) {
+          const gain = 4.35 / Math.max(360, Math.min(innerWidth, innerHeight))
+          if (light) {
+            state.targetLightAz -= dx * gain * 1.32
+            state.targetLightEl = clamp(state.targetLightEl - dy * gain, -PI * 0.1, (62 * PI) / 180)
+            if (!panelEl.hidden) syncSlidersFromState()
+          } else {
+            setAutoOrbit(false)
+            state.targetCamAz -= dx * gain
+            state.targetCamEl = clamp(state.targetCamEl + dy * gain * 0.82, -0.085, 1.28)
+          }
+        }
+        canvas.oncontextmenu = (e) => e.preventDefault()
+        canvas.onpointerdown = (e) => {
+          if (!panelEl.hidden) panel(false)
+          canvas.setPointerCapture(e.pointerId)
+          const pos = { x: e.clientX, y: e.clientY }
+          pointers.set(e.pointerId, pos)
+          tap = pointers.size === 1 ? pos : null
+          if (tap) lampDrag = e.button === 2 || e.shiftKey || e.altKey || state.dragLantern
+        }
+        canvas.onpointermove = (e) => {
+          const prev = pointers.get(e.pointerId)
+          if (!prev) return
+          const x = e.clientX,
+            y = e.clientY
+          const pinch = pointers.size === 2
+          const before = pinch ? distance() : 0
+          pointers.set(e.pointerId, { x, y })
+          if (tap && Math.hypot(x - tap.x, y - tap.y) < 3) return
+          tap = null
+          if (pinch) {
+            const [a, b] = pointers.values()
+            if (before > 1) zoom(before / Math.max(1, distance()), (a.x + b.x) / 2, (a.y + b.y) / 2)
+          } else if (pointers.size === 1) move(x - prev.x, y - prev.y, lampDrag || e.shiftKey)
+        }
+        canvas.onpointerup =
+          canvas.onpointercancel =
+          canvas.onlostpointercapture =
+            (e) => {
+              if (!pointers.delete(e.pointerId)) return
+              if (tap && e.type === 'pointerup' && state.uiHidden) toggleUI()
+              tap = null
+            }
+        canvas.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault()
+            zoom(exp(e.deltaY * (e.deltaMode === 1 ? 0.022 : 0.0011)), e.clientX, e.clientY)
+          },
+          { passive: false },
+        )
+        window.addEventListener('keydown', (e) => {
+          if (e.ctrlKey || e.altKey || e.metaKey) return
+          const k = e.key.toLowerCase()
+          if (k === 'escape') {
+            if (state.uiHidden) toggleUI()
+            else if (!panelEl.hidden) closePanelBtn.click()
+            return
+          }
+          if (e.target.matches('input,select') || (k === ' ' && e.target.matches('button'))) return
+          if (k.startsWith('arrow')) {
+            e.preventDefault()
+            move(
+              k === 'arrowleft' ? -9 : k === 'arrowright' ? 9 : 0,
+              k === 'arrowup' ? -9 : k === 'arrowdown' ? 9 : 0,
+              e.shiftKey || state.dragLantern,
+            )
+          } else if (k === '+' || k === '=' || k === '-') zoom(k === '-' ? 1.1 : 0.91)
+          else if (!e.repeat) {
+            if (k === '1' || k === '2' || k === '3') setPreset(Number(k) - 1)
+            if (k === 'h') toggleUI()
+            if (k === 'r') resetView()
+            if (k === 's') capturePending = true
+            if (k === 'o' || k === ' ') {
+              e.preventDefault()
+              setAutoOrbit(!state.autoOrbit)
+            }
+            if (k === 'l') setDragLantern(!state.dragLantern)
+            if (k === 'f' && !fullBtn.hidden) fullBtn.click()
+            if (k === 'm') audioBtn.click()
+            if (k === 'a') {
+              if (state.uiHidden) toggleUI()
+              tuneBtn.click()
+            }
+          }
+        })
+        function allocateTargets() {
+          if (!renderer) return
+          const low = qualityMode === 'low'
+          const budget = low ? 740000 : qualityMode === 'high' ? 3600000 : 1760000
+          const maxDpr = low ? 1.45 : 2
+          const scale =
+            Math.min(maxDpr, devicePixelRatio, Math.sqrt(budget / (innerWidth * innerHeight))) *
+            state.adaptiveScale
+          renderer.resize(
+            Math.max(8, Math.round(innerWidth * scale)),
+            Math.max(8, Math.round(innerHeight * scale)),
+            low,
+          )
+          document.getElementById('resReadout').textContent = canvas.width + ' × ' + canvas.height
+          lastFrame = ''
+        }
+        function capture() {
+          capturePending = false
+          const slug = ['imperial-emerald', 'mutton-fat-white', 'amber-agate'][state.preset]
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              showToast('Capture unavailable')
+              return
+            }
+            const link = document.createElement('a')
+            link.download = 'subsurface-jade-' + slug + '.png'
+            link.href = URL.createObjectURL(blob)
+            link.click()
+            setTimeout(() => URL.revokeObjectURL(link.href), 10000)
+          })
+        }
+        function frame(now) {
+          raf = requestAnimationFrame(frame)
+          const elapsed = now - lastTime
+          lastTime = now
+          if (document.hidden || !renderer) return
+          const dt = clamp(elapsed * 0.001, 0, 0.095)
+          // The automatic arc always presents the face. Manual rotation is unrestricted.
+          if (state.autoOrbit && !pointers.size) {
+            const before = sin(swing)
+            swing += dt * 0.21
+            state.simTime += dt
+            state.targetCamAz += 0.365 * (sin(swing) - before)
+          }
+          const damp = reducedMotion ? 1 : 1 - exp(-dt * 15)
+          for (const key of ['CamAz', 'CamEl', 'CamDist', 'PanX', 'PanY', 'LightAz', 'LightEl']) {
+            const target = state['target' + key],
+              k = key[0].toLowerCase() + key.slice(1)
+            state[k] = abs(target - state[k]) < 0.0001 ? target : mix(state[k], target, damp)
+          }
+          const id = [
+            state.simTime,
+            state.camAz,
+            state.camEl,
+            state.camDist,
+            state.panX,
+            state.panY,
+            state.lightAz,
+            state.lightEl,
+            state.preset,
+            state.lanternPow,
+            state.sss,
+            state.vein,
+          ].join()
+          if (id === lastFrame && !capturePending) return
+          if (qualityMode === 'auto' && elapsed > 0 && elapsed < 900) {
+            sampleTime += elapsed
+            if (++samples >= 24) {
+              const mean = sampleTime / samples
+              const next = clamp(state.adaptiveScale + (mean > 36 ? -0.1 : mean < 19 ? 0.05 : 0), 0.69, 1)
+              if (next !== state.adaptiveScale) {
+                state.adaptiveScale = next
+                allocateTargets()
+              }
+              sampleTime = samples = 0
+            }
+          }
+          renderer.draw(state)
+          lastFrame = id
+          if (capturePending) capture()
+          statusEl.hidden = true
+        }
+        function start() {
+          try {
+            const gl = canvas.getContext('webgl2', { alpha: false, depth: false, antialias: false })
+            if (!gl) throw Error('WebGL 2 unavailable')
+            renderer = initRenderer(gl)
+            allocateTargets()
+            raf = requestAnimationFrame(frame)
+          } catch (error) {
+            console.error(error)
+            statusEl.textContent = 'This sculpture requires WebGL 2. Please enable hardware acceleration.'
+          }
+        }
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault()
+          cancelAnimationFrame(raf)
+          renderer = null
+          statusEl.textContent = 'Restoring the sculpture…'
+          statusEl.hidden = false
+        })
+        canvas.addEventListener('webglcontextrestored', start)
+        window.addEventListener('resize', allocateTargets)
+        start()
+      })()
+    </script>
+  </body>
+</html>

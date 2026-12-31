@@ -40,7 +40,8 @@ function covers() {
       'scale=464:261',
       'pad=484:330:0:0:0x0c0c0e',
       type(number(i + 1), 0, 285, 14, 'mono', '0xfda679'),
-      type(w.name, 36, 275, 31, 'serif'),
+      // Use the short README titles. The bundled serif has no CJK glyphs.
+      type(w.name.split(' · ')[0], 36, 275, 31, 'serif'),
     ].join(',')
     ff(
       '-i',
@@ -59,7 +60,7 @@ function covers() {
   const cols = works.length <= 16 ? 4 : 5
   const rows = Math.ceil(works.length / cols)
   const sheet = [
-    'tile=' + cols + 'x' + rows,
+    'tile=' + cols + 'x' + rows + ':color=0x0c0c0e',
     'pad=' + (cols * 484 + 64) + ':' + (rows * 330 + 160) + ':42:138:0x0c0c0e',
     type('Lightform', 42, 28, 86, 'serif'),
     type('INTERACTIVE EXHIBITION   /   ' + works.length + ' WORKS', 'w-tw-46', 70, 19),

@@ -1,0 +1,2099 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#05070c" />
+    <meta
+      name="description"
+      content="Explore a levitating magnetic ferrofluid crown with dynamic Rosensweig-inspired spikes and thin-film iridescence over brushed obsidian. An interactive WebGL2 work from Lightform."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%239ae3ff' stroke='%233b72d0' stroke-width='2' d='M3 9 Q11 24 16 2 Q20 25 29 9 L25 26 Q16 30 7 26Z'/%3E%3C/svg%3E"
+    />
+    <title>Ferrofluid Crown · Lightform</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --gold: #b0dbff;
+        --silver: #dce8f5;
+        --text: #f7f5f0;
+        --gap: clamp(18px, 2.6vw, 42px);
+        --h: clamp(17px, 3.55vh, 42px);
+        --edge: rgba(218, 232, 248, 0.22);
+        --glass: rgba(7, 10, 16, 0.58);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #05070c;
+        color: var(--text);
+        font:
+          14px/1.2 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Roboto,
+          system-ui,
+          sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        overscroll-behavior: none;
+      }
+      #view {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: grab;
+        outline: none;
+      }
+      #view:active {
+        cursor: grabbing;
+      }
+      #view.magnet-cursor {
+        cursor: crosshair;
+      }
+      button {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 9px;
+        white-space: nowrap;
+        border: 1px solid var(--edge);
+        height: 41px;
+        border-radius: 100px;
+        background: var(--glass);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        padding: 0 16px;
+        transition:
+          background 0.22s,
+          border-color 0.22s,
+          color 0.22s,
+          box-shadow 0.22s,
+          transform 0.15s;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 3px;
+      }
+      button:hover {
+        background-color: rgba(36, 46, 64, 0.72);
+        border-color: rgba(235, 244, 255, 0.52);
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      svg {
+        display: block;
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        stroke-width: 1.55;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        fill: none;
+        flex: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #hud {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+        background: linear-gradient(#03061742, transparent 20%, transparent 79%, #03051480);
+      }
+      #hud.off {
+        opacity: 0;
+      }
+      #hud.off * {
+        pointer-events: none !important;
+      }
+      header,
+      footer {
+        position: absolute;
+        left: max(var(--gap), env(safe-area-inset-left));
+        right: max(var(--gap), env(safe-area-inset-right));
+        display: flex;
+        justify-content: space-between;
+      }
+      header {
+        top: max(var(--h), env(safe-area-inset-top));
+        align-items: flex-start;
+      }
+      footer {
+        bottom: max(var(--h), env(safe-area-inset-bottom));
+        align-items: center;
+      }
+      .brand {
+        text-shadow: 0 2px 22px rgba(0, 0, 0, 0.78);
+      }
+      .word {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        color: var(--gold);
+        font-weight: 550;
+        font-size: 11px;
+        letter-spacing: 0.24em;
+      }
+      .word svg {
+        width: 26px;
+        height: 26px;
+        stroke-width: 1.15;
+      }
+      h1 {
+        margin: 10px 0 0 -1px;
+        font:
+          400 clamp(28px, 2.75vw, 42px)/1.03 'Iowan Old Style',
+          'Palatino Linotype',
+          'Book Antiqua',
+          'Liberation Serif',
+          Georgia,
+          serif;
+        letter-spacing: -0.028em;
+      }
+      .tools,
+      .presets,
+      .quality {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        pointer-events: auto;
+      }
+      .tools button.icon-btn {
+        width: 42px;
+        height: 41px;
+        padding: 0;
+      }
+      .tools button[aria-pressed='true'] {
+        border-color: rgba(154, 226, 255, 0.72);
+        color: #bceeff;
+        background: linear-gradient(125deg, rgba(62, 158, 225, 0.28), rgba(8, 14, 24, 0.72));
+        box-shadow:
+          0 0 22px rgba(72, 175, 245, 0.22),
+          inset 0 0 14px rgba(170, 230, 255, 0.1);
+      }
+      #modeBtn {
+        padding: 0 15px;
+        font-size: 12.5px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+
+      .tips {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        letter-spacing: 0.015em;
+        color: rgba(229, 236, 246, 0.84);
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.88);
+      }
+      .tips svg {
+        width: 17px;
+        height: 17px;
+        opacity: 0.9;
+      }
+      .tips .sep {
+        height: 3px;
+        width: 3px;
+        margin: 0 3px;
+        background: rgba(220, 232, 245, 0.68);
+        border-radius: 50%;
+      }
+      .presets {
+        padding: 4px;
+        gap: 2px;
+        border: 1px solid var(--edge);
+        border-radius: 40px;
+        background: rgba(4, 8, 18, 0.76);
+        backdrop-filter: blur(22px);
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+      }
+      .presets button {
+        height: 38px;
+        padding: 0 14px;
+        box-shadow: none;
+        border-color: transparent;
+        background: none;
+      }
+      .presets svg {
+        width: 19px;
+        height: 19px;
+      }
+      .presets button[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: linear-gradient(120deg, var(--tint), transparent 130%), rgba(9, 13, 22, 0.78);
+        color: var(--accent);
+        box-shadow:
+          0 2px 22px rgba(0, 0, 0, 0.38),
+          inset 0 0 16px rgba(255, 255, 255, 0.07);
+      }
+      .presets button:nth-child(1) {
+        --accent: #d9eeff;
+        --tint: rgba(116, 178, 240, 0.28);
+      }
+      .presets button:nth-child(2) {
+        --accent: #e5bdff;
+        --tint: rgba(176, 95, 245, 0.3);
+      }
+      .presets button:nth-child(3) {
+        --accent: #ffbd88;
+        --tint: rgba(220, 98, 42, 0.3);
+      }
+      .quality {
+        position: relative;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      #resolution {
+        padding: 0 14px;
+        gap: 8px;
+      }
+      #resolution svg:last-child {
+        width: 14px;
+        height: 14px;
+        transition: transform 0.25s;
+      }
+      #resolution[aria-expanded='true'] svg:last-child {
+        transform: rotate(180deg);
+      }
+      #options {
+        position: absolute;
+        bottom: 54px;
+        right: 0;
+        max-height: calc(100dvh - 98px);
+        overflow: auto;
+        width: 210px;
+        padding: 8px;
+        background: rgba(6, 10, 18, 0.92);
+        border: 1px solid var(--edge);
+        border-radius: 18px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+      }
+      #options button {
+        justify-content: space-between;
+        background: none;
+        width: 100%;
+        border: 0;
+        padding: 0 12px;
+        border-radius: 11px;
+        box-shadow: none;
+        backdrop-filter: none;
+        height: 38px;
+      }
+      #options button[aria-pressed='true'] {
+        color: var(--gold);
+        background: rgba(255, 255, 255, 0.08);
+      }
+      #options button:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      #options small {
+        font-weight: 400;
+        opacity: 0.7;
+      }
+      #options h2 {
+        font-size: 10px;
+        font-weight: 550;
+        margin: 8px 12px;
+        letter-spacing: 0.17em;
+        text-transform: uppercase;
+        color: #a8b5c6;
+      }
+      #status {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: min(85vw, 420px);
+        transform: translate(-50%, -50%);
+        color: #c9d6e4;
+        text-align: center;
+        line-height: 1.5;
+        pointer-events: none;
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+      }
+
+      .tips {
+        order: 2;
+        font-size: 12px;
+        text-shadow: 0 1px 5px black;
+        color: #e2ecff;
+        background: #06081185;
+        backdrop-filter: blur(10px);
+        padding: 10px 16px;
+        border-radius: 30px;
+      }
+      .quality {
+        order: 3;
+      }
+      #modeBtn[data-mode='magnet'] {
+        color: #dff5ff;
+        border-color: #72c4ff;
+        background: rgba(23, 98, 170, 0.48);
+      }
+      #resolution {
+        font-size: 12px;
+      }
+      #note {
+        position: fixed;
+        bottom: 12%;
+        width: 100%;
+        text-align: center;
+        pointer-events: none;
+        color: var(--silver);
+        text-shadow: 0 2px 8px black;
+      }
+      @media (max-width: 1030px) {
+        .tips .wheel,
+        .tips .sep,
+        .tips span:last-child {
+          display: none;
+        }
+        .presets button {
+          font-size: 12px;
+          padding: 0 10px;
+          gap: 6px;
+        }
+      }
+      @media (max-width: 810px) {
+        .tips {
+          display: none;
+        }
+        .tools,
+        .quality {
+          gap: 6px;
+        }
+        :root {
+          --gap: 16px;
+          --h: 17px;
+        }
+        .word {
+          font-size: 9px;
+          gap: 7px;
+        }
+        .word svg {
+          width: 19px;
+          height: 19px;
+        }
+        h1 {
+          font-size: 26px;
+          margin-top: 6px;
+        }
+        #resolution,
+        #modeBtn {
+          padding: 0 10px;
+          gap: 6px;
+        }
+      }
+      @media (max-width: 620px) {
+        :root {
+          --gap: 13px;
+          --h: 17px;
+        }
+        h1 {
+          font-size: clamp(20px, 6.1vw, 26px);
+        }
+        .word {
+          letter-spacing: 0.18em;
+        }
+        .tools button.icon-btn {
+          width: 38px;
+          height: 39px;
+        }
+        #fullBtn {
+          display: none;
+        }
+        footer {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 12px 0;
+        }
+        .presets {
+          order: 4;
+          grid-column: 1/-1;
+          width: 100%;
+        }
+        .presets button {
+          flex: 1;
+          font-size: 12px;
+          padding: 0 5px;
+          gap: 5px;
+        }
+        .presets svg {
+          width: 17px;
+          height: 17px;
+        }
+        .tips {
+          display: flex;
+          max-width: 140px;
+          background: none;
+          padding: 0;
+          font-size: 11.5px;
+          line-height: 1.45;
+        }
+        .tips svg {
+          display: none;
+        }
+        #resolution,
+        #modeBtn {
+          font-size: 12px;
+          height: 40px;
+          padding: 0 12px;
+        }
+        #options {
+          max-height: calc(100dvh - 163px);
+        }
+        #note {
+          bottom: 20%;
+        }
+      }
+      @media (max-width: 365px) {
+        .tools {
+          gap: 4px;
+        }
+        .tools button.icon-btn {
+          width: 33px;
+          height: 35px;
+        }
+        .word {
+          font-size: 8px;
+        }
+        #resolution,
+        #modeBtn {
+          font-size: 11px;
+          padding: 0 10px;
+        }
+        .tips {
+          max-width: 111px;
+        }
+        .presets button {
+          font-size: 11.5px;
+          padding: 0 3px;
+        }
+      }
+      @media (max-height: 520px) {
+        :root {
+          --gap: 12px;
+          --h: 10px;
+        }
+        .word,
+        .tips {
+          display: none;
+        }
+        h1 {
+          font-size: clamp(18px, 4.6vw, 24px);
+          margin-top: 6px;
+        }
+        .tools button.icon-btn {
+          width: 34px;
+          height: 34px;
+        }
+        .presets button {
+          height: 31px;
+          font-size: 11px;
+          padding: 0 8px;
+        }
+        #resolution,
+        #modeBtn {
+          height: 36px;
+        }
+        #options {
+          max-height: calc(100dvh - 88px);
+          bottom: 45px;
+        }
+        footer {
+          display: flex;
+        }
+        .presets {
+          order: 0;
+          width: auto;
+        }
+      }
+      @media (max-width: 620px) and (max-height: 520px) {
+        .presets span,
+        #qLabel {
+          display: none;
+        }
+        .presets button {
+          padding: 0 7px;
+        }
+        #resolution svg:last-child {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>Enable JavaScript and WebGL 2 to see the magnetic field.</noscript>
+    <canvas
+      id="view"
+      tabindex="0"
+      aria-label="Levitating magnetic ferrofluid crown over a brushed-obsidian pedestal. Move pointer to steer the magnetic field, drag to orbit, or toggle Magnet mode to pull spires directly. Scroll or pinch to zoom. Tap to send a pulse. Press H to hide controls."
+    ></canvas>
+    <div id="status" role="status">Aligning magnetic field…</div>
+    <div id="note" hidden role="status">Tap anywhere or press H to restore</div>
+    <div id="hud">
+      <header>
+        <div class="brand">
+          <div class="word">
+            <svg viewBox="-17 -17 34 34" aria-hidden="true">
+              <g id="petal"><path d="M0 -16 Q-9 -7 0 0 Q9 -7 0 -16Z" /></g>
+              <use href="#petal" transform="rotate(45)" />
+              <use href="#petal" transform="rotate(90)" />
+              <use href="#petal" transform="rotate(135)" />
+              <use href="#petal" transform="rotate(180)" />
+              <use href="#petal" transform="rotate(225)" />
+              <use href="#petal" transform="rotate(270)" />
+              <use href="#petal" transform="rotate(315)" />
+              <circle r="11.35" />
+              <circle r="3.6" /></svg
+            >LIGHTFORM · MATTER
+          </div>
+          <h1>Ferrofluid Crown</h1>
+        </div>
+        <div class="tools" role="group" aria-label="Scene tools">
+          <button
+            id="audioBtn"
+            class="icon-btn"
+            aria-pressed="false"
+            aria-label="Toggle magnetic resonance sound"
+            title="Magnetic resonance sound (A)"
+          >
+            <svg class="ic-muted" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5zM22 9l-6 6M16 9l6 6" />
+            </svg>
+            <svg class="ic-sound" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13" />
+            </svg>
+          </button>
+          <button id="pauseBtn" class="icon-btn" aria-label="Pause simulation" title="Pause simulation (Space)">
+            <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-width="2.7" d="M8 5v14M16 5v14" />
+            </svg>
+            <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M6 4l13 8-13 8Z" fill="currentColor" />
+            </svg>
+          </button>
+          <button
+            id="resetBtn"
+            class="icon-btn"
+            aria-label="Reset view and field"
+            title="Reset view &amp; field (R)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10a8.5 8.5 0 1 1 1.8 8M3.5 4.5V10H9" /></svg>
+          </button>
+          <button id="fullBtn" class="icon-btn" aria-label="Enter fullscreen" title="Fullscreen (F)">
+            <svg class="ic-enter" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6" />
+            </svg>
+            <svg class="ic-exit" viewBox="0 0 24 24" aria-hidden="true" hidden>
+              <path d="M9 3v6H3M15 3v6h6M21 15h-6v6M3 15h6v6" />
+            </svg>
+          </button>
+          <button id="hideBtn" class="icon-btn" aria-label="Hide interface" title="Hide interface (H)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="2.7" />
+            </svg>
+          </button>
+        </div>
+      </header>
+      <footer>
+        <div class="tips" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 4v7a6 6 0 0 0 12 0V4" />
+            <path d="M9 4v7a3 3 0 0 0 6 0V4" /></svg
+          ><span id="tipMain">Drag to orbit · Tap to pulse</span><i class="sep"></i>
+          <svg viewBox="0 0 24 24" class="wheel">
+            <rect x="5" y="2" width="14" height="20" rx="7" />
+            <path d="M12 6v4" /></svg
+          ><span>Scroll to zoom</span>
+        </div>
+        <nav class="presets" aria-label="Ferrofluid presets">
+          <button data-preset="0" aria-pressed="true" aria-label="Mercury Pulse" title="Mercury Pulse (1)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" />
+              <path
+                d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2.2 2.2M16.8 16.8L19 19M5 19l2.2-2.2M16.8 7.2L19 5"
+              /></svg
+            ><span>Mercury</span>
+          </button>
+          <button data-preset="1" aria-pressed="false" aria-label="Bismuth Rainbow" title="Bismuth Rainbow (2)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2l8 4.5v11L12 22l-8-4.5v-11z" />
+              <path d="M12 22V11M20 6.5L12 11 4 6.5" /></svg
+            ><span>Bismuth</span>
+          </button>
+          <button data-preset="2" aria-pressed="false" aria-label="Obsidian Storm" title="Obsidian Storm (3)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7z" /></svg
+            ><span>Obsidian</span>
+          </button>
+        </nav>
+        <div class="quality">
+          <button id="modeBtn" data-mode="orbit" aria-pressed="false" title="Drag a magnet (M or Shift + drag)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4v9a8 8 0 0 0 16 0V4h-4v9a4 4 0 1 1-8 0V4ZM4 8h4m8 0h4" /></svg
+            >Magnet
+          </button>
+          <button
+            id="resolution"
+            aria-expanded="false"
+            aria-controls="options"
+            aria-label="Render quality"
+            title="Render quality"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5" /></svg
+            ><span id="qLabel">High</span
+            ><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 10 5-5 5 5" /></svg>
+          </button>
+          <div id="options" role="group" aria-label="Render quality" hidden>
+            <h2>Render quality</h2>
+            <button data-mode="low" aria-pressed="false">Low <small>Eco</small></button>
+            <button data-mode="medium" aria-pressed="false">Medium <small>Balanced</small></button>
+            <button data-mode="high" aria-pressed="true">High <small>Full</small></button>
+            <button data-mode="ultra" aria-pressed="false">Ultra <small>Detail</small></button>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      'use strict'
+      ;(() => {
+        const $ = (s) => document.querySelector(s)
+        const $$ = (s) => [...document.querySelectorAll(s)]
+        const canvas = $('#view')
+        const statusEl = $('#status')
+        const hudEl = $('#hud')
+
+        const gl = canvas.getContext('webgl2', {
+          antialias: false,
+          alpha: false,
+          depth: false,
+          stencil: false,
+          powerPreference: 'high-performance',
+          preserveDrawingBuffer: false,
+        })
+
+        if (!gl) {
+          statusEl.textContent =
+            'WebGL2 is unavailable. Enable hardware acceleration or open this work in a WebGL2 browser.'
+          hudEl.hidden = true
+          return
+        }
+
+        const hasFloatFBO = !!gl.getExtension('EXT_color_buffer_float')
+        const hasHalfFloatFBO = !!gl.getExtension('EXT_color_buffer_half_float')
+        const floatLinear = !!gl.getExtension('OES_texture_float_linear')
+        const useFloatBuffer = hasFloatFBO || hasHalfFloatFBO
+        const useHDRTexFilter = useFloatBuffer ? (floatLinear ? gl.LINEAR : gl.NEAREST) : gl.LINEAR
+
+        const PI = Math.PI
+        const TAU = PI * 2
+        let dirty = true
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+        const mix = (a, b, t) => a + (b - a) * t
+        // Presets: Mercury Pulse (0), Bismuth Rainbow (1), Obsidian Storm (2)
+        const PRESETS = [
+          {
+            name: 'Mercury Pulse',
+            baseMetal: [0.414, 0.492, 0.618],
+            filmThickness: 245.0,
+            filmStrength: 0.42,
+            spikeAmp: 0.485,
+            pulseSpeed: 1.55,
+            rimWarm: [1.58, 0.561, 0.192],
+            rimCool: [0.092, 0.425, 1.33],
+            ringColor: [0.066, 0.444, 1.24],
+            bgTint: [0.009, 0.018, 0.041],
+            bloomStrength: 0.19,
+            exposure: 1.04,
+            droneFreq: 55.0,
+          },
+          {
+            name: 'Bismuth Rainbow',
+            baseMetal: [0.79, 0.7, 0.91],
+            filmThickness: 361.0,
+            filmStrength: 0.88,
+            spikeAmp: 0.495,
+            pulseSpeed: 1.85,
+            rimWarm: [1.19, 0.223, 0.57],
+            rimCool: [0.07, 0.87, 1.21],
+            ringColor: [0.88, 0.24, 1.36],
+            bgTint: [0.026, 0.009, 0.042],
+            bloomStrength: 0.21,
+            exposure: 1.09,
+            droneFreq: 65.41,
+          },
+          {
+            name: 'Obsidian Storm',
+            baseMetal: [0.41, 0.34, 0.36],
+            filmThickness: 325.0,
+            filmStrength: 0.48,
+            spikeAmp: 0.52,
+            pulseSpeed: 2.55,
+            rimWarm: [1.71, 0.263, 0.047],
+            rimCool: [0.15, 0.21, 0.56],
+            ringColor: [1.32, 0.205, 0.052],
+            bgTint: [0.021, 0.006, 0.013],
+            bloomStrength: 0.28,
+            exposure: 1.23,
+            droneFreq: 49.0,
+          },
+        ]
+
+        const QUALITY_TIERS = {
+          low: { label: 'Low', scale: 0.71, maxDpr: 1, pixels: 480000 },
+          medium: { label: 'Medium', scale: 0.85, maxDpr: 1.35, pixels: 925000 },
+          high: { label: 'High', scale: 1, maxDpr: 1.8, pixels: 1700000 },
+          ultra: { label: 'Ultra', scale: 1.5, maxDpr: 2.25, pixels: 3300000 },
+        }
+        // Honor ?quality=low|medium|high|ultra (used by Lightform Performance toggle)
+        const urlParams = new URLSearchParams(location.search)
+        const reqQuality = (urlParams.get('quality') || '').toLowerCase()
+        let currentQuality = Object.hasOwn(QUALITY_TIERS, reqQuality) ? reqQuality : 'high'
+        const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+        // Shader sources
+        const quadVert = `#version 300 es
+precision highp float;
+out vec2 vUv;
+void main() {
+  vUv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  gl_Position = vec4(vUv * 2.0 - 1.0, 0.0, 1.0);
+}`
+
+        // A continuous surface, sampled more densely on the upper hemisphere.
+        // Bake the field and its derivatives only when the quality tier changes.
+        function buildCrown(low) {
+          const { sin, cos, sqrt, exp } = Math
+          const stride = PI / 10
+          const rows = low ? 100 : 200,
+            cols = low ? 216 : 432
+          const data = new Float32Array((cols + 1) * (rows + 1) * 12)
+          const indices = new Uint32Array(cols * rows * 6)
+          const rings = [0, 6, 12, 18, 18, 18, 18]
+          const centers = rings.map((n, i) =>
+            Array.from({ length: n || 1 }, (_, j) => {
+              const a = (TAU * (j + (i % 2) * 0.5)) / (n || 1)
+              return [sin(i * stride) * sin(a), cos(i * stride), sin(i * stride) * cos(a)]
+            }),
+          )
+          function field(theta, phi) {
+            const x = sin(phi) * sin(theta),
+              y = cos(theta),
+              z = cos(phi) * sin(theta)
+            let h = 0
+            // Blend nearby magnetic poles to round off both the valleys and the tips.
+            const k = Math.round(theta / stride)
+            for (let i = Math.max(0, k - 1); i <= Math.min(k + 1, rings.length - 1); i++) {
+              const n = rings[i],
+                j = Math.floor((phi * n) / TAU - (i % 2) * 0.5)
+              for (let s = 0; s < (n ? 2 : 1); s++) {
+                const c = centers[i][n ? (j + s + n) % n : 0]
+                const r2 = Math.max(0, 2 - 2 * (x * c[0] + y * c[1] + z * c[2])) / (stride * stride)
+                if (r2 > 1.75) continue
+                h += exp(-2.27 * (sqrt(r2 + 0.0064) - 0.08) - 2.85 * r2)
+              }
+            }
+            return [x, y, z, h]
+          }
+          let p = 0,
+            q = 0
+          for (let i = 0; i <= rows; i++) {
+            const t = clamp((i * PI) / rows, 0.00001, PI - 0.00001)
+            for (let j = 0; j <= cols; j++) {
+              const a = (TAU * j) / cols
+              const f = field(t, a)
+              data.set(f, p)
+              const dt = 0.00048
+              const da = dt / Math.max(sin(t), 0.004)
+              const ta = field(t + dt, a),
+                tb = field(t - dt, a)
+              const pa = field(t, a + da),
+                pb = field(t, a - da)
+              for (let h = 0; h < 4; h++) {
+                data[p + 4 + h] = (ta[h] - tb[h]) * 0.5
+                data[p + 8 + h] = (pa[h] - pb[h]) * 0.5
+              }
+              p += 12
+              if (i < rows && j < cols) {
+                const v = i * (cols + 1) + j,
+                  w = v + cols + 1
+                indices[q++] = v
+                indices[q++] = w
+                indices[q++] = v + 1
+                indices[q++] = v + 1
+                indices[q++] = w
+                indices[q++] = w + 1
+              }
+            }
+          }
+          return { data, indices }
+        }
+
+        const uniforms = `
+uniform vec3 uCamPos,uCamFwd,uCamRight,uCamUp,uMagnetPos;
+uniform vec2 uLens,uRes;
+uniform float uTime,uMagnetPower,uPulseShock,uSpikeAmp,uPulseSpeed;
+const vec3 center=vec3(0.,.55,0.);
+const float base=-.20;
+const float TAU=6.28318530718;
+float sat(float x){return clamp(x,0.,1.);}
+float sq(float x){return x*x;}
+vec4 project(vec3 p) {
+  vec3 v=p-uCamPos;
+  float d=dot(v,uCamFwd);
+  return vec4(vec2(dot(v,uCamRight),dot(v,uCamUp))/uLens,1.6*(d-5.3),d);
+}
+`
+        const fluidVert = `#version 300 es
+precision highp float;
+layout(location=0) in vec4 pole;
+layout(location=1) in vec4 along;
+layout(location=2) in vec4 around;
+${uniforms}
+uniform bool mirror;
+out vec3 pos;
+out vec3 norm;
+out vec3 info;
+vec3 fluid(vec4 a, out vec3 material) {
+  vec3 unitP=a.xyz;
+  float t=uTime*uPulseSpeed*.7;
+  vec3 M=normalize(uMagnetPos-center);
+  float focus=sat(.5+.5*dot(M,unitP));
+  float pull=pow(focus,10.)*uMagnetPower;
+  float phase=atan(unitP.x,unitP.z);
+  float cap=smoothstep(-.193,.322,unitP.y);
+  float ripple=sin(unitP.y*16.+phase*3.-t*2.1)*smoothstep(.015,.41,length(unitP.xz));
+  float wave=exp(-sq((focus-.04-.96*uPulseShock)*8.))*sqrt(uPulseShock);
+  float strength=.81+.146*ripple+.172*sin(13.*unitP.x+t*1.37+unitP.z*4.);
+  float spikes=a.w*cap;
+  float amp=uSpikeAmp*(strength+.82*pull+.44*wave)*(.731+.423*unitP.y);
+  // The loose peaks lean towards the magnetic pole, the pool stays connected.
+  vec3 normal=normalize(unitP*vec3(.479,1.,.479));
+  vec3 tangent=M-normal*dot(M,normal);
+  float reach=spikes*min(amp,.677);
+  float bob=.031*sin(t*.65);
+  vec3 p=unitP*vec3(1.096,.467,1.096);
+  p+=normal*(.036*ripple*cap+.106*pull+.082*wave+bob*.32);
+  p+=normal*reach;
+  p+=reach*(.7*pow(focus,4.)*uMagnetPower*tangent+vec3(0.,.29,0.));
+  p.xz+=reach*vec2(unitP.z,-unitP.x)*(.121*sin(t*.67+unitP.y*3.));
+  p+=.012*vec3(sin(4.*unitP.z+t),cos(unitP.x*5.+t),sin(4.*unitP.y-t*.57));
+  material=vec3(spikes,cap,pull+.6*wave);
+  return center+p+vec3(0.,bob,0.);
+}
+void main(){
+  vec3 tmp;
+  pos=fluid(pole,info);
+  vec3 u=fluid(pole+along,tmp)-pos;
+  vec3 v=fluid(pole+around,tmp)-pos;
+  norm=normalize(cross(u,v));
+  vec3 p=pos;
+  if(mirror)p.y=2.*base-p.y;
+  gl_Position=project(p);
+}`
+        // A few large satellites break away from the surface. Smaller beads and
+        // distant flecks share the same orbit but move at different angular speeds.
+        const beadVert = `#version 300 es
+precision highp float;
+${uniforms}
+out vec3 bead;
+out float size;
+out float glow;
+float rand(float i){return fract(sin(i*1.23)*4375.34);}
+void main(){
+  float id=float(gl_VertexID)+1.;
+  float u=rand(id*3.7),v=rand(id*6.18);
+  float a=TAU*rand(id*13.12)+uTime*(.08+.24*v);
+  float y=.28+.93*u+.12*sin(2.*a+uTime);
+  float r=1.31+.58*rand(1.+id*2.23)-.34*y*y;
+  vec3 p=vec3(cos(a)*r,y,sin(a)*r);
+  vec3 m=normalize(uMagnetPos-center);
+  float att=pow(sat(dot(normalize(p),m)),6.)*uMagnetPower;
+  p+=m*(.18*att+.14*uPulseShock);
+  float radius=.006+.058*pow(rand(3.*id),5.);
+  glow=0.;
+  if(id>31.){
+    p=vec3(10.*rand(id)-5.+.12*sin(a),mod(4.8*v+uTime*.025,4.8)-.75,6.*u-3.);
+    radius=.002+rand(id*8.)*.007+.024*pow(rand(4.53*id),7.);
+    glow=.11+.62*rand(7.3*id);
+  }
+  bead=center+p;
+  gl_Position=project(bead);
+  gl_Position.z=clamp(gl_Position.z,-.99*gl_Position.w,.99*gl_Position.w);
+  size=radius*uRes.y/(uLens.y*gl_Position.w);
+  gl_PointSize=clamp(size,1.45,128.);
+}`
+
+        const modelFrag = `#version 300 es
+precision highp float;
+in vec3 norm;
+in vec3 pos;
+in vec3 info;
+out vec4 frag;
+uniform bool mirror;
+void main() {
+  float height=clamp(info.x+.13*info.z,0.,1.2);
+  frag=vec4(.5+.5*normalize(norm),(mirror?.54:.04)+height*.36);
+}`
+        const lighting = `
+uniform float uUseEncodedHDR,uFilmThickness,uFilmStrength;
+uniform vec3 uRimWarm,uRimCool,uRingColor,uBgTint,uBaseMetal;
+vec3 encodeHDR(vec3 col) {
+  return uUseEncodedHDR>.5?sqrt(clamp(col*.09,0.,1.)):max(vec3(0.),col);
+}
+vec3 film(vec3 p,float nv,float peak,float power) {
+  float u=p.y*6.5+uTime*1.3+sin(p.x*4.+p.z*7.)+2.*peak;
+  float flow=.5+.5*sin(u+.056*sin(9.*u+p.x*12.));
+  float thickness=uFilmThickness+(43.+uFilmStrength*47.)*flow+102.*peak-62.*power;
+  float phase=2.96*thickness*sqrt(.544+.456*nv*nv);
+  vec3 wave=.5+.5*cos(TAU*phase/vec3(645.,525.,442.)+3.14);
+  return mix(vec3(1.),.047+1.68*wave*wave,uFilmStrength);
+}
+float band(float x,float w,float blur){
+  return 1.-smoothstep(max(.0,w-blur),w+blur,abs(x));
+}
+// Narrow vertical strobes give the fluid a continuous highlight all the way
+// from the trough to the point. Wider panels illuminate the curved shoulders.
+vec3 studio(vec3 d){
+  float a=atan(d.x,d.z);
+  float alt=d.y;
+  float rim=smoothstep(-.74,.34,alt);
+  float ceiling=band(d.x+.32*d.z,.147,.074)*smoothstep(.62,.86,alt);
+  float window=band(a+.73,.193,.082)*band(alt-.42,.37,.108);
+  float neon=band(a+1.35,.056,.044)*band(alt-.24,.36,.09);
+  float fill=band(a-.3,.056,.038)*band(alt-.36,.29,.1);
+  float soft=exp(-sq((a+1.95)*2.6)-sq((alt-.25)*1.72));
+  float back=band(a-2.04,.21,.095)*band(alt-.32,.53,.087);
+  float side=band(a-1.47,.078,.045)*band(alt-.09,.47,.16);
+  float top=exp(-sq((a-1.08)*2.6)-sq((alt-.79)*5.));
+  float slit=band(alt+.12,.022,.013)*smoothstep(-.88,.06,d.z);
+  float strip=exp(-sq((alt+.55)*10.));
+  vec3 col=uBgTint*(.2+.45*rim)+vec3(.002);
+  col+=uRimCool*(soft*1.72+neon*3.+fill*.32)+vec3(.94,1.,1.11)*window*2.33;
+  col+=uRimWarm*(back*3.9+side*1.93+top*1.4);
+  col+=vec3(1.,.98,.97)*(ceiling*4.5+slit*.125+.013*rim);
+  col+=uRingColor*(strip*.135+.011*sat(-alt));
+  return col;
+}
+`
+        const beadFrag = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+${uniforms}
+${lighting}
+in vec3 bead;
+in float size;
+in float glow;
+uniform sampler2D uDepth;
+out vec4 fragColor;
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes;
+  if(gl_FragCoord.z>texture(uDepth,uv).r)discard;
+  vec2 q=gl_PointCoord*2.-1.;
+  float d=length(q);
+  if(d>=1.)discard;
+  if(glow>0.){
+    fragColor=vec4(encodeHDR(mix(uRimCool,uRimWarm,uv.x)*glow),min(.74,1.75/size)*exp(-d*d*4.));
+  } else {
+    vec3 V=normalize(uCamPos-bead);
+    vec3 N=normalize(q.x*uCamRight-q.y*uCamUp+V*sqrt(1.-d*d));
+    vec3 col=studio(reflect(-V,N))*film(bead,sat(dot(N,V)),.43,0.);
+    col+=mix(uRimCool,uRimWarm,uv.x)*pow(d,7.)*.73;
+    fragColor=vec4(encodeHDR(col),1.-smoothstep(max(0.,1.-2./size),1.,d));
+  }
+}`
+        const sceneFrag = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+in vec2 vUv;
+out vec4 fragColor;
+${uniforms}
+${lighting}
+uniform sampler2D uNormal,uDepth;
+uniform bool uLow;
+float hash(vec2 p) {
+  vec3 v=fract(vec3(p.xyx)*.1031);
+  v+=dot(v,v.yzx+33.33);
+  return fract((v.x+v.y)*v.z);
+}
+vec3 ray(vec2 uv) {
+  vec2 q=(uv*2.-1.)*uLens;
+  return uCamFwd+uCamRight*q.x+uCamUp*q.y;
+}
+float depthAt(vec2 uv){return 8.48/(2.60-2.*texture(uDepth,uv).x);}
+// Approximate reflected occlusion by following the reflection in the depth
+// buffer. Use a soft transition across depth crossings and offscreen misses.
+vec3 bounce(vec3 p,vec3 N,vec3 R,vec3 env) {
+  float t=.026;
+  float occlusion=0.;
+  vec3 tint=vec3(0.);
+  for(int i=0;i<8;i++){
+    vec4 clip=project(p+N*.008+R*t);
+    vec2 st=.5+.5*clip.xy/clip.w;
+    float dz=clip.w-depthAt(st);
+    float cover=smoothstep(-.009,.032+t*.31,dz)*(1.-smoothstep(.04+t*.64,.17+t,dz));
+    float weight=cover*(1.-occlusion)*.47;
+    vec3 sampleN=normalize(texture(uNormal,st).xyz*2.-1.);
+    vec3 v=reflect(R,sampleN);
+    tint+=weight*mix(uRimCool,uRimWarm,sat(.5+.5*v.x))*(.12+.35*sq(v.y));
+    occlusion+=weight;
+    t*=1.54;
+  }
+  return env*(1.-.92*occlusion)+.15*tint;
+}
+float ambient(vec3 p,vec3 n,float z) {
+  float sum=0.;
+  vec2 dir=vec2(.79,.61);
+  for(int i=0;i<10;i++){
+    float t=float(i)*.1;
+    vec2 q=vUv+dir*(.012+.265*t*t)/z/uLens*.5;
+    vec3 v=uCamPos+ray(q)*depthAt(q)-p;
+    float d=length(v);
+    sum+=sat((dot(n,v)-.0015)/max(.001,d))*(1.-smoothstep(.11,.35,d));
+    dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+  }
+  return exp(-.246*sum);
+}
+vec3 liquid(vec3 p,vec3 V,vec3 n,float peak,bool mirror,float z) {
+  if(dot(n,V)<0.)n=-n;
+  vec3 R=reflect(-V,n);
+  float nv=sat(dot(n,V));
+  float field=sat(dot(normalize(p-center),normalize(uMagnetPos-center)));
+  float power=pow(field,4.)*uMagnetPower;
+  float ao=mirror||uLow?.86:ambient(p,n,z);
+  vec3 env=studio(R);
+  if(!uLow&&!mirror) env=mix(env,bounce(p,n,R,env),.84);
+  float edge=pow(1.-nv,3.5);
+  vec3 sheen=film(p,nv,peak,power);
+  vec3 metal=mix(uBaseMetal,vec3(.98),.11+.8*edge);
+  vec3 col=metal*env*mix(sheen,vec3(1.),.35*edge)*ao;
+  float soft=exp(-sq((R.x+.28)*4.3)-sq((R.y-.55)*3.4));
+  col+=sheen*soft*vec3(.068,.1,.175)*ao;
+  float coil=exp(-sq((R.y+.47)*5.6));
+  col+=uRingColor*(.013*coil+.085*edge)*ao;
+  col+=uRimCool*pow(sat(dot(R,normalize(vec3(-.38,.84,-.3)))),166.)*2.;
+  col+=uRimWarm*pow(sat(dot(R,normalize(vec3(.63,.75,.28)))),115.)*3.;
+  // Reflected coil in the lower meniscus.
+  if(R.y<-.003){
+    float r=length(p.xz+R.xz*(base-p.y)/R.y);
+    float trace=exp(-sq((r-.896)*16.))+.44*exp(-sq((r-1.41)*43.));
+    col+=uRingColor*(.038*trace+.17*pow(trace,3.));
+  }
+  col+=mix(uRimCool,uRimWarm,sat(.5+.41*p.x))*edge*sat(.3+.48*n.y)*.61;
+  col+=uRingColor*(.003+.010*peak+.049*power*peak+.023*uPulseShock)*ao;
+  return col;
+}
+
+float noise(vec2 q){
+  vec2 i=floor(q);
+  vec2 f=fract(q);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
+}
+vec3 surround(vec2 st) {
+  float x=st.x,y=st.y;
+  float left=exp(-sq((x+.59)*2.)-sq((y-.10+.19*x)*2.75));
+  float right=exp(-sq((x-.61)*2.6)-sq((y-.06-.075*x)*3.4));
+  float pool=exp(-sq((y+.28)*11.)-sq(x*.97));
+  vec3 sky=uBgTint*(.19+.45*exp(-1.76*dot(st,st)));
+  vec2 q=vec2(x+y*.62,y-.46*x)*4.+uTime*.014;
+  float cloud=noise(q)*.7+noise(q*2.56)*.22+noise(q*7.1)*.08;
+  float ray=pow(noise(q*vec2(5.,.17)),2.);
+  sky+=(uRimCool*(.064*left+.023*pool)+uRimWarm*(.054*right+.009*pool))*(.39+.85*cloud+.32*ray);
+  sky+=vec3(.15,.21,.35)*ray*left*sat(y+.27)*.23;
+  sky+=uRingColor*.017*exp(-sq(y*6.7)-sq(x*2.3));
+  return sky*(1.-.71*smoothstep(.16,.55,-y));
+}
+vec3 pedestal(vec3 rd,vec3 reflected,vec3 bg) {
+  if(rd.y>=-.001) return bg;
+  vec3 p=uCamPos+rd*((base-uCamPos.y)/rd.y);
+  float r=length(p.xz);
+  float width=clamp(fwidth(r),.001,.065);
+  const float radius=1.77;
+  if(r<=radius){
+    float a=atan(p.z,p.x);
+    vec3 side=mix(uRimCool,uRimWarm,sat(.5+dot(p,uCamRight)*.39));
+    float pulse=uPulseShock*exp(-sq((r-1.78*(1.-uPulseShock))*11.));
+    float illumination=pow(abs(cos(a+.22)),5.);
+    float anis=.037*illumination+.023*pow(abs(cos(3.*a-.31)),4.);
+    float brush=.74+.22*hash(vec2(floor(r*386.),floor(a*16.)));
+    float coil=band(r-.91,.009,width*.86)+.47*band(r-.954,.003,width);
+    float rim=band(r-1.712,.006,width)+.6*band(r-1.675,.004,width);
+    float ticks=band(r-1.547,.054,width)*pow(.5+.5*cos(a*156.),6.);
+    float scale=band(r-1.521,.081,width)*pow(.5+.5*cos(a*12.),80.);
+    float glow=exp(-abs(r-.92)*10.)+.51*exp(-abs(r-1.708)*26.);
+    vec3 top=side*anis*brush*smoothstep(.52,1.62,r)+uBgTint*.34;
+    top+=uRingColor*(.094*glow+.025*exp(-sq(r))+.44*pulse);
+    float etch=.024*band(r-1.248,.074,width)*(.52+.48*cos(a*76.));
+    top+=side*etch+side*.13*band(r-1.361,.003,width);
+    top+=side*(ticks*.052+scale*.16)*(.48+illumination);
+    top+=uRingColor*coil*(1.41+.37*sin(uTime*2.));
+    top+=side*rim*(.45+.4*illumination);
+    float fade=(.105+.31*pow(1.+rd.y,4.))*(1.-smoothstep(.52,.87,-uCamFwd.y));
+    return top+reflected*fade*(.92+.08*brush);
+  }
+  vec2 d=rd.xz;
+  float b=dot(uCamPos.xz,d),a=dot(d,d);
+  float det=b*b-a*(dot(uCamPos.xz,uCamPos.xz)-radius*radius);
+  if(det>0. && b<0.){
+    vec3 hit=uCamPos+rd*((-b-sqrt(det))/a);
+    float h=base-hit.y;
+    if(h>0. && h<.264){
+      vec3 light=mix(uRimCool,uRimWarm,sat(.5+dot(hit,uCamRight)*.37));
+      float rim=pow(1.-abs(dot(normalize(hit.xz),normalize(uCamPos.xz))),2.);
+      float stripe=pow(.5+.5*cos(atan(hit.z,hit.x)*5.),12.);
+      float banding=.38*exp(-sq((h-.012)*126.))+.32*exp(-sq((h-.202)*162.));
+      return light*(.008+.16*stripe+.17*rim)*(.56+banding+1.-smoothstep(.012,.032,h))+
+        uRingColor*(.68*exp(-abs(h-.088)*219.)+.048*exp(-abs(h-.088)*34.));
+    }
+  }
+  return bg;
+}
+void main(){
+  vec3 rayDir=ray(vUv),rd=normalize(rayDir);
+  vec4 data=texture(uNormal,vUv);
+  bool mirror=data.w>.5;
+  vec3 col=vec3(0.);
+  if(data.w>0.){
+    float z=depthAt(vUv);
+    vec3 p=uCamPos+rayDir*z;
+    vec3 V=-rd;
+    if(mirror){p.y=2.*base-p.y;V.y=-V.y;}
+    vec3 n=normalize(data.xyz*2.-1.);
+    col=liquid(p,V,n,(data.w-(mirror?.54:.04))/.36,mirror,z);
+  }
+  float blur=0.;
+  if(data.w==0.||mirror){
+    vec2 st=(vUv-.5)*uRes/min(uRes.x,uRes.y);
+    col=pedestal(rd,col,surround(st));
+    if(mirror && rd.y<-.001){
+      float radius=length(uCamPos.xz+rd.xz*((base-uCamPos.y)/rd.y));
+      blur=smoothstep(.04,.17,abs(radius-.93))*(1.-smoothstep(1.23,1.48,radius));
+    }
+  }
+  fragColor=vec4(encodeHDR(col),1.-blur);
+}`
+
+        const brightFrag = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uScene;
+uniform float uUseEncodedHDR;
+
+vec3 decodeHDR(vec3 c) {
+  return uUseEncodedHDR > 0.5 ? (c * c) / 0.09 : c;
+}
+vec3 encodeHDR(vec3 c) {
+  return uUseEncodedHDR > 0.5 ? clamp(sqrt(max(vec3(0.0), c) * 0.09), 0.0, 1.0) : max(vec3(0.0), c);
+}
+
+void main() {
+  vec3 c = decodeHDR(texture(uScene, vUv).rgb);
+  float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  float knee = 0.45;
+  float thresh = 0.92;
+  float rq = clamp(luma - thresh + knee, 0.0, 2.0 * knee);
+  float weight = max(luma - thresh, (rq * rq) / (4.0 * knee + 1e-4)) / max(luma, 1e-4);
+  fragColor = vec4(encodeHDR(c * clamp(weight, 0.0, 1.5)), 1.0);
+}`
+
+        const blurFrag = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uTex;
+uniform vec2 uStep;
+uniform float uUseEncodedHDR;
+
+vec3 decodeHDR(vec3 c) {
+  return uUseEncodedHDR > 0.5 ? (c * c) / 0.09 : c;
+}
+vec3 encodeHDR(vec3 c) {
+  return uUseEncodedHDR > 0.5 ? clamp(sqrt(max(vec3(0.0), c) * 0.09), 0.0, 1.0) : max(vec3(0.0), c);
+}
+
+void main() {
+  vec3 acc = decodeHDR(texture(uTex, vUv).rgb) * 0.227027;
+  acc += (decodeHDR(texture(uTex, vUv + uStep * 1.384615).rgb) + decodeHDR(texture(uTex, vUv - uStep * 1.384615).rgb)) * 0.316216;
+  acc += (decodeHDR(texture(uTex, vUv + uStep * 3.230769).rgb) + decodeHDR(texture(uTex, vUv - uStep * 3.230769).rgb)) * 0.070270;
+  fragColor = vec4(encodeHDR(acc), 1.0);
+}`
+
+        const compositeFrag = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+uniform sampler2D uScene;
+uniform sampler2D uBloom;
+uniform float uBloomStrength;
+uniform float uExposure;
+uniform float uUseEncodedHDR;
+
+vec3 decodeHDR(vec3 c) {
+  return uUseEncodedHDR > 0.5 ? (c * c) / 0.09 : c;
+}
+
+vec3 acesFilmic(vec3 x) {
+  return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+void main() {
+  vec2 q = vUv * 2.0 - 1.0;
+  float r2 = dot(q, q);
+
+  // Subtle peripheral lens chromatic dispersion at outer frame corners
+  vec2 disp = q * 0.00013 * r2;
+  vec3 col;
+  col.r = decodeHDR(texture(uScene, vUv + disp).rgb).r;
+  col.g = decodeHDR(texture(uScene, vUv).rgb).g;
+  col.b = decodeHDR(texture(uScene, vUv - disp).rgb).b;
+
+  // Filter high-contrast glints along the local edge before compositing bloom.
+  vec2 px = 1./vec2(textureSize(uScene,0));
+  vec2 x = vec2(px.x,0.), y = vec2(0.,px.y);
+  vec3 w=vec3(.222,.69,.088);
+  vec3 a=decodeHDR(texture(uScene,vUv+x).rgb);
+  vec3 b=decodeHDR(texture(uScene,vUv-x).rgb);
+  vec3 c=decodeHDR(texture(uScene,vUv+y).rgb);
+  vec3 d=decodeHDR(texture(uScene,vUv-y).rgb);
+  vec2 g=vec2(dot(c-d,w),dot(b-a,w));
+  vec2 offset=.67*px*g/(length(g)+.002);
+  vec3 along=.5*(decodeHDR(texture(uScene,vUv+offset).rgb)+decodeHDR(texture(uScene,vUv-offset).rgb));
+  vec3 avg=(a+b+c+d)*.25;
+  float k=smoothstep(.04,.66,length(g));
+  col=mix(col,along,.56*k);
+  col=mix(col,avg,.13+.42*smoothstep(.12,.53,abs(dot(col-avg,w))));
+  float roughness=1.-texture(uScene,vUv).a;
+  if(roughness>.01){
+    vec3 rough=.5*(decodeHDR(texture(uScene,vUv+2.3*y).rgb)+decodeHDR(texture(uScene,vUv-2.3*y).rgb));
+    col=mix(col,.56*avg+.44*rough,.81*roughness);
+  }
+  vec3 bloom = decodeHDR(texture(uBloom, vUv).rgb);
+  col += bloom * uBloomStrength;
+
+  // Editorial studio vignette (gentle corner falloff)
+  col *= 1.04 - 0.24 * r2;
+
+  // ACES tone mapping + sRGB gamma
+  col = acesFilmic(col * uExposure);
+  col = pow(col, vec3(1.0 / 2.2));
+
+  // Interleaved gradient noise dither to keep obsidian tones band-free
+  float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  col += (ign - 0.5) / 255.0;
+
+  fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`
+
+        function compileShader(type, src) {
+          const s = gl.createShader(type)
+          gl.shaderSource(s, src)
+          gl.compileShader(s)
+          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+            const log = gl.getShaderInfoLog(s)
+            gl.deleteShader(s)
+            throw new Error('Shader compile failed: ' + log)
+          }
+          return s
+        }
+
+        function createProgram(vsSrc, fsSrc) {
+          const p = gl.createProgram()
+          const vs = compileShader(gl.VERTEX_SHADER, vsSrc)
+          const fs = compileShader(gl.FRAGMENT_SHADER, fsSrc)
+          gl.attachShader(p, vs)
+          gl.attachShader(p, fs)
+          gl.linkProgram(p)
+          gl.deleteShader(vs)
+          gl.deleteShader(fs)
+          if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+            throw new Error('Program link failed: ' + gl.getProgramInfoLog(p))
+          }
+          const uniforms = {}
+          const count = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS)
+          for (let i = 0; i < count; i++) {
+            const info = gl.getActiveUniform(p, i)
+            uniforms[info.name] = gl.getUniformLocation(p, info.name)
+          }
+          return { program: p, u: uniforms }
+        }
+
+        let progFluid, progBeads, progScene, progBright, progBlur, progComp
+        try {
+          progFluid = createProgram(fluidVert, modelFrag)
+          progBeads = createProgram(beadVert, beadFrag)
+          progScene = createProgram(quadVert, sceneFrag)
+          progBright = createProgram(quadVert, brightFrag)
+          progBlur = createProgram(quadVert, blurFrag)
+          progComp = createProgram(quadVert, compositeFrag)
+        } catch (err) {
+          statusEl.textContent = 'WebGL2 shader initialization error: ' + err.message
+          hudEl.hidden = true
+          return
+        }
+
+        const emptyVao = gl.createVertexArray()
+        gl.bindVertexArray(emptyVao)
+
+        function makeFBO(w, h) {
+          const tex = gl.createTexture()
+          gl.bindTexture(gl.TEXTURE_2D, tex)
+          const internalFmt = useFloatBuffer ? gl.RGBA16F : gl.RGBA8
+          const type = useFloatBuffer ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE
+          gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, w, h, 0, gl.RGBA, type, null)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, useHDRTexFilter)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, useHDRTexFilter)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+          const fbo = gl.createFramebuffer()
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+          const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE
+          return { fbo, tex, w, h, ok }
+        }
+
+        let fboScene = null,
+          fboBright = null,
+          fboBlurA = null,
+          fboBlurB = null
+        let renderW = 0,
+          renderH = 0
+
+        function destroyFBO(target) {
+          if (!target) return
+          gl.deleteFramebuffer(target.fbo)
+          gl.deleteTexture(target.tex)
+        }
+
+        const crownVAO = gl.createVertexArray()
+        const vertexBuffer = gl.createBuffer(),
+          indexBuffer = gl.createBuffer()
+        let indexCount = 0,
+          lastLow,
+          model,
+          depth
+        function resizeRenderTargets() {
+          const tier = QUALITY_TIERS[currentQuality]
+          const dpr = window.devicePixelRatio || 1
+
+          const cssW = Math.max(1, canvas.clientWidth || window.innerWidth)
+          const cssH = Math.max(1, canvas.clientHeight || window.innerHeight)
+          const effScale = Math.min(tier.maxDpr, dpr * tier.scale, Math.sqrt(tier.pixels / (cssW * cssH)))
+          const w = Math.max(8, Math.round(cssW * effScale))
+          const h = Math.max(8, Math.round(cssH * effScale))
+          const low = currentQuality === 'low'
+          if (low !== lastLow) {
+            lastLow = low
+            const mesh = buildCrown(low)
+            gl.bindVertexArray(crownVAO)
+            gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer)
+            gl.bufferData(gl.ARRAY_BUFFER, mesh.data, gl.STATIC_DRAW)
+            gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer)
+            gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.indices, gl.STATIC_DRAW)
+            for (let i = 0; i < 3; i++) {
+              gl.enableVertexAttribArray(i)
+              gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 48, 16 * i)
+            }
+            gl.bindVertexArray(emptyVao)
+            indexCount = mesh.indices.length
+          }
+          if (w === renderW && h === renderH && fboScene) return
+          dirty = true
+
+          renderW = w
+          renderH = h
+          canvas.width = w
+          canvas.height = h
+
+          destroyFBO(fboScene)
+          destroyFBO(fboBright)
+          destroyFBO(fboBlurA)
+          destroyFBO(fboBlurB)
+
+          const bw = Math.max(80, Math.floor(w * 0.5))
+          const bh = Math.max(60, Math.floor(h * 0.5))
+          destroyFBO(model)
+          if (depth) gl.deleteTexture(depth)
+          model = makeFBO(w, h)
+          gl.bindTexture(gl.TEXTURE_2D, model.tex)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+          depth = gl.createTexture()
+          gl.bindTexture(gl.TEXTURE_2D, depth)
+          gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, w, h)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0)
+          if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
+            throw Error('Depth target incomplete')
+          fboScene = makeFBO(w, h)
+          fboBright = makeFBO(bw, bh)
+          fboBlurA = makeFBO(bw, bh)
+          fboBlurB = makeFBO(bw, bh)
+
+          if (![fboScene, fboBright, fboBlurA, fboBlurB].every((target) => target.ok)) {
+            // Discard incomplete attachments on allocation failure
+            destroyFBO(fboScene)
+            destroyFBO(fboBright)
+            destroyFBO(fboBlurA)
+            destroyFBO(fboBlurB)
+            throw new Error('Framebuffer incomplete')
+          }
+        }
+
+        // Camera & Magnetic Field State
+        const cam = {
+          yaw: 0.32,
+          pitch: 0.285,
+          dist: 5.3,
+          targetYaw: 0.32,
+          targetPitch: 0.285,
+          targetDist: 5.3,
+          autoOrbit: !reduceMotion,
+        }
+
+        const magnet = {
+          worldPos: [0.85, 1.28, 0],
+          targetWorldPos: [0.85, 1.28, 0],
+          power: 0.62,
+          targetPower: 0.62,
+          shock: 0.0,
+          pointerActive: false,
+        }
+
+        let interactionMode = 'orbit' // 'orbit' | 'magnet'
+        let paused = reduceMotion
+        let simTime = 0.0
+        let presetIndex = 0
+        const curPreset = {
+          ...PRESETS[0],
+          baseMetal: [...PRESETS[0].baseMetal],
+          rimWarm: [...PRESETS[0].rimWarm],
+          rimCool: [...PRESETS[0].rimCool],
+          ringColor: [...PRESETS[0].ringColor],
+          bgTint: [...PRESETS[0].bgTint],
+        }
+
+        function lerpVec3(out, target, k) {
+          out[0] += (target[0] - out[0]) * k
+          out[1] += (target[1] - out[1]) * k
+          out[2] += (target[2] - out[2]) * k
+        }
+
+        function getCameraBasis() {
+          const cp = Math.cos(cam.pitch)
+          const sp = Math.sin(cam.pitch)
+          const cy = Math.cos(cam.yaw)
+          const sy = Math.sin(cam.yaw)
+          const target = [0.0, 0.833 - 0.42 * clamp((renderH / renderW - 1.45) * 1.5, 0, 1), 0.0]
+          const pos = [target[0] + 5.3 * cp * sy, target[1] + 5.3 * sp, target[2] + 5.3 * cp * cy]
+          const fwd = normalize3([target[0] - pos[0], target[1] - pos[1], target[2] - pos[2]])
+          const right = normalize3(cross3(fwd, [0, 1, 0]))
+          const up = cross3(right, fwd)
+          const aspect = renderW / Math.max(1, renderH)
+          // Keep horizontal framing generous on narrow portrait phones
+          const fovScale = (cam.dist / 5.3) * Math.max(0.288, 0.348 / aspect)
+          return { pos, fwd, right, up, lens: [fovScale * aspect, fovScale] }
+        }
+
+        function normalize3(v) {
+          const l = Math.hypot(v[0], v[1], v[2]) || 1
+          return [v[0] / l, v[1] / l, v[2] / l]
+        }
+        function cross3(a, b) {
+          return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+        }
+
+        // Project pointer NDC onto virtual magnetic dome around the crown center
+        function updateMagnetFromPointer(clientX, clientY, boostPower) {
+          const rect = canvas.getBoundingClientRect()
+          const nx = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1
+          const ny = 1 - ((clientY - rect.top) / Math.max(1, rect.height)) * 2
+
+          magnet.pointerActive = true
+
+          const basis = getCameraBasis()
+          const dir = normalize3([
+            basis.fwd[0] + basis.right[0] * nx * basis.lens[0] + basis.up[0] * ny * basis.lens[1],
+            basis.fwd[1] + basis.right[1] * nx * basis.lens[0] + basis.up[1] * ny * basis.lens[1],
+            basis.fwd[2] + basis.right[2] * nx * basis.lens[0] + basis.up[2] * ny * basis.lens[1],
+          ])
+
+          // Intersect ray with sphere of radius 1.48 around crown center (0, 0.55, 0)
+          const center = [0.0, 0.55, 0.0]
+          const oc = [basis.pos[0] - center[0], basis.pos[1] - center[1], basis.pos[2] - center[2]]
+          const R = boostPower ? 1.32 : 1.48
+          const b = oc[0] * dir[0] + oc[1] * dir[1] + oc[2] * dir[2]
+          const c = oc[0] * oc[0] + oc[1] * oc[1] + oc[2] * oc[2] - R * R
+          const disc = b * b - c
+
+          let hitPos
+          if (disc >= 0) {
+            const t = Math.max(0.2, -b - Math.sqrt(disc))
+            hitPos = [basis.pos[0] + dir[0] * t, basis.pos[1] + dir[1] * t, basis.pos[2] + dir[2] * t]
+          } else {
+            // Smoothly clamp to silhouette rim when pointer is outside the sphere
+            const tClosest = Math.max(0.5, -b)
+            const closest = [
+              basis.pos[0] + dir[0] * tClosest,
+              basis.pos[1] + dir[1] * tClosest,
+              basis.pos[2] + dir[2] * tClosest,
+            ]
+            const rel = normalize3([closest[0] - center[0], closest[1] - center[1], closest[2] - center[2]])
+            hitPos = [center[0] + rel[0] * R, center[1] + rel[1] * R, center[2] + rel[2] * R]
+          }
+          hitPos[1] = Math.max(-0.08, hitPos[1])
+          magnet.targetWorldPos = hitPos
+          magnet.targetPower = boostPower ? 1.22 : 0.55
+        }
+
+        // Optional self-contained Web Audio electromagnetic harmonic synthesizer
+        const audio = {
+          ctx: null,
+          master: null,
+          osc1: null,
+          osc2: null,
+          filter: null,
+          enabled: false,
+          toggle() {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext
+              if (!AC) return
+              this.ctx = new AC()
+              this.master = this.ctx.createGain()
+              this.master.gain.value = 0.0
+              this.filter = this.ctx.createBiquadFilter()
+              this.filter.type = 'lowpass'
+              this.filter.frequency.value = 260
+              this.filter.Q.value = 3.2
+
+              this.osc1 = this.ctx.createOscillator()
+              this.osc2 = this.ctx.createOscillator()
+              this.osc1.type = 'triangle'
+              this.osc2.type = 'sine'
+              this.osc1.frequency.value = curPreset.droneFreq
+              this.osc2.frequency.value = curPreset.droneFreq * 1.503
+
+              const g1 = this.ctx.createGain()
+              const g2 = this.ctx.createGain()
+              g1.gain.value = 0.14
+              g2.gain.value = 0.08
+
+              this.osc1.connect(g1)
+              this.osc2.connect(g2)
+              g1.connect(this.filter)
+              g2.connect(this.filter)
+              this.filter.connect(this.master)
+              this.master.connect(this.ctx.destination)
+              this.osc1.start()
+              this.osc2.start()
+            }
+            this.enabled = !this.enabled
+            if (this.enabled && this.ctx.state === 'suspended')
+              this.ctx.resume().catch(() => {
+                this.enabled = false
+                updateAudioUI()
+              })
+            const now = this.ctx.currentTime
+            this.master.gain.setTargetAtTime(this.enabled ? 0.24 : 0.0, now, 0.12)
+            updateAudioUI()
+          },
+          update() {
+            if (!this.ctx || !this.enabled) return
+            const now = this.ctx.currentTime
+            const pitchMod = 1.0 + 0.08 * magnet.power + 0.05 * magnet.shock
+            this.osc1.frequency.setTargetAtTime(curPreset.droneFreq * pitchMod, now, 0.08)
+            this.osc2.frequency.setTargetAtTime(curPreset.droneFreq * 1.503 * pitchMod, now, 0.08)
+            this.filter.frequency.setTargetAtTime(220 + magnet.power * 340 + magnet.shock * 480, now, 0.08)
+          },
+        }
+
+        // A pinch owns the gesture until one finger remains. Neither a cancellation
+        // nor a released pinch should launch a shock wave.
+        const pointers = new Map()
+        let distanceMoved = 0,
+          wasPinch = false,
+          draggingMagnet = false
+        function span() {
+          const [a, b] = pointers.values()
+          return Math.hypot(a.x - b.x, a.y - b.y)
+        }
+        let noteTimer
+        function toggleUI() {
+          const off = hudEl.classList.toggle('off')
+          hudEl.inert = off
+          optionsMenu.hidden = true
+          resBtn.setAttribute('aria-expanded', 'false')
+          const note = $('#note')
+          clearTimeout(noteTimer)
+          note.hidden = !off
+          if (off) {
+            canvas.focus()
+            noteTimer = setTimeout(() => (note.hidden = true), 2000)
+          }
+        }
+        canvas.addEventListener('pointerdown', (e) => {
+          canvas.setPointerCapture(e.pointerId)
+          pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+          if (pointers.size === 1) {
+            distanceMoved = 0
+            wasPinch = false
+            draggingMagnet = interactionMode === 'magnet' || e.shiftKey
+            if (draggingMagnet && !hudEl.inert) updateMagnetFromPointer(e.clientX, e.clientY, true)
+          } else {
+            wasPinch = true
+            magnet.targetPower = 0.62
+          }
+        })
+        canvas.addEventListener('pointermove', (e) => {
+          const p = pointers.get(e.pointerId)
+          if (!p) {
+            if (pointers.size === 0 && e.pointerType === 'mouse' && !paused && !hudEl.inert) {
+              updateMagnetFromPointer(e.clientX, e.clientY, false)
+            }
+            return
+          }
+          const dx = e.clientX - p.x,
+            dy = e.clientY - p.y
+          const prev = pointers.size === 2 ? span() : 0
+          distanceMoved += Math.hypot(dx, dy)
+          p.x = e.clientX
+          p.y = e.clientY
+          if (pointers.size === 2) {
+            if (prev > 1) cam.targetDist = clamp((cam.targetDist * prev) / Math.max(1, span()), 2.73, 7.8)
+            cam.autoOrbit = false
+          } else if (pointers.size === 1) {
+            if (draggingMagnet || e.shiftKey) updateMagnetFromPointer(p.x, p.y, true)
+            else {
+              const speed = 4.3 / Math.max(380, Math.min(innerWidth, innerHeight))
+              cam.targetYaw -= dx * speed
+              cam.targetPitch = clamp(cam.targetPitch + dy * speed, 0.04, 1.46)
+              cam.autoOrbit = false
+            }
+          }
+        })
+        function releasePointer(e) {
+          if (!pointers.delete(e.pointerId)) return
+          if (!pointers.size) {
+            if (e.type === 'pointerup' && !wasPinch && distanceMoved < 6) {
+              if (hudEl.inert) {
+                toggleUI()
+                return
+              }
+              updateMagnetFromPointer(e.clientX, e.clientY, true)
+              magnet.shock = 1
+            }
+            magnet.targetPower = interactionMode === 'magnet' ? 0.84 : 0.62
+            if (e.pointerType === 'touch' || e.type === 'pointercancel') magnet.pointerActive = false
+          }
+        }
+        for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+          canvas.addEventListener(type, releasePointer)
+        canvas.addEventListener('pointerleave', () => {
+          if (!pointers.size) {
+            magnet.pointerActive = false
+            magnet.targetPower = 0.62
+          }
+        })
+        canvas.addEventListener(
+          'wheel',
+          (e) => {
+            e.preventDefault()
+            cam.targetDist = clamp(
+              cam.targetDist * Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.021 : 0.0011)),
+              2.73,
+              7.8,
+            )
+          },
+          { passive: false },
+        )
+        // HUD Controls & Keyboard Bindings
+        const modeBtn = $('#modeBtn')
+        $('#hideBtn').onclick = toggleUI
+        const tipMain = $('#tipMain')
+        const audioBtn = $('#audioBtn')
+        const pauseBtn = $('#pauseBtn')
+        const resetBtn = $('#resetBtn')
+        const fullBtn = $('#fullBtn')
+        const resBtn = $('#resolution')
+        const qLabel = $('#qLabel')
+        const optionsMenu = $('#options')
+        const presetBtns = $$('.presets button')
+
+        function setInteractionMode(mode) {
+          interactionMode = mode
+          const isMag = mode === 'magnet'
+          modeBtn.dataset.mode = mode
+          modeBtn.setAttribute('aria-pressed', String(isMag))
+
+          canvas.classList.toggle('magnet-cursor', isMag)
+          tipMain.textContent = isMag ? 'Drag to pull · Tap to pulse' : 'Drag to orbit · Tap to pulse'
+          if (!isMag && pointers.size === 0) magnet.targetPower = 0.62
+        }
+
+        function selectPreset(idx) {
+          presetIndex = clamp(idx | 0, 0, PRESETS.length - 1)
+          presetBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === presetIndex)))
+          if (!paused) magnet.shock = Math.max(magnet.shock, 0.72)
+        }
+
+        function togglePause() {
+          paused = !paused
+          updatePauseUI()
+        }
+        function updatePauseUI() {
+          pauseBtn.setAttribute('aria-pressed', String(paused))
+          pauseBtn.setAttribute('aria-label', paused ? 'Resume simulation' : 'Pause simulation')
+          pauseBtn.querySelector('.ic-pause').toggleAttribute('hidden', paused)
+          pauseBtn.querySelector('.ic-play').toggleAttribute('hidden', !paused)
+        }
+
+        function updateAudioUI() {
+          audioBtn.setAttribute('aria-pressed', String(audio.enabled))
+          audioBtn.querySelector('.ic-muted').toggleAttribute('hidden', audio.enabled)
+          audioBtn.querySelector('.ic-sound').toggleAttribute('hidden', !audio.enabled)
+        }
+
+        function resetView() {
+          cam.targetYaw = 0.32
+          cam.targetPitch = 0.285
+          cam.targetDist = 5.3
+          cam.autoOrbit = !reduceMotion
+          magnet.pointerActive = false
+          magnet.targetPower = 0.62
+          magnet.targetWorldPos = [0.85, 1.28, 0]
+          magnet.shock = paused ? 0 : 0.65
+          setInteractionMode('orbit')
+        }
+
+        function setQuality(qKey) {
+          if (!Object.hasOwn(QUALITY_TIERS, qKey)) return
+          dirty = true
+          currentQuality = qKey
+          qLabel.textContent = QUALITY_TIERS[qKey].label
+          $$('#options button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === qKey)))
+          optionsMenu.hidden = true
+          resBtn.setAttribute('aria-expanded', 'false')
+          resizeRenderTargets()
+        }
+
+        modeBtn.addEventListener('click', () =>
+          setInteractionMode(interactionMode === 'orbit' ? 'magnet' : 'orbit'),
+        )
+        audioBtn.addEventListener('click', () => audio.toggle())
+        pauseBtn.addEventListener('click', togglePause)
+        resetBtn.addEventListener('click', resetView)
+        fullBtn.hidden = !document.fullscreenEnabled
+        fullBtn.addEventListener('click', () => {
+          if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {})
+          else document.exitFullscreen?.().catch(() => {})
+        })
+
+        document.addEventListener('fullscreenchange', () => {
+          const isFull = !!document.fullscreenElement
+          fullBtn.querySelector('.ic-enter').toggleAttribute('hidden', isFull)
+          fullBtn.querySelector('.ic-exit').toggleAttribute('hidden', !isFull)
+          fullBtn.setAttribute('aria-label', isFull ? 'Exit fullscreen' : 'Enter fullscreen')
+        })
+
+        presetBtns.forEach((btn) => {
+          btn.addEventListener('click', () => selectPreset(Number(btn.dataset.preset)))
+        })
+
+        resBtn.addEventListener('click', (e) => {
+          e.stopPropagation()
+          const open = optionsMenu.hidden
+          optionsMenu.hidden = !open
+          resBtn.setAttribute('aria-expanded', String(open))
+        })
+
+        $$('#options button').forEach((btn) => {
+          btn.addEventListener('click', () => setQuality(btn.dataset.mode))
+        })
+
+        document.addEventListener('click', (e) => {
+          if (!optionsMenu.hidden && !e.target.closest('.quality')) {
+            optionsMenu.hidden = true
+            resBtn.setAttribute('aria-expanded', 'false')
+          }
+        })
+
+        window.addEventListener('keydown', (e) => {
+          if (e.metaKey || e.ctrlKey || e.altKey) return
+          const key = e.key.toLowerCase()
+          if (key === 'escape') {
+            if (hudEl.inert) toggleUI()
+            else if (!optionsMenu.hidden) resBtn.click()
+            return
+          }
+          if (key === ' ' && e.target.matches('button')) return
+          if (e.repeat && ['a', 'h', 'm', 'f', 'o', ' '].includes(key)) return
+          if (key === 'a' || key === 'r' || key === 'm') dirty = true
+          if (key === '1') selectPreset(0)
+          else if (key === '2') selectPreset(1)
+          else if (key === '3') selectPreset(2)
+          else if (key === 'm') setInteractionMode(interactionMode === 'orbit' ? 'magnet' : 'orbit')
+          else if (key === ' ') {
+            e.preventDefault()
+            togglePause()
+          } else if (key === 'r') resetView()
+          else if (key === 'a') audio.toggle()
+          else if (key === 'o') cam.autoOrbit = !cam.autoOrbit
+          else if (key === 'f') fullBtn.click()
+          else if (key === 'h') toggleUI()
+          else if (e.key === 'ArrowLeft') {
+            cam.targetYaw -= 0.14
+            cam.autoOrbit = false
+          } else if (e.key === 'ArrowRight') {
+            cam.targetYaw += 0.14
+            cam.autoOrbit = false
+          } else if (e.key === 'ArrowUp') {
+            cam.targetPitch = clamp(cam.targetPitch + 0.09, 0.04, 1.46)
+            cam.autoOrbit = false
+          } else if (e.key === 'ArrowDown') {
+            cam.targetPitch = clamp(cam.targetPitch - 0.09, 0.04, 1.46)
+            cam.autoOrbit = false
+          } else if (e.key === '+' || e.key === '=') cam.targetDist = clamp(cam.targetDist * 0.9, 2.73, 7.8)
+          else if (e.key === '-' || e.key === '_') cam.targetDist = clamp(cam.targetDist * 1.1, 2.73, 7.8)
+        })
+
+        window.addEventListener('resize', () => {
+          resizeRenderTargets()
+        })
+
+        // Initialize quality UI & FBOs
+        setQuality(currentQuality)
+        updatePauseUI()
+        canvas.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault()
+          statusEl.hidden = false
+          statusEl.textContent = 'Restoring magnetic field…'
+        })
+        canvas.addEventListener('webglcontextrestored', () => location.reload())
+
+        let lastNow = performance.now()
+        let lastFrame = ''
+
+        function renderFrame(now) {
+          requestAnimationFrame(renderFrame)
+          if (document.hidden || gl.isContextLost()) return
+          const dt = Math.min(0.085, Math.max(0.001, (now - lastNow) * 0.001))
+          lastNow = now
+
+          if (!paused) {
+            simTime += dt
+            if (cam.autoOrbit && pointers.size === 0) {
+              cam.targetYaw += dt * 0.104
+            }
+          }
+
+          // Gentle orbital magnetic attractor motion when idle
+          if (!paused && !magnet.pointerActive && pointers.size === 0 && magnet.shock < 0.05) {
+            const orbAngle = simTime * 0.55
+            magnet.targetWorldPos = [
+              Math.cos(orbAngle) * 0.85,
+              1.28 + 0.24 * Math.sin(simTime * 0.9),
+              Math.sin(orbAngle) * 0.85,
+            ]
+          }
+
+          // Smooth spring damping
+          const camK = reduceMotion ? 1 : 1 - Math.exp(-dt * 13.0)
+          cam.yaw += (cam.targetYaw - cam.yaw) * camK
+          cam.pitch += (cam.targetPitch - cam.pitch) * camK
+          cam.dist += (cam.targetDist - cam.dist) * camK
+
+          const magK = reduceMotion ? 1 : 1 - Math.exp(-dt * 13.5)
+          lerpVec3(magnet.worldPos, magnet.targetWorldPos, magK)
+          magnet.power += (magnet.targetPower - magnet.power) * magK
+          magnet.shock = Math.max(0, magnet.shock - dt * 1.06)
+
+          // Smooth preset interpolation
+          const pTarget = PRESETS[presetIndex]
+          const pk = reduceMotion ? 1 : 1 - Math.exp(-dt * 5.2)
+          lerpVec3(curPreset.baseMetal, pTarget.baseMetal, pk)
+          lerpVec3(curPreset.rimWarm, pTarget.rimWarm, pk)
+          lerpVec3(curPreset.rimCool, pTarget.rimCool, pk)
+          lerpVec3(curPreset.ringColor, pTarget.ringColor, pk)
+          lerpVec3(curPreset.bgTint, pTarget.bgTint, pk)
+          curPreset.filmThickness = mix(curPreset.filmThickness, pTarget.filmThickness, pk)
+          curPreset.filmStrength = mix(curPreset.filmStrength, pTarget.filmStrength, pk)
+          curPreset.spikeAmp = mix(curPreset.spikeAmp, pTarget.spikeAmp, pk)
+          curPreset.pulseSpeed = mix(curPreset.pulseSpeed, pTarget.pulseSpeed, pk)
+          curPreset.bloomStrength = mix(curPreset.bloomStrength, pTarget.bloomStrength, pk)
+          curPreset.exposure = mix(curPreset.exposure, pTarget.exposure, pk)
+          curPreset.droneFreq = mix(curPreset.droneFreq, pTarget.droneFreq, pk)
+
+          if (paused) {
+            const id = [
+              simTime,
+              cam.yaw,
+              cam.pitch,
+              cam.dist,
+              magnet.power,
+              ...magnet.worldPos,
+              magnet.shock,
+              curPreset.filmThickness,
+            ]
+              .map((v) => v.toFixed(5))
+              .join()
+            if (id === lastFrame && !dirty) return
+            lastFrame = id
+          }
+          dirty = false
+          audio.update()
+          drawScene()
+          statusEl.hidden = true
+        }
+        function drawScene() {
+          const basis = getCameraBasis()
+          const encFlag = useFloatBuffer ? 0.0 : 1.0
+
+          function bind(prog) {
+            gl.useProgram(prog.program)
+            const u = prog.u
+            if (u.uRes) gl.uniform2f(u.uRes, renderW, renderH)
+            gl.uniform1f(u.uTime, simTime)
+            gl.uniform1f(u.uPulseShock, magnet.shock)
+            gl.uniform3fv(u.uCamPos, basis.pos)
+            gl.uniform3fv(u.uCamFwd, basis.fwd)
+            gl.uniform3fv(u.uCamRight, basis.right)
+            gl.uniform3fv(u.uCamUp, basis.up)
+            gl.uniform2fv(u.uLens, basis.lens)
+            gl.uniform3fv(u.uMagnetPos, magnet.worldPos)
+            gl.uniform1f(u.uMagnetPower, magnet.power)
+            if (u.uSpikeAmp) gl.uniform1f(u.uSpikeAmp, curPreset.spikeAmp)
+            if (u.uPulseSpeed) gl.uniform1f(u.uPulseSpeed, curPreset.pulseSpeed)
+          }
+          function bindLighting(prog) {
+            bind(prog)
+            const u = prog.u
+            gl.uniform1f(u.uUseEncodedHDR, encFlag)
+            gl.uniform1f(u.uFilmThickness, curPreset.filmThickness)
+            gl.uniform1f(u.uFilmStrength, curPreset.filmStrength)
+            if (u.uBaseMetal) gl.uniform3fv(u.uBaseMetal, curPreset.baseMetal)
+            gl.uniform3fv(u.uRimWarm, curPreset.rimWarm)
+            gl.uniform3fv(u.uRimCool, curPreset.rimCool)
+            gl.uniform3fv(u.uRingColor, curPreset.ringColor)
+            gl.uniform3fv(u.uBgTint, curPreset.bgTint)
+            gl.activeTexture(gl.TEXTURE1)
+            gl.bindTexture(gl.TEXTURE_2D, depth)
+            gl.uniform1i(u.uDepth, 1)
+          }
+
+          gl.viewport(0, 0, renderW, renderH)
+          gl.bindFramebuffer(gl.FRAMEBUFFER, model.fbo)
+          gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+          gl.enable(gl.DEPTH_TEST)
+          gl.bindVertexArray(crownVAO)
+          bind(progFluid)
+          gl.uniform1i(progFluid.u.mirror, 0)
+          gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0)
+          if (cam.pitch < 1.07) {
+            gl.uniform1i(progFluid.u.mirror, 1)
+            gl.drawElements(gl.TRIANGLES, indexCount, gl.UNSIGNED_INT, 0)
+          }
+          gl.bindVertexArray(emptyVao)
+          gl.disable(gl.DEPTH_TEST)
+
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fboScene.fbo)
+          bindLighting(progScene)
+          gl.activeTexture(gl.TEXTURE0)
+          gl.bindTexture(gl.TEXTURE_2D, model.tex)
+          gl.uniform1i(progScene.u.uNormal, 0)
+          gl.uniform1i(progScene.u.uLow, lastLow)
+          gl.drawArrays(gl.TRIANGLES, 0, 3)
+          bindLighting(progBeads)
+          gl.enable(gl.BLEND)
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+          gl.drawArrays(gl.POINTS, 0, lastLow ? 95 : 380)
+          gl.disable(gl.BLEND)
+
+          // Pass 2: Bright Extract
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fboBright.fbo)
+          gl.viewport(0, 0, fboBright.w, fboBright.h)
+          gl.useProgram(progBright.program)
+          gl.activeTexture(gl.TEXTURE0)
+          gl.bindTexture(gl.TEXTURE_2D, fboScene.tex)
+          gl.uniform1i(progBright.u.uScene, 0)
+          gl.uniform1f(progBright.u.uUseEncodedHDR, encFlag)
+          gl.drawArrays(gl.TRIANGLES, 0, 3)
+
+          // Pass 3 & 4: Separable Bloom Blur (2 iterations)
+          gl.useProgram(progBlur.program)
+          gl.uniform1f(progBlur.u.uUseEncodedHDR, encFlag)
+          gl.uniform1i(progBlur.u.uTex, 0)
+
+          let srcTex = fboBright.tex
+          for (let i = 0; i < 2; i++) {
+            const spread = 1.0 + i * 0.9
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fboBlurA.fbo)
+            gl.bindTexture(gl.TEXTURE_2D, srcTex)
+            gl.uniform2f(progBlur.u.uStep, spread / fboBlurA.w, 0.0)
+            gl.drawArrays(gl.TRIANGLES, 0, 3)
+
+            gl.bindFramebuffer(gl.FRAMEBUFFER, fboBlurB.fbo)
+            gl.bindTexture(gl.TEXTURE_2D, fboBlurA.tex)
+            gl.uniform2f(progBlur.u.uStep, 0.0, spread / fboBlurB.h)
+            gl.drawArrays(gl.TRIANGLES, 0, 3)
+            srcTex = fboBlurB.tex
+          }
+
+          // Pass 5: Composite + ACES + Gamma + Dither
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+          gl.viewport(0, 0, renderW, renderH)
+          gl.useProgram(progComp.program)
+          gl.activeTexture(gl.TEXTURE0)
+          gl.bindTexture(gl.TEXTURE_2D, fboScene.tex)
+          gl.uniform1i(progComp.u.uScene, 0)
+          gl.activeTexture(gl.TEXTURE1)
+          gl.bindTexture(gl.TEXTURE_2D, fboBlurB.tex)
+          gl.uniform1i(progComp.u.uBloom, 1)
+          gl.uniform1f(progComp.u.uBloomStrength, curPreset.bloomStrength)
+          gl.uniform1f(progComp.u.uExposure, curPreset.exposure)
+          gl.uniform1f(progComp.u.uUseEncodedHDR, encFlag)
+          gl.drawArrays(gl.TRIANGLES, 0, 3)
+        }
+
+        requestAnimationFrame(renderFrame)
+      })()
+    </script>
+  </body>
+</html>

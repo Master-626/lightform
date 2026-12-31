@@ -1,10 +1,10 @@
-[![Lightform — 31 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
+[![Lightform — 34 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
 
 # Lightform
 
 **Live demo:** https://master-626.github.io/lightform/
 
-Orbit a spinning black hole, fly past a golden-hour summit or stir a cloud of glowing plankton. **Lightform** is an open-source exhibition of twenty-eight interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
+Orbit a spinning black hole, fly past a golden-hour summit or stir a cloud of glowing plankton. **Lightform** is an open-source exhibition of thirty-four interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
 
 [Contact sheet](docs/contact-sheet.jpg) · [32-second reel of the original collection](docs/reel.mp4) · [Design references](REFERENCES.md)
 
@@ -20,30 +20,27 @@ Open [the exhibition](http://127.0.0.1:8000/) or jump straight to [Alpenglow](ht
 
 ## Gallery
 
-Select a picture for its short clip or a title for the standalone demo folder. Each folder has its own `index.html`. In the exhibition, the **Copy link** button gives you the address of the live work.
+Select a title to open the folder containing its standalone `index.html`. In the live gallery, hover over a poster or focus it to play a short clip. Use **Copy link** to share a work.
 
 | **[01 · Alpenglow](works/alpenglow/)** | **[02 · Kerr Umbra](works/blackhole-lensing/)** | **[03 · Abyss](works/bioluminescent-abyss/)** | **[04 · Stormglass](works/volumetric-storm/)** |
 | :---: | :---: | :---: | :---: |
 | ![Golden-hour mountains](works/alpenglow/previews/poster.webp) | ![Spinning black hole](works/blackhole-lensing/previews/poster.webp) | ![Bioluminescent deep sea](works/bioluminescent-abyss/previews/poster.webp) | ![Volumetric thunderstorm](works/volumetric-storm/previews/poster.webp) |
 | **[05 · Aetherfall](works/destructible-citadel/)** | **[06 · Neon Rain](works/cyber-rain-alley/)** | **[07 · Caldera](works/volcanic-caldera/)** | **[08 · Pelagia](works/coral-reef-ecosystem/)** |
-| :---: | :---: | :---: | :---: |
 | ![Destructible citadel](works/destructible-citadel/previews/poster.webp) | ![Rain-soaked neon alley](works/cyber-rain-alley/previews/poster.webp) | ![Volcano and lava flow](works/volcanic-caldera/previews/poster.webp) | ![Coral reef ecosystem](works/coral-reef-ecosystem/previews/poster.webp) |
 | **[09 · Neon Fluid Arena](works/neon-fluid-arena/)** | **[10 · Still North](works/aurora-snow/)** | **[11 · Velum](works/cloth-softbody/)** | **[12 · Strata](works/clouds-flythrough/)** |
-| :---: | :---: | :---: | :---: |
 | ![Fluid arena game](works/neon-fluid-arena/previews/poster.webp) | ![Aurora & snow](works/aurora-snow/previews/poster.webp) | ![Cloth simulation](works/cloth-softbody/previews/poster.webp) | ![Volumetric clouds](works/clouds-flythrough/previews/poster.webp) |
 | **[13 · Amemachi](works/dusk-city/)** | **[14 · Caustica](works/glass-caustics/)** | **[15 · Pelagic](works/ocean/)** | **[16 · Event Horizon](works/cosmos/)** |
-| :---: | :---: | :---: | :---: |
 | ![Procedural city](works/dusk-city/previews/poster.webp) | ![Spectral glass](works/glass-caustics/previews/poster.webp) | ![Ocean simulation](works/ocean/previews/poster.webp) | ![Gravitational lensing](works/cosmos/previews/poster.webp) |
 | **[17 · Inkfall](works/ink-fluid/)** | **[18 · Phosphor](works/crystal-cave/)** | **[19 · Forma](works/particle-sculpture/)** | **[20 · Cinder](works/fire-smoke/)** |
-| :---: | :---: | :---: | :---: |
 | ![Fluid painting](works/ink-fluid/previews/poster.webp) | ![Luminous caverns](works/crystal-cave/previews/poster.webp) | ![Particle sculpture](works/particle-sculpture/previews/poster.webp) | ![Fire & smoke](works/fire-smoke/previews/poster.webp) |
 | **[21 · Emberveil](works/painterly-25d/)** | **[22 · Orbital](works/planet-atmosphere/)** | **[23 · Beacon Bay](works/diorama/)** | **[24 · Umbra](works/fractal-canyon/)** |
-| :---: | :---: | :---: | :---: |
 | ![2.5D platformer](works/painterly-25d/previews/poster.webp) | ![Planetary atmospheres](works/planet-atmosphere/previews/poster.webp) | ![Miniature diorama](works/diorama/previews/poster.webp) | ![Fractal canyon](works/fractal-canyon/previews/poster.webp) |
 | **[25 · Solar Drift](works/game/)** | **[26 · Polaris](works/aurora-glacier-fjord/)** | **[27 · Bamboo Veil](works/ancient-bamboo-mist/)** | **[28 · Helion](works/dyson-ring-megastructure/)** |
-| **[29 · Steady Hands](works/rage-tower-duel/)** | **[30 · Glass Bridge](works/rage-glass-bridge/)** | **[31 · Sky Island](works/rage-slingshot-island/)** | |
-| :---: | :---: | :---: | :---: |
 | ![Hover racing](works/game/previews/poster.webp) | ![Aurora over an Arctic fjord](works/aurora-glacier-fjord/previews/poster.webp) | ![Misty bamboo valley](works/ancient-bamboo-mist/previews/poster.webp) | ![Orbital Dyson ring](works/dyson-ring-megastructure/previews/poster.webp) |
+| **[29 · Steady Hands](works/rage-tower-duel/)** | **[30 · Glass Bridge](works/rage-glass-bridge/)** | **[31 · Sky Island](works/rage-slingshot-island/)** | **[32 · Caustic Cathedral](works/caustic-cathedral/)** |
+| ![Precision stacking duel](works/rage-tower-duel/previews/poster.webp) | ![Glass bridge crossing](works/rage-glass-bridge/previews/poster.webp) | ![Floating island duel](works/rage-slingshot-island/previews/poster.webp) | ![Sunlight through a submerged rose window](works/caustic-cathedral/previews/poster.webp) |
+| **[33 · Subsurface Imperial Jade](works/subsurface-jade/)** | **[34 · Ferrofluid Crown](works/ferrofluid-crown/)** | | |
+| ![Carved jade dragon and lotus](works/subsurface-jade/previews/poster.webp) | ![Magnetic ferrofluid crown](works/ferrofluid-crown/previews/poster.webp) | | |
 
 The canyon flight keeps its original title *Umbra*. The newer spinning black hole is listed as **Kerr Umbra**, and the earlier black-hole simulator is listed by its first preset, **Event Horizon**.
 
@@ -62,7 +59,8 @@ The canyon flight keeps its original title *Umbra*. The newer spinning black hol
 | Terrain and atmosphere | [Eroded mountain relief](works/alpenglow/terrain.js), [storm volumes](works/volumetric-storm/src/sky.js), [lava crust](works/volcanic-caldera/js/scene.js) |
 | Relativity and deep water | [Black-hole lensing](works/blackhole-lensing/shaders/lens.glsl), [abyss lighting](works/bioluminescent-abyss/js/water.js), [reef flocking](works/coral-reef-ecosystem/src/fish.js) |
 | Ray integration and volume scattering | [Bent light paths](works/cosmos/optics.js), [cloud illumination](works/clouds-flythrough/shaders/trace.glsl), [planetary atmospheres](works/planet-atmosphere/shaders/orbit.frag) |
-| Light transport | [Glass and dispersion](works/glass-caustics/shaders/trace.frag), [reflected water](works/ocean/shaders/water.glsl) |
+| Light transport | [Glass and dispersion](works/glass-caustics/shaders/trace.frag), [reflected water](works/ocean/shaders/water.glsl), [underwater caustics](works/caustic-cathedral/index.html) |
+| Materials | [Jade scattering](works/subsurface-jade/index.html), [ferrofluid reflections](works/ferrofluid-crown/index.html) |
 | Simulation | [Cloth constraints](works/cloth-softbody/src/physics.js), [fluid advection](works/ink-fluid/js/fluid.js), [spectral waves](works/ocean/shaders/fft.glsl) |
 | Procedural worlds | [Canyon distance fields](works/fractal-canyon/shaders/world.glsl), [city generation](works/dusk-city/src/city.js), [miniature architecture](works/diorama/src/architecture.js) |
 | Animation and play | [GPU particles](works/particle-sculpture/js/renderer.js), [layered landscapes](works/painterly-25d/js/landscape.js), [race camera](works/game/src/camera.js) |
