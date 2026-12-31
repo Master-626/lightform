@@ -36,6 +36,7 @@ function check(from, target) {
 if (slugs.size !== 35 || works.length !== slugs.size) failures.add('Expected 35 unique work slugs')
 for (const slug of featured) check('index.html', '#work/' + slug)
 for (const w of works) {
+  if (w.portrait && !w.stills.includes(w.portrait)) failures.add(w.slug + ' has no matching portrait still')
   for (const target of [
     link(w),
     demo(w),

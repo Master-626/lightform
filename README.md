@@ -20,6 +20,8 @@ Open [the exhibition](http://127.0.0.1:8000/) or jump straight to [Alpenglow](ht
 
 You can also play [Anvil Spark Forge · 一锤定音](http://127.0.0.1:8000/#work/anvil-forge) offline by opening [its standalone HTML file](works/anvil-forge/index.html). Hold your phone upright and tap when the white diamond reaches the center of the gold frame. Tap again after the blade shatters to retry. On a keyboard, use Space, Enter or ↓ to play and M to toggle sound.
 
+Play [Neon Core Pin · 钉爆霓虹球](http://127.0.0.1:8000/#work/neon-core-pin) in the gallery or open its [standalone HTML file](works/neon-core-pin/index.html) directly while offline. Tap or press Space to fire. Land twelve pins to break the first crystal. Wait for a gap when the launcher turns red.
+
 ## Gallery
 
 Select a title to open the folder containing its standalone `index.html`. In the live gallery, hover over a poster or focus it to play a short clip. Use **Copy link** to share a work.
@@ -41,8 +43,8 @@ Select a title to open the folder containing its standalone `index.html`. In the
 | ![Hover racing](works/game/previews/poster.webp) | ![Aurora over an Arctic fjord](works/aurora-glacier-fjord/previews/poster.webp) | ![Misty bamboo valley](works/ancient-bamboo-mist/previews/poster.webp) | ![Orbital Dyson ring](works/dyson-ring-megastructure/previews/poster.webp) |
 | **[29 · Steady Hands](works/rage-tower-duel/)** | **[30 · Glass Bridge](works/rage-glass-bridge/)** | **[31 · Sky Island](works/rage-slingshot-island/)** | **[32 · Caustic Cathedral](works/caustic-cathedral/)** |
 | ![Precision stacking duel](works/rage-tower-duel/previews/poster.webp) | ![Glass bridge crossing](works/rage-glass-bridge/previews/poster.webp) | ![Floating island duel](works/rage-slingshot-island/previews/poster.webp) | ![Sunlight through a submerged rose window](works/caustic-cathedral/previews/poster.webp) |
-| **[33 · Subsurface Imperial Jade](works/subsurface-jade/)** | **[34 · Ferrofluid Crown](works/ferrofluid-crown/)** | **[35 · Anvil Spark Forge · 一锤定音](works/anvil-forge/)** | |
-| ![Carved jade dragon and lotus](works/subsurface-jade/previews/poster.webp) | ![Magnetic ferrofluid crown](works/ferrofluid-crown/previews/poster.webp) | ![A hammer poised over glowing steel](works/anvil-forge/previews/poster.webp) | |
+| **[33 · Subsurface Imperial Jade](works/subsurface-jade/)** | **[34 · Ferrofluid Crown](works/ferrofluid-crown/)** | **[35 · Anvil Spark Forge · 一锤定音](works/anvil-forge/)** | **[36 · Neon Core Pin](works/neon-core-pin/)** |
+| ![Carved jade dragon and lotus](works/subsurface-jade/previews/poster.webp) | ![Magnetic ferrofluid crown](works/ferrofluid-crown/previews/poster.webp) | ![A hammer poised over glowing steel](works/anvil-forge/previews/poster.webp) | ![Glowing pins around a spinning crystal](works/neon-core-pin/previews/poster.webp) |
 
 The canyon flight keeps its original title *Umbra*. The newer spinning black hole is listed as **Kerr Umbra**, and the earlier black-hole simulator is listed by its first preset, **Event Horizon**.
 
@@ -77,7 +79,7 @@ The canyon flight keeps its original title *Umbra*. The newer spinning black hol
 
 ## Maintaining the collection
 
-[The catalog](catalog.mjs) holds the display order, slugs, captions, controls and image keys. Each demo lives in `works/<slug>/`. Its first listed still supplies the gallery poster. A single iframe hosts the active work and is removed on exit.
+[The catalog](catalog.mjs) holds the display order, slugs, captions, controls and image keys. Each demo lives in `works/<slug>/`. Its first listed still supplies the gallery poster. Set `portrait` to a vertical still key to use a 9:16 player with that image while the game loads. A single iframe hosts the active work and is removed on exit.
 
 These optional tools use Node.js 20 or newer. The HTTP check expects the local server to be running. The media script also needs FFmpeg with libx264, libwebp, drawtext and WOFF2 font support.
 

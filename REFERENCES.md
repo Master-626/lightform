@@ -43,3 +43,12 @@ These open-source games on GitHub informed the gallery presentation and play che
 | [FORGE](https://github.com/l0gesXX/forge-2d-blacksmith/blob/main/index.html#L136-L150) | A hammer strike changes a section of the blade and emits sparks at the impact point. | Frame the hammer, steel and sparks together in the wide preview so the action reads at thumbnail size. |
 | [Bloom Loop](https://github.com/mtcs9918/bloom-loop/blob/main/src/engine.js#L162-L183) | The distance from a moving comet to its target determines whether a tap earns a perfect hit. | Explain the white diamond and the center of the gold frame in the control guide. Check centered hits and misses separately. |
 | [Stack Tower](https://github.com/mashukui/web-games/blob/main/stack-tower/index.html#L280-L357) | A single HTML file handles pointer and keyboard input and rewards precise alignment with a combo. | Keep direct offline play and test both input paths in the embedded game. |
+
+## Neon Core Pin · 钉爆霓虹球
+
+Two MIT-licensed browser games informed the integration checks for [Neon Core Pin](works/neon-core-pin/). The game, artwork and sound effects come from the supplied standalone HTML file. No code or assets were imported from either reference.
+
+| GitHub project | What to check in Lightform |
+| --- | --- |
+| [Core Ball Webgame](https://github.com/Hanazar-Games/Core-Ball-Webgame) | Its [canvas input handlers](https://github.com/Hanazar-Games/Core-Ball-Webgame/blob/main/src/app.js) support pointer and keyboard play. Make the game canvas reachable by Tab inside the gallery frame and check that Space fires a pin without scrolling the page. |
+| [Needles](https://github.com/Icatme/needles) | Its [collision rules](https://github.com/Icatme/needles/blob/main/js/core/AngularCollisionRules.js) use chord distance to measure clearance from pins and obstacles. Check both a pin collision and the second crystal’s red spikes. Neon Core Pin also checks the moving tip as it crosses the ring. |

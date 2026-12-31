@@ -1,0 +1,1766 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070720" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23070720'/%3E%3Ccircle cx='16' cy='12' r='8' stroke='%2348faff' stroke-width='4' fill='none'/%3E%3Cpath d='M16 15v12' stroke='%23ff4ecb' stroke-width='3'/%3E%3Ccircle cx='16' cy='26' r='4' fill='%23ff4ecb'/%3E%3C/svg%3E" />
+  <title>钉爆霓虹球 · Neon Core Pin</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none;
+      user-select: none; -webkit-user-select: none;
+    }
+    body {
+      display: grid; place-items: center; color: #f5faff;
+      background: radial-gradient(ellipse, #181549, #050515 75%);
+      font: 700 16px/1.2 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; touch-action: none; }
+    button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    svg { display: block; }
+    #stage {
+      --top: env(safe-area-inset-top, 0px);
+      --bottom: env(safe-area-inset-bottom, 0px);
+      --accent: #42faff; --pink: #ff62bd;
+      --numeric: "Arial Black", Arial, Helvetica, sans-serif;
+      position: relative; overflow: hidden; isolation: isolate;
+      width: 100%; height: 100%; background: #070720;
+      padding: var(--top) 0 var(--bottom);
+    }
+    @media (min-width: 521px) and (min-aspect-ratio: 3/4) {
+      #stage { width: min(100vw, max(420px, 56.25vh)); box-shadow: 0 0 90px #452aff30; }
+    }
+    #game-canvas, #gameover-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #game-canvas { display: block; touch-action: none; outline: none; }
+    @media (pointer: fine) {
+      #game-canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    }
+    #hud, #headline, #foot { position: absolute; width: 100%; text-align: center; pointer-events: none; }
+    #hud {
+      top: calc(var(--top) + clamp(8px, 2.3vh, 32px)); padding: 0 5%;
+      display: flex; justify-content: space-between; align-items: center;
+      height: clamp(38px, 5.2vh, 50px);
+    }
+    #best-badge {
+      display: flex; align-items: center; gap: .37em;
+      font: 900 clamp(17px, 2.5vh, 24px)/1 var(--numeric);
+      color: #ffe591; text-shadow: 0 0 10px #ffb70055;
+    }
+    .cup { color: #ffda59; width: 1.04em; filter: drop-shadow(0 0 5px #ff940066); }
+    #best-val { transform: skewX(-8deg); }
+    #core-pill {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      display: flex; justify-content: center; align-items: center; gap: .42em;
+      font-size: clamp(13px, 1.85vh, 18px); font-weight: 900;
+      color: #c5d9ff; white-space: nowrap;
+    }
+    #core-pill b {
+      font: 900 1.44em/1 var(--numeric); transform: skewX(-9deg); color: white;
+      text-shadow: 0 0 12px #74cfff99;
+    }
+    #core-pill::before, #core-pill::after, .tap-word::before, .tap-word::after {
+      content: ""; width: 1.1em; height: .78em; margin: 0 .13em; transform: skewX(-23deg);
+      background: linear-gradient(90deg, #42faff33 21%, transparent 21% 38%, #42faff88 38% 59%, transparent 59% 76%, #42faff 76%);
+    }
+    #core-pill::after, .tap-word::after {
+      background: linear-gradient(90deg, #ff67d4 22%, transparent 22% 39%, #ff67d488 39% 60%, transparent 60% 77%, #ff67d433 77%);
+    }
+    #mute-btn {
+      border: 1px solid #abb6ff55; border-radius: 50%; background: #141947bd;
+      display: grid; place-items: center; width: clamp(36px, 4.9vh, 48px); aspect-ratio: 1;
+      box-shadow: inset 0 0 12px #716aff35; pointer-events: auto;
+    }
+    #mute-btn svg { width: 55%; }
+    #mute-btn:active { transform: scale(.92); }
+    [aria-pressed=true] #icon-sound-on, [aria-pressed=false] #icon-sound-off { display: none; }
+    #headline { top: var(--headline); transform: translateY(-50%); }
+    #title-whisper { margin: auto; width: var(--logo); line-height: 1; }
+    #title-whisper svg { width: 100%; filter: drop-shadow(0 0 10px #6862ff95); }
+    .subtitle {
+      display: flex; align-items: center; justify-content: center; gap: 1em;
+      margin: -1.56em auto 0; text-indent: .38em; letter-spacing: .38em; color: #c7dcff;
+      font: italic 900 calc(.034 * var(--logo))/1.2 var(--numeric);
+      text-shadow: 0 0 10px #6687ff;
+    }
+    .subtitle::before, .subtitle::after {
+      height: 2px; width: 16%; content: ""; transform: skewX(-25deg);
+      background: linear-gradient(90deg,transparent,#60f7ff);
+    }
+    .subtitle::after { background: linear-gradient(90deg,#ff5bcb,transparent); }
+    #run-score, #charge, .running #title-whisper, .running #tap-cue,
+    .finished #hud, .finished #headline, .finished #foot { display: none; }
+    .running #run-score, .running #charge { display: block; }
+    .score-row { position: relative; width: max-content; margin: auto; font: 900 clamp(32px,7.35vh,78px)/1 var(--numeric); }
+    #score-val, #go-score {
+      display: block; font-weight: 900; transform: skewX(-9deg); letter-spacing: -.045em;
+      background: linear-gradient(#fff 35%,#a2ffff 75%,#2bdcff); color: transparent;
+      background-clip: text; -webkit-background-clip: text; padding: 0 .12em 0 .06em;
+      filter: drop-shadow(0 3px #1653aa) drop-shadow(0 0 13px #0096ff80);
+      -webkit-text-stroke: .02em;
+    }
+    #score-gain {
+      position: absolute; bottom: .2em; left: 102%; font-size: .4em;
+      color: #ffe976; text-shadow: 0 0 10px #ff76008c;
+      opacity: 0; transform: skewX(-10deg);
+    }
+    #combo-label {
+      margin-top: .32em; min-height: 1.3em; font-size: clamp(14px, 2.35vh, 26px); letter-spacing: .1em;
+      font-weight: 900; line-height: 1.3; color: #ff8fda; text-shadow: 0 0 9px #ff149ebf;
+      transform: skewX(-10deg);
+    }
+    #combo-label.gold { color: #ffe47a; text-shadow: 0 0 12px #ff9100; }
+    #foot { top: var(--foot); transform: translateY(-50%); }
+    .tap-word {
+      display: flex; align-items: center; justify-content: center; gap: .38em; letter-spacing: .12em;
+      font-size: clamp(17px, 2.8vh, 30px); font-weight: 900; transform: skewX(-7deg);
+      text-shadow: 0 0 8px #26b5ffca, 0 2px 0 #1657c5;
+    }
+    .tap-word svg { width: 1.12em; color: #71feff; animation: tap 1.4s ease-in-out infinite; }
+    .tap-word::before, .tap-word::after { height: .52em; margin-inline: .35em; opacity: .95; }
+    @keyframes tap { 50% { transform: translateY(-3px) rotate(-9deg); } }
+    .hint, #progress { margin-top: .55em; font-size: clamp(12px, 1.66vh, 17px); color: #acbde2; letter-spacing: .1em; }
+    #segments { display: flex; justify-content: center; gap: 4px; transform: skewX(-20deg); }
+    #segments i { width: min(3.7vw, 1.92vh, 20px); height: clamp(6px, 1.1vh, 10px); background: #38376a; }
+    #segments i.on { background: var(--accent); box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 65%, transparent); }
+    #progress { margin-top: .7em; font-weight: 800; color: #d6e8ff; }
+
+    /* Short cards keep the launcher lane and the contact point unobstructed. */
+    @media (max-height: 550px) {
+      #hud { top: calc(var(--top) + 4px); padding: 0 4%; height: 34px; }
+      #mute-btn { width: 32px; }
+      #best-badge { font-size: 15px; }
+      #core-pill { font-size: 12px; }
+      #core-pill::before, #core-pill::after { height: .6em; }
+      .subtitle, .hint { display: none; }
+      .tap-word { font-size: 15px; }
+      #segments { gap: 3px; }
+      #segments i { width: 9px; height: 5px; }
+      #progress { font-size: 11px; margin-top: 3px; }
+      #run-score { position: relative; }
+      #combo-label { position: absolute; left: 69%; top: 50%; transform: translateY(-50%) skewX(-8deg); margin: 0; font-size: 13px; }
+      #score-gain { left: auto; right: 110%; font-size: 15px; }
+      .score-row { font-size: 29px; }
+    }
+    @media (max-height: 370px) {
+      #core-pill, #progress, #combo-label { display: none; }
+      #hud { top: var(--top); }
+      #mute-btn { width: 28px; }
+      #best-badge { font-size: 13px; }
+      #score-gain { font-size: 13px; }
+      .score-row { font-size: 22px; }
+      .tap-word { font-size: 12px; }
+    }
+
+    /* Results enter with the retry hit target already at its final position. */
+    #gameover-overlay {
+      display: none; align-items: center; justify-content: center;
+      padding: var(--top) 0 var(--bottom);
+      background: linear-gradient(180deg, #05041a52, #08052165 55%, #04052248);
+    }
+    #gameover-overlay.visible { display: flex; animation: arrive .11s ease-out; }
+    @keyframes arrive { from { opacity: .3; } }
+    .go-card {
+      --cut: polygon(0 20px,20px 0,calc(50% - 35px) 0,calc(50% - 27px) 6px,calc(50% + 27px) 6px,calc(50% + 35px) 0,calc(100% - 20px) 0,100% 20px,100% calc(100% - 20px),calc(100% - 20px) 100%,20px 100%,0 calc(100% - 20px));
+      position: relative; width: min(82%, 337px); text-align: center;
+      filter: drop-shadow(0 16px 25px #03021ac9) drop-shadow(0 -4px 18px #ff28b63a);
+      margin-top: min(6vh, 44px);
+    }
+    .panel {
+      padding: 2.8em 1.45em 1.6em; font-size: clamp(13px, 2vh, 17px);
+    }
+    .panel::before, .panel::after {
+      content: ""; position: absolute; inset: 0; clip-path: var(--cut); z-index: -2;
+      background: linear-gradient(150deg,#ffd4ef,#ff41ac 17%,#6737c0 48%,#3458cc 72%,#67faff);
+    }
+    .panel::after {
+      inset: 2px; z-index: -1;
+      background: radial-gradient(ellipse at 50% -10%, #a2247985, transparent 50%),
+                  linear-gradient(#251347,#100e32 44%,#0b0e2d 78%,#132051);
+    }
+    .result-mark { position: absolute; width: 8.8em; left: 50%; top: 0; transform: translate(-50%,-54%); filter: drop-shadow(0 0 12px #ff3183a3); }
+    .panel h2 {
+      font-size: 2em; line-height: 1.2; transform: skewX(-9deg); letter-spacing: .09em; text-indent: .85em;
+      text-shadow: 0 3px 0 #ab145f, 0 0 18px #ff32888c;
+    }
+    #result-tip { color: #ffbddd; font-size: .83em; letter-spacing: .08em; margin: .75em 0 1.1em; }
+    .result-value { display: flex; flex-direction: column; align-items: center; gap: .36em; }
+    #go-score { font-size: 3.9em; line-height: 1.04; font-family: var(--numeric); }
+    #go-tag { font-size: .82em; color: #b6cbff; letter-spacing: .1em; }
+    #go-tag.new-best { color: #ffe383; text-shadow: 0 0 10px #ff970078; }
+    .go-stats {
+      display: grid; grid-template-columns: repeat(3,1fr); margin: 1.5em 0 1.7em;
+      color: #a8b3db; font-size: .78em;
+    }
+    .go-stats > div + div { border-left: 1px solid #a2b2ff42; }
+    .go-stats b { display: block; font: 900 1.61em/1.2 var(--numeric); color: white; margin-bottom: .16em; }
+    #stat-best { color: #ffe184; }
+    #retry-btn {
+      position: relative; display: flex; align-items: center; justify-content: center; gap: .46em;
+      font-size: 1.22em; font-weight: 900; letter-spacing: .07em; color: #081839;
+      background: linear-gradient(#9bffff, #24f5ff 55%, #16d9f0); width: 100%;
+      border-radius: .58em; height: 2.6em;
+      box-shadow: inset 0 2px #f2ffff, 0 4px #1672bb, 0 0 22px #02dfff57;
+    }
+    #retry-btn svg { width: 1.1em; }
+    #retry-btn:active { transform: translateY(2px); }
+    @media (max-height: 500px) {
+      .go-card { width: min(80%, 292px); margin-top: 18px; }
+      .panel { font-size: 12px; padding: 2.7em 1.35em 1.4em; }
+      #result-tip { margin: .48em 0 .7em; font-size: 11px; }
+      #go-score { font-size: 3.4em; }
+      .go-stats { margin: 1.1em 0 1.5em; font-size: 11px; }
+      #retry-btn { height: 40px; }
+    }
+    @media (max-height: 370px) {
+      .go-card { margin: 0; }
+      .result-mark { display: none; }
+      .panel { padding: 1.28em 1.15em 1.2em; }
+      .panel h2 { font-size: 1.6em; }
+      #go-score { font-size: 2.7em; }
+      #result-tip { margin: .38em 0 .4em; }
+      .go-stats { margin: .75em 0 1em; font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #gameover-overlay.visible, .tap-word svg { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage" aria-label="钉爆霓虹球">
+    <canvas id="game-canvas" tabindex="0" aria-keyshortcuts="Space ArrowUp W" aria-label="点击或按空格发射，避开已有的针，钉满即可过关"></canvas>
+    <header id="hud">
+      <div id="best-badge" aria-label="最高分">
+        <svg class="cup" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.4 2H19v2.4h4v3.1c0 3.4-2.2 5.8-6.2 6.3-.9 1.3-2 2.1-3.5 2.5v2.6H16l1.7 3H6.3L8 18.9h2.8v-2.6a7 7 0 0 1-3.6-2.5C3.2 13.3 1 10.9 1 7.5V4.4h4.4zM5.4 6.4H3c0 2.8.8 4.3 3.2 5zM18.6 6.4l-.8 5c2.4-.7 3.2-2.2 3.2-5z" fill="currentColor" fill-rule="evenodd"/><path d="m12 4 1.1 2.8 3 .2-2.3 2 .7 3-2.5-1.6L9.5 12l.7-3-2.3-2 3-.2Z" fill="#b56b24"/></svg>
+        <span id="best-val">0</span>
+      </div>
+      <div id="core-pill"><span>第</span><b id="core-label">01</b><span>关</span></div>
+      <button id="mute-btn" type="button" aria-label="静音" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M2 9h4l5-4q1-.6 1 .8v12.4q0 1.4-1 .8l-5-4H2Z"/>
+          <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path id="icon-sound-on" d="M15.5 8.3a5 5 0 0 1 0 7.4M18.4 5.3a9 9 0 0 1 0 13.4"/>
+            <path id="icon-sound-off" d="m16 9 6 6m0-6-6 6"/>
+          </g>
+        </svg>
+      </button>
+    </header>
+
+    <div id="headline">
+      <h1 id="title-whisper">
+        <!-- Original, outlined arcade lettering. Each glyph stays identical offline. -->
+        <svg viewBox="0 0 626 154" role="img" aria-label="钉爆霓虹球">
+          <defs>
+            <linearGradient id="ice" x2="0" y2="1">
+              <stop stop-color="#fff"/><stop offset=".4" stop-color="#ecffff"/><stop offset=".54" stop-color="#81feff"/><stop offset="1" stop-color="#08dfff"/>
+            </linearGradient>
+            <linearGradient id="rose" x2="0" y2="1">
+              <stop stop-color="#fff"/><stop offset=".37" stop-color="#ffefff"/><stop offset=".55" stop-color="#ff95f4"/><stop offset="1" stop-color="#ff43ac"/>
+            </linearGradient>
+            <path id="ding" d="M10 0H30L27 7H49V22H20L15 31H0ZM6 34H46V48H34V58H49V73H34V81L49 76V92L16 103V73H1V58H16V48H6ZM51 6H104V23H95V93L86 101H55L49 84H75V23H51Z"/>
+            <path id="bao" fill-rule="evenodd" d="M0 20H8V54H0ZM11 1H25V24L32 17V34L25 42V62L32 75V100L20 82L13 102H-2L10 65ZM35 2H100V29H91V32H101V40H91V44H104V54H90L105 63V76L89 68L78 77L105 86V99L76 87V96L70 102H51L47 94L35 100V87L58 78L47 69L33 77V63L46 54H32V44H44V40H34V32H44V29H35ZM49 9V12H86V9ZM49 18V21H86V18ZM59 29V32H76V29ZM59 40V44H76V40ZM64 54L55 63L61 68V59H76V68L82 62L74 54ZM61 86L52 91H61Z"/>
+            <path id="ni" fill-rule="evenodd" d="M7 2H96V12H59V15H102V38H88V24H59V40H43V24H15V38H1V15H43V12H7ZM19 27H39V32H19ZM19 35H39V40H19ZM63 27H83V32H63ZM63 35H83V40H63ZM9 46L48 41V51L26 54V56H44V62H26V65H77V62H55V55H77V52H55V43H94V75H73V88H88L91 80H105L101 96L95 101H64L57 96V75H49L38 93L20 102H-2L-1 92L24 84L30 75H9Z"/>
+            <path id="hong" fill-rule="evenodd" d="M18 1H34V14H51V69H34V80L39 79L38 72H49L53 85H70V23H54V6H102V23H88V85H105V100H53V96L42 99L41 93L1 101V85L18 83V69H2V14H18ZM14 29V55H19V29ZM33 29V55H38V29Z"/>
+            <path id="qiu" d="M2 7H35V22H26V40H34V55H26V76L36 73V89L0 100V83L10 80V55H2V40H10V22H2ZM61 0H78V17H104V32H78V44L83 52L92 35H107L94 62L105 76V98L78 70V93L69 102H46L40 87H61V74L38 90V71L58 57L61 61V32H37V17H61ZM81 1H96L103 13H88ZM36 36H51L60 54H45Z"/>
+            <g id="word">
+              <use href="#ding"/><use href="#bao" x="111"/>
+              <use href="#ni" x="242"/><use href="#hong" x="353"/><use href="#qiu" x="465"/>
+            </g>
+            <path id="gleam" d="M0-17L2-2L16 0L2 2L0 17L-2 2L-16 0L-2-2Z"/>
+          </defs>
+          <g transform="translate(37 10) skewX(-11)" stroke-linejoin="round">
+            <use href="#word" y="7" stroke="#4626ba" stroke-width="9" fill="#3133b8"/>
+            <use href="#word" y="3" stroke="#0b0b3e" stroke-width="9" fill="#100e5a"/>
+            <g stroke="#edffff" stroke-width="1.15">
+              <use href="#ding" fill="url(#ice)"/><use href="#bao" x="111" fill="url(#ice)"/>
+              <use href="#ni" x="242" fill="url(#rose)"/><use href="#hong" x="353" fill="url(#rose)"/><use href="#qiu" x="465" fill="url(#rose)"/>
+            </g>
+            <path d="M229 -6L213 54H223L215 111L240 42H230L246 -6Z" fill="#fbffff" stroke="#140c54" stroke-width="3"/>
+          </g>
+          <g fill="white">
+            <use href="#gleam" transform="translate(83,18) scale(1.2)"/>
+            <use href="#gleam" transform="translate(492,100) scale(.9)"/>
+            <use href="#gleam" transform="translate(593,17)"/>
+          </g>
+        </svg>
+        <div class="subtitle">NEON CORE PIN</div>
+      </h1>
+      <div id="run-score" aria-label="得分">
+        <div class="score-row"><b id="score-val">0</b><b id="score-gain"></b></div>
+        <div id="combo-label"></div>
+      </div>
+    </div>
+    <footer id="foot">
+      <div id="tap-cue">
+        <div class="tap-word">
+          <svg viewBox="0 0 28 29" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.6 14A6.7 6.7 0 1 1 18 11"/>
+            <path fill="#122451" d="M12 26 4.6 19c-1.5-1.5.1-4.6 2.5-3.6l4.4 2.1-2.4-9c-.7-2.8 3-3.5 3.7-1l1.8 6.5c.2-2 3-2.6 4-.7.8-1.6 3-1.4 3.6.1 1.5-1 3.3-.3 3.6 1.4.8 4.6.4 7.5-.8 9.3L14 27Z"/>
+          </svg>点击发射
+        </div>
+        <div class="hint">避开其他针，钉满 12 针</div>
+      </div>
+      <div id="charge">
+        <div id="segments"></div>
+        <div id="progress"></div>
+      </div>
+    </footer>
+
+    <div id="gameover-overlay" role="dialog" aria-labelledby="result-title" aria-hidden="true" inert>
+      <section class="go-card">
+        <div class="panel">
+          <div class="result-mark" aria-hidden="true">
+            <svg viewBox="0 0 128 86" fill="none" stroke-linejoin="round">
+              <defs>
+                <linearGradient id="break" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#fff4fd"/><stop offset=".55" stop-color="#ff7bc2"/><stop offset="1" stop-color="#ff2d73"/></linearGradient>
+              </defs>
+              <path d="M17 48H1M109 40h18M15 56h9m82-24h8" stroke="#ff469e" stroke-width="2.5"/>
+              <path d="m28 10 10 4-9 5ZM101 63l10 7-12 4ZM8 28l12 4-7 5ZM102 14l12-6-5 12Z" fill="#ff54a7"/>
+              <g stroke="url(#break)" stroke-width="3.5" fill="#621147">
+                <path d="M69 9A31.5 31.5 0 0 0 46 68l13-20-12-5Z"/>
+                <path d="M79 16A31.5 31.5 0 0 1 59 76l20-32-13-5Z"/>
+              </g>
+              <path d="M33 42q0-16 15-25m45 26q0 16-16 23" stroke="#ff82bc" stroke-width="2"/>
+              <path d="M74 0 54 41l11 4-15 41 23-44-12-4Z" fill="white"/>
+            </svg>
+          </div>
+          <h2 id="result-title">撞针了！</h2>
+          <div id="result-tip"></div>
+          <div class="result-value"><b id="go-score">0</b><span id="go-tag">本局得分</span></div>
+          <div class="go-stats">
+            <div><b id="stat-best">0</b>最高分</div>
+            <div><b id="stat-pins">0</b>钉入</div>
+            <div><b id="stat-cores">0</b>钉爆</div>
+          </div>
+          <button id="retry-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" aria-hidden="true"><path d="M4 11a8 8 0 1 1 .8 5M4 3v8h8"/></svg>
+            再来一局
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+  (() => {
+    "use strict";
+
+    // STORAGE & DOM REFERENCES
+    // =========================================================================
+    const STORAGE_BEST_KEY = "neon_core_pin_best_v1";
+    const STORAGE_MUTE_KEY = "neon_core_pin_mute_v1";
+
+    function safeGetStorage(key, fallback) {
+      try {
+        const v = window.localStorage.getItem(key);
+        return v !== null ? v : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        window.localStorage.setItem(key, String(val));
+      } catch {
+        // Ignore storage errors in restricted contexts
+      }
+    }
+
+    // PROCEDURAL WEB AUDIO SYNTHESIZER (100% SELF-CONTAINED)
+    // =========================================================================
+    const PENTATONIC_HZ = [
+      523.25, 587.33, 659.25, 783.99, 880.0,
+      1046.5, 1174.66, 1318.51, 1567.98, 1760.0,
+      2093.0, 2349.32, 2637.02
+    ];
+
+    class NeonAudio {
+      constructor() {
+        this.ctx = null;
+        this.master = null;
+        this.muted = safeGetStorage(STORAGE_MUTE_KEY, "0") === "1";
+        this.noiseBuffer = null;
+      }
+
+      ensure() {
+        if (this.muted || navigator.userActivation?.hasBeenActive === false) return false;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return false;
+        if (!this.ctx) {
+          try { this.ctx = new AudioCtx({ latencyHint: "interactive" }); }
+          catch { return false; }
+          this.master = this.ctx.createGain();
+          this.master.gain.value = 0.72;
+          this.master.connect(this.ctx.destination);
+          this.noiseBuffer = this._makeNoiseBuffer(0.6);
+        }
+        if (this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return true;
+      }
+
+      _makeNoiseBuffer(seconds) {
+        const len = Math.floor(this.ctx.sampleRate * seconds);
+        const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buf;
+      }
+
+      setMuted(m) {
+        this.muted = m;
+        safeSetStorage(STORAGE_MUTE_KEY, m ? "1" : "0");
+        if (this.master && this.ctx) {
+          this.master.gain.setTargetAtTime(m ? 0 : 0.72, this.ctx.currentTime, 0.015);
+        }
+      }
+
+      playLaunch() {
+        if (!this.ensure()) return;
+        const t = this.ctx.currentTime;
+
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(320, t);
+        osc.frequency.exponentialRampToValueAtTime(980, t + 0.055);
+        g.gain.setValueAtTime(0.11, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.065);
+      }
+
+      playPinHit(stepIndex, isTightGap) {
+        if (!this.ensure()) return;
+        const t = this.ctx.currentTime;
+        const noteHz = PENTATONIC_HZ[Math.min(stepIndex, PENTATONIC_HZ.length - 1)];
+
+        // Crisp tactile thock
+        const thump = this.ctx.createOscillator();
+        const thumpG = this.ctx.createGain();
+        thump.type = "sine";
+        thump.frequency.setValueAtTime(165, t);
+        thump.frequency.exponentialRampToValueAtTime(48, t + 0.065);
+        thumpG.gain.setValueAtTime(0.28, t);
+        thumpG.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+        thump.connect(thumpG);
+        thumpG.connect(this.master);
+        thump.start(t);
+        thump.stop(t + 0.075);
+
+        // The short high-frequency attack keeps the contact audible on small speakers.
+        const click = this.ctx.createBufferSource();
+        const high = this.ctx.createBiquadFilter();
+        const envelope = this.ctx.createGain();
+        click.buffer = this.noiseBuffer;
+        high.type = "highpass";
+        high.frequency.value = 2100;
+        envelope.gain.setValueAtTime(0.16, t);
+        envelope.gain.exponentialRampToValueAtTime(0.001, t + 0.024);
+        click.connect(high).connect(envelope).connect(this.master);
+        click.start(t, 0, 0.026);
+
+        // Harmonic crystal chime
+        const chime = this.ctx.createOscillator();
+        const chimeG = this.ctx.createGain();
+        chime.type = "sine";
+        chime.frequency.setValueAtTime(noteHz, t);
+        chimeG.gain.setValueAtTime(0.22, t);
+        chimeG.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        chime.connect(chimeG);
+        chimeG.connect(this.master);
+        chime.start(t);
+        chime.stop(t + 0.29);
+
+        // Bright overtone shimmer
+        const over = this.ctx.createOscillator();
+        const overG = this.ctx.createGain();
+        over.type = "triangle";
+        over.frequency.setValueAtTime(noteHz * (isTightGap ? 2.0 : 1.5), t);
+        overG.gain.setValueAtTime(isTightGap ? 0.14 : 0.07, t);
+        overG.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        over.connect(overG);
+        overG.connect(this.master);
+        over.start(t);
+        over.stop(t + 0.19);
+      }
+
+      playReverseCue() {
+        if (!this.ensure()) return;
+        const t = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(220, t);
+        osc.frequency.exponentialRampToValueAtTime(360, t + 0.11);
+        g.gain.setValueAtTime(0.065, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        osc.connect(g);
+        g.connect(this.master);
+        osc.start(t);
+        osc.stop(t + 0.13);
+      }
+
+      playCoreBurst() {
+        if (!this.ensure()) return;
+        const t = this.ctx.currentTime;
+
+        // Sub drop boom
+        const sub = this.ctx.createOscillator();
+        const subG = this.ctx.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(140, t);
+        sub.frequency.exponentialRampToValueAtTime(36, t + 0.36);
+        subG.gain.setValueAtTime(0.45, t);
+        subG.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+        sub.connect(subG);
+        subG.connect(this.master);
+        sub.start(t);
+        sub.stop(t + 0.39);
+
+        // Rising major-9th neon fanfare arpeggio
+        const chord = [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98];
+        chord.forEach((hz, idx) => {
+          const dt = idx * 0.036;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(hz, t + dt);
+          g.gain.setValueAtTime(0.14, t + dt);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dt + 0.34);
+          osc.connect(g);
+          g.connect(this.master);
+          osc.start(t + dt);
+          osc.stop(t + dt + 0.35);
+        });
+      }
+
+      playShatter() {
+        if (!this.ensure()) return;
+        const t = this.ctx.currentTime;
+
+        // Heavy impact crunch
+        const sub = this.ctx.createOscillator();
+        const subG = this.ctx.createGain();
+        sub.type = "sawtooth";
+        sub.frequency.setValueAtTime(190, t);
+        sub.frequency.exponentialRampToValueAtTime(32, t + 0.28);
+        subG.gain.setValueAtTime(0.32, t);
+        subG.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        sub.connect(subG);
+        subG.connect(this.master);
+        sub.start(t);
+        sub.stop(t + 0.31);
+
+        // Crystal shatter noise burst
+        if (this.noiseBuffer) {
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = this.noiseBuffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(2400, t);
+          filter.frequency.exponentialRampToValueAtTime(620, t + 0.26);
+          filter.Q.value = 1.6;
+          const ng = this.ctx.createGain();
+          ng.gain.setValueAtTime(0.36, t);
+          ng.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+          noise.connect(filter);
+          filter.connect(ng);
+          ng.connect(this.master);
+          noise.start(t);
+          noise.stop(t + 0.3);
+        }
+
+        // Discordant glass pings
+        [1480, 1090, 740].forEach((hz, i) => {
+          const o = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          o.type = "square";
+          o.frequency.setValueAtTime(hz, t + i * 0.025);
+          o.frequency.exponentialRampToValueAtTime(hz * 0.55, t + 0.19);
+          g.gain.setValueAtTime(0.075, t + i * 0.025);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          o.connect(g);
+          g.connect(this.master);
+          o.start(t + i * 0.025);
+          o.stop(t + 0.21);
+        });
+      }
+    }
+
+    const audio = new NeonAudio();
+
+    // Layout and HUD. Measurements are in CSS pixels, including both safe areas.
+    const byId = id => document.getElementById(id);
+    const stage = byId("stage"), canvas = byId("game-canvas");
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const score = byId("score-val"), gain = byId("score-gain"), combo = byId("combo-label");
+    const overlay = byId("gameover-overlay"), retry = byId("retry-btn"), mute = byId("mute-btn");
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    const maxDpr = new URLSearchParams(location.search).get("quality") === "low" ? 1 : 2.5;
+    const TAU = Math.PI * 2, DOWN = Math.PI / 2;
+    const FLIGHT = .066, ASSISTED = 5;
+    const THEMES = [
+      { primary:"#48faff", secondary:"#ff4ecb", pin:"#27f6ff", deep:"#1554ea" },
+      { primary:"#ff67df", secondary:"#50efff", pin:"#ff80ec", deep:"#9326ce" },
+      { primary:"#ffdb58", secondary:"#ff508e", pin:"#ffe56d", deep:"#df5017" },
+      { primary:"#51ffb8", secondary:"#6db2ff", pin:"#54ffbd", deep:"#008891" }
+    ];
+    const layout = {};
+    const state = {
+      phase: "ready", time: 0, phaseTimer: 0, hitStopTimer: 0,
+      best: Math.max(0, parseInt(safeGetStorage(STORAGE_BEST_KEY, "0"), 10) || 0),
+      core: {}, pinned: [], shot: null, queued: 0, particles: [], rings: [], shards: []
+    };
+    const getTheme = () => THEMES[(state.coreLevel - 1) % THEMES.length];
+    const normAngle = a => ((a % TAU) + TAU) % TAU;
+    const angleDiff = (a,b) => normAngle(a - b + Math.PI) - Math.PI;
+    const clamp = (x, min, max) => Math.max(min, Math.min(x, max));
+
+    function computeLayout() {
+      const style = getComputedStyle(stage);
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h) return;
+      const top = parseFloat(style.paddingTop), H = h - top - parseFloat(style.paddingBottom);
+      const tiny = h <= 370, compact = h <= 550;
+      const dpr = Math.min(devicePixelRatio || 1, maxDpr);
+      const outer = Math.min(w * .425, H * (tiny ? .265 : compact ? .218 : .204));
+      const coreR = outer * .55;
+      const coreY = top + H * (tiny ? .405 : compact ? .418 : .425);
+      const baseY = top + H * (tiny ? .853 : compact ? .824 : .808);
+      const launcherLen = Math.min(H * .105, w * .23);
+      const launcherTipY = baseY - launcherLen;
+      const headline = top + (tiny ? 18 : H * (compact ? .151 : .145));
+      const foot = top + H * (tiny ? .947 : compact ? .94 : .923);
+      const logo = Math.min(w * .83, H * (tiny ? .40 : compact ? .43 : .424), 480);
+      if (layout.w === w && layout.h === h && layout.top === top && layout.H === H && layout.dpr === dpr) return;
+
+      Object.assign(layout, {
+        w, h, H, dpr, top, compact, tiny, outer, coreX: w/2, coreY, coreR,
+        pinLen: outer * .385, pinHeadR: outer * .065,
+        baseY, launcherLen, launcherTipY, horizon: baseY - launcherLen * .67
+      });
+      stage.style.setProperty("--headline", headline + "px");
+      stage.style.setProperty("--logo", logo + "px");
+      stage.style.setProperty("--foot", foot + "px");
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      state.particles.length = state.rings.length = state.shards.length = 0;
+      buildScenery();
+      crystalTheme = null;
+    }
+
+    function animate(el, frames, duration) {
+      if (!el.animate || reduceMotion.matches) return;
+      el.getAnimations().forEach(item => item.cancel());
+      el.animate(frames, { duration, easing: "ease-out" });
+    }
+
+    function updateHUD(pts = 0, tight = false) {
+      const n = state.pinsOnCore;
+      score.textContent = state.score;
+      byId("best-val").textContent = state.best;
+      byId("core-label").textContent = String(state.coreLevel).padStart(2,"0");
+      byId("progress").textContent = "已钉入 " + n + " / " + state.pinsNeeded;
+      const segments = byId("segments").children;
+      for (let i = 0; i < segments.length; i++) segments[i].classList.toggle("on", i < n);
+      if (pts) {
+        gain.textContent = "+" + pts;
+        const burst = n === state.pinsNeeded;
+        combo.classList.toggle("gold", tight || burst);
+        combo.textContent = burst ? "钉爆！" : tight ? "极限卡缝！" : state.totalPinsLanded === 1 ? "命中！" : state.totalPinsLanded + " 连击";
+        animate(gain, [
+          { opacity: 1, transform: "translateY(12%) skewX(-10deg)" },
+          { opacity: 1, offset: .62 }, { opacity: 0, transform: "translateY(-80%) skewX(-10deg)" }
+        ], 540);
+        animate(score, [{transform: "scale(1.19) skewX(-9deg)"}, {transform: "scale(1) skewX(-9deg)"}], 165);
+        animate(combo, [{opacity:.5, letterSpacing:".25em"}, {opacity:1, letterSpacing:".1em"}], 125);
+      }
+    }
+
+    function setupCoreLevel(level) {
+      state.coreLevel = level;
+      state.pinsNeeded = Math.min(14, Math.max(12, level + 10));
+      state.pinsOnCore = 0;
+      state.shot = null;
+      state.queued = 0;
+      state.pinned.length = 0;
+      const hazards = level === 1 ? 0 : Math.min(4,level);
+      const offset = Math.random() * TAU;
+      for (let i = 0; i < hazards; i++) {
+        state.pinned.push({localAngle: normAngle(offset + i*TAU/hazards), isHazard: true, pop: 1, color:"#ff315c"});
+      }
+      const dir = level%2 ? 1 : -1;
+      Object.assign(state.core, {
+        angle: 0, omega: 1.15 * dir, dir, reverseIn: level === 1 ? Infinity : Math.max(1.8, 3 - level*.2),
+        turning: 0, reverseFlash: 0, beat: 0, pulse: 0, recoilY: 0, recoilVy: 0, squash: 0, squashV: 0,
+        flash: 0, scale: level === 1 ? 1 : .72, scaleV: 0
+      });
+      stage.style.setProperty("--accent",getTheme().primary);
+      const meter = byId("segments");
+      meter.replaceChildren();
+      for (let i = 0; i < state.pinsNeeded; i++) meter.appendChild(document.createElement("i"));
+      combo.textContent = "";
+      gain.textContent = "";
+      updateHUD();
+    }
+
+    function resetRun() {
+      Object.assign(state, {
+        phase: "ready", score: 0, isNewBest: false, totalPinsLanded: 0, coresBursted: 0,
+        phaseTimer: 0, hitStopTimer: 0, shake: 0, flash: 0, launcherReload: 1, failedPin: null
+      });
+      state.particles.length = state.shards.length = state.rings.length = 0;
+      stage.classList.remove("running","finished");
+      overlay.classList.remove("visible");
+      if (document.activeElement === retry) retry.blur();
+      overlay.inert = true;
+      overlay.setAttribute("aria-hidden","true");
+      mute.disabled = false;
+      setupCoreLevel(1);
+    }
+
+    function award(pts) {
+      state.score += pts;
+      if (state.score > state.best) {
+        state.best = state.score;
+        state.isNewBest = true;
+        safeSetStorage(STORAGE_BEST_KEY, state.best);
+      }
+    }
+
+    // A short, forward-only assist moves the existing pins as a rigid group.
+    // Test every occupied interval, including those wrapped around angle zero.
+    const openingSpeed = () => 1.12 + state.totalPinsLanded * .05;
+    function openingAdvance() {
+      const naturalAngle = state.core.angle + openingSpeed() * FLIGHT;
+      const clearance = .218;
+      let extra = 0;
+      for (let pass = 0; pass < state.pinned.length; pass++) {
+        const before = extra;
+        for (const pin of state.pinned) {
+          const gap = angleDiff(pin.localAngle + naturalAngle + extra, DOWN);
+          if (Math.abs(gap) < clearance - 1e-6) extra += clearance - gap;
+        }
+        if (extra === before) break;
+      }
+      return extra;
+    }
+
+    function launch() {
+      state.shot = {
+        age: 0, advance: state.totalPinsLanded < ASSISTED ? openingAdvance() : 0
+      };
+      state.launcherReload = 0;
+      audio.playLaunch();
+    }
+
+    function fireNeedle() {
+      if (state.phase === "ready") {
+        state.phase = "playing";
+        stage.classList.add("running");
+      }
+      if (state.phase !== "playing") return;
+      if (!state.shot) launch();
+      else {
+        // Preserve a quick opening volley. Limit input buffering to one tap in live play.
+        const limit = Math.max(1, ASSISTED - state.totalPinsLanded - 1);
+        state.queued = Math.min(limit, state.queued + 1);
+      }
+    }
+
+    function triggerRetry() {
+      if (state.phase !== "gameover" && state.phase !== "shattering") return;
+      resetRun();
+      canvas.focus({ preventScroll: true });
+      render();
+    }
+
+    mute.setAttribute("aria-pressed", String(audio.muted));
+    mute.addEventListener("click", () => {
+      audio.setMuted(!audio.muted);
+      mute.setAttribute("aria-pressed", String(audio.muted));
+      if (!audio.muted) audio.ensure();
+      mute.blur();
+    });
+    stage.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || e.target.closest("button, #gameover-overlay")) return;
+      e.preventDefault();
+      // Cancelling pointerdown also cancels the browser's default focus change.
+      canvas.focus({ preventScroll: true });
+      fireNeedle();
+    });
+    // On a fresh touch screen the first activation may arrive on pointerup.
+    // Never delay the shot for audio, or replay an old hit after a long hold.
+    stage.addEventListener("pointerup", e => {
+      if (state.phase !== "playing" || e.target.closest("button") || audio.ctx?.state === "running") return;
+      const first = !audio.ctx;
+      if (!audio.ensure() || !first) return;
+      if (state.shot && state.shot.age < FLIGHT/2) audio.playLaunch();
+      else if (state.pinsOnCore === 1 && state.core.flash > .2) audio.playPinHit(0,false);
+    });
+    retry.addEventListener("pointerdown", e => {
+      if (e.button !== 0) return;
+      e.stopPropagation();
+      e.preventDefault();
+      triggerRetry();
+    });
+    retry.addEventListener("click", triggerRetry);
+    window.addEventListener("keydown", e => {
+      if (e.repeat || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (e.target === mute && (e.code === "Space" || e.code === "Enter")) return;
+      const over = state.phase === "shattering" || state.phase === "gameover";
+      if (["Space","ArrowUp","KeyW"].includes(e.code) || (e.code === "Enter" && over)) {
+        e.preventDefault();
+        if (over) triggerRetry();
+        else fireNeedle();
+      }
+    });
+
+    function updateCore(dt, c = state.core, preview = false) {
+      const after = state.totalPinsLanded - ASSISTED;
+      let omega = openingSpeed(), direction = c.dir;
+      if (after >= 0) {
+        if (!preview && !Number.isFinite(c.reverseIn)) c.reverseIn = 1.65 + Math.random() * .65;
+        c.reverseIn -= dt;
+        if (c.reverseIn <= 0) {
+          c.turning = .28;
+          c.reverseFlash = 1;
+          if (!preview) audio.playReverseCue();
+          c.reverseIn = Math.max(1.35, 2.95 - after*.06 - (state.coreLevel-1)*.2) + (preview ? 0 : Math.random()*1.15);
+        }
+        if (c.turning > 0) {
+          c.turning = Math.max(0,c.turning - dt);
+          direction = -c.dir * Math.cos(Math.PI * c.turning / .28);
+          if (!c.turning) c.dir = -c.dir;
+        }
+        c.beat += dt * (2.6 + (state.coreLevel-1)*.35);
+        c.pulse = Math.min(.45, .18 + after*.016) * Math.sin(c.beat);
+        omega = Math.min(3.45, 1.43 + after*.085 + (state.coreLevel-1)*.22) * (1+c.pulse);
+      }
+      c.omega = omega * direction;
+      c.angle = normAngle(c.angle + c.omega * dt);
+      c.recoilVy -= (400*c.recoilY + 24*c.recoilVy) * dt;
+      c.recoilY += c.recoilVy * dt;
+      c.squashV -= (460*c.squash + 24*c.squashV) * dt;
+      c.squash += c.squashV * dt;
+      c.scaleV += (345*(1-c.scale) - 25*c.scaleV)*dt;
+      c.scale += c.scaleV * dt;
+      c.flash = Math.max(0, c.flash - dt*5.8);
+      c.reverseFlash = Math.max(0, c.reverseFlash - dt*2.15);
+    }
+
+    // Evaluate the tip against the rotating shaft and head in <= 3 px steps.
+    // The last test accounts for the diameter of the incoming pin's own head.
+    function collisionAt(y, angle, scale, landed) {
+      const { coreR, pinLen, pinHeadR:r } = layout;
+      const base = coreR * scale, end = (coreR + pinLen) * scale;
+      if (y > end + r*1.2) return null;
+      for (const p of state.pinned) {
+        const a = p.localAngle + angle;
+        const s = Math.sin(a), x = Math.cos(a);
+        if (s < .85) continue;
+        const along = clamp(s*y, base, end);
+        const head = Math.hypot(x*end, y-s*end) < r*1.09;
+        const shaft = Math.hypot(x*along, y-s*along) < r*.36;
+        const overlap = landed && Math.hypot(x*end, end-s*end) < r*1.78;
+        if (head || shaft || overlap) return { pin:p, y: overlap ? end : y };
+      }
+      return null;
+    }
+
+    function tipAt(t, c = state.core) {
+      const surface = layout.coreY + c.recoilY + layout.coreR * c.scale;
+      return layout.launcherTipY + (surface - layout.launcherTipY) * t;
+    }
+
+    function scanShot(c, startAngle, t0, t1) {
+      const y0 = tipAt(t0,c), y1 = tipAt(t1,c);
+      const cy = layout.coreY + c.recoilY;
+      const steps = Math.max(1, Math.ceil((y0-y1)/3));
+      for (let i=1; i<=steps; i++) {
+        const f = i/steps;
+        const angle = startAngle + angleDiff(c.angle,startAngle)*f;
+        const col = collisionAt(y0+(y1-y0)*f-cy, angle, c.scale, t1 === 1 && i === steps);
+        if (col) return col;
+      }
+      return null;
+    }
+
+    // Preview the whole flight against a copy so warning lights also track turns.
+    // Previewing must neither draw random numbers nor trigger a turn sound.
+    function laneBlocked() {
+      if (state.totalPinsLanded < ASSISTED || state.shot || state.launcherReload < 1) return false;
+      const future = {...state.core};
+      for (let i=0; i<8; i++) {
+        const startAngle = future.angle;
+        updateCore(FLIGHT/8, future, true);
+        if (scanShot(future,startAngle,i/8,(i+1)/8)) return true;
+      }
+      return false;
+    }
+
+    function stepShot(dt, startAngle) {
+      const n = state.shot, c = state.core;
+      const t0 = n.age / FLIGHT;
+      n.age = Math.min(FLIGHT, n.age + dt);
+      const t = n.age / FLIGHT;
+      if (state.totalPinsLanded < ASSISTED) {
+        // Settle the adjustment before the tip reaches the orbit.
+        const ease = u => 1 - Math.pow(Math.max(0,1-u/.74), 2);
+        c.angle = normAngle(c.angle + n.advance * (ease(t) - ease(t0)));
+      } else {
+        const col = scanShot(c, startAngle, t0, t);
+        if (col) {
+          triggerCollisionFail(layout.coreY + c.recoilY + col.y, col.pin);
+          return;
+        }
+      }
+      if (t === 1) {
+        state.shot = null;
+        onPinLanded();
+        if (state.phase === "playing" && state.queued > 0) {
+          state.queued--;
+          launch();
+        }
+      }
+    }
+
+    function onPinLanded() {
+      const c = state.core;
+      const localAngle = normAngle(DOWN - c.angle);
+      const tight = state.totalPinsLanded >= ASSISTED &&
+        state.pinned.some(p => Math.abs(angleDiff(localAngle,p.localAngle)) < .30);
+      const color = tight ? "#ffdf52" : getTheme().pin;
+      state.pinned.push({ localAngle, isHazard:false, color, pop:0 });
+      const pts = 10*state.coreLevel + Math.min(40, state.totalPinsLanded*2) + (tight ? 50 : 0);
+      state.totalPinsLanded++;
+      state.pinsOnCore++;
+      c.recoilVy = -layout.coreR * (tight ? 3.7 : 2.55);
+      c.squashV = tight ? 3.35 : 2.6;
+      c.flash = 1;
+      state.shake = tight ? .46 : .24;
+      state.hitStopTimer = tight ? .024 : .010;
+      spawnImpactFX(layout.coreX, layout.coreY + c.recoilY + layout.coreR, color, tight ? 24 : 16, tight ? 1.28 : 1);
+      audio.playPinHit(state.pinsOnCore-1,tight);
+      if (state.pinsOnCore === state.pinsNeeded) {
+        state.coresBursted++;
+        const bonus = 300 + state.coreLevel * 200;
+        award(pts + bonus);
+        updateHUD(pts + bonus);
+        state.phase = "bursting";
+        state.phaseTimer = state.queued = 0;
+        state.shake = .65;
+        state.flash = .34;
+        state.hitStopTimer = .04;
+        spawnCoreExplosion(getTheme().primary);
+        audio.playCoreBurst();
+      } else {
+        award(pts);
+        updateHUD(pts,tight);
+      }
+    }
+
+    function triggerCollisionFail(hitY, pin) {
+      state.phase = "shattering";
+      state.phaseTimer = state.queued = 0;
+      state.shot = null;
+      state.failedPin = pin;
+      state.hitStopTimer = .026;
+      state.flash = .31;
+      state.shake = .8;
+      state.particles.length = state.rings.length = 0;
+      spawnImpactFX(layout.coreX, hitY, "#ff355f", 25, 1.45);
+      spawnCoreExplosion("#ff456c", true);
+      audio.playShatter();
+    }
+
+    function showGameOver() {
+      state.phase = "gameover";
+      byId("go-score").textContent = state.score;
+      byId("stat-best").textContent = state.best;
+      byId("stat-pins").textContent = state.totalPinsLanded;
+      byId("stat-cores").textContent = state.coresBursted;
+      byId("result-title").textContent = state.failedPin.isHazard ? "撞上尖刺！" : "撞针了！";
+      byId("result-tip").textContent = "第 " + state.coreLevel + " 关 · 还差 " + (state.pinsNeeded - state.pinsOnCore) + " 针钉爆";
+      byId("go-tag").textContent = state.isNewBest ? "✦  刷新纪录  ✦" : "本局得分";
+      byId("go-tag").classList.toggle("new-best", state.isNewBest);
+      mute.disabled = true;
+      stage.classList.add("finished");
+      overlay.inert = false;
+      overlay.setAttribute("aria-hidden","false");
+      overlay.classList.add("visible");
+    }
+
+    function spawnImpactFX(x, y, color, count, speed = 1) {
+      const r = layout.coreR;
+      for (let i=0; i<count; i++) {
+        const a = i/count * TAU + Math.random()*.28;
+        const v = (2.7 + Math.random()*5.1) * r * speed;
+        const spray = state.phase === "playing";
+        state.particles.push({
+          x,y, vx:Math.cos(a)*v, vy:Math.sin(a)*v*(spray ? .51 : .95),
+          spark:spray && i%5 === 2, life:0, maxLife:.22 + Math.random()*.18, size:r*(.015+Math.random()*.018),
+          color: i%4 === 0 ? "#ffffff" : i%4 === 1 ? "#ffe16c" : color
+        });
+      }
+      state.rings.push({x,y,r:r*.1,maxR:r*1.05,life:0,maxLife:.29,color,lineWidth:2});
+    }
+
+    function advanceFX(dt) {
+      state.shake = Math.max(0,state.shake-dt*3.3);
+      state.flash = Math.max(0,state.flash-dt*2.7);
+      for (const group of [state.particles, state.rings, state.shards]) {
+        for (let i=group.length-1; i>=0; i--) {
+          const p = group[i];
+          p.life += dt;
+          if (p.life >= p.maxLife) {
+            group.splice(i,1);
+            continue;
+          }
+          if (group === state.rings) continue;
+          if (group === state.particles) {
+            p.vx *= 1 - 2.2*dt;
+            p.vy *= 1 - 2.2*dt;
+          } else {
+            p.vy += 260*dt;
+            p.angle += p.vAngle*dt;
+          }
+          p.x += p.vx*dt;
+          p.y += p.vy*dt;
+        }
+      }
+    }
+
+    // Split time at the instant of contact. A slow frame must never skip a pin.
+    function update(elapsed) {
+      while (elapsed > 1e-7) {
+        if (state.hitStopTimer > 0) {
+          const freeze = Math.min(elapsed, state.hitStopTimer);
+          state.hitStopTimer -= freeze;
+          elapsed -= freeze;
+          continue;
+        }
+        const dt = Math.min(elapsed, 1/120, state.shot ? FLIGHT - state.shot.age : Infinity);
+        elapsed -= dt;
+        state.time += dt;
+        state.launcherReload = Math.min(1,state.launcherReload + dt*11);
+        advanceFX(dt);
+        if (state.phase === "ready" || state.phase === "playing") {
+          for (const p of state.pinned) p.pop = Math.min(1,p.pop + dt*6.7);
+          const start = state.core.angle;
+          updateCore(dt);
+          if (state.shot) stepShot(dt,start);
+        } else if (state.phase === "bursting") {
+          state.phaseTimer += dt;
+          if (state.phaseTimer >= .39) {
+            setupCoreLevel(state.coreLevel+1);
+            state.phase = "playing";
+          }
+        } else if (state.phase === "shattering") {
+          state.phaseTimer += dt;
+          if (state.phaseTimer >= .105) showGameOver();
+        }
+      }
+    }
+
+    function spawnCoreExplosion(color, isGameOver = false) {
+      const cx = layout.coreX;
+      const cy = layout.coreY + state.core.recoilY;
+      const rScale = layout.coreR / 56;
+
+      // Shatter all pinned needles outward as luminous flying shards
+      for (const p of state.pinned) {
+        const th = p.localAngle + state.core.angle;
+        const px = cx + Math.cos(th) * (layout.coreR + layout.pinLen * 0.5);
+        const py = cy + Math.sin(th) * (layout.coreR + layout.pinLen * 0.5);
+        const spd = (isGameOver ? 170 : 280) + Math.random() * 190;
+        state.shards.push({
+          x: px,
+          y: py,
+          vx: Math.cos(th) * spd * rScale,
+          vy: Math.sin(th) * spd * rScale,
+          angle: th,
+          vAngle: (Math.random() - 0.5) * 14,
+          len: layout.pinLen * 0.72,
+          color: p.isHazard ? "#ff335f" : color,
+          life: 0,
+          maxLife: isGameOver ? 0.95 : 0.62
+        });
+      }
+
+      // Crystal facet shards
+      const shardCount = isGameOver ? 18 : 26;
+      for (let i = 0; i < shardCount; i++) {
+        const th = (i / shardCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const spd = (120 + Math.random() * 340) * rScale;
+        state.shards.push({
+          x: cx + Math.cos(th) * layout.coreR * 0.45,
+          y: cy + Math.sin(th) * layout.coreR * 0.45,
+          vx: Math.cos(th) * spd,
+          vy: Math.sin(th) * spd,
+          angle: th,
+          vAngle: (Math.random() - 0.5) * 16,
+          len: (8 + Math.random() * 14) * rScale,
+          poly: true,
+          color: i % 3 === 0 ? "#ffffff" : (i % 2 === 0 ? color : "#ff2e93"),
+          life: 0,
+          maxLife: isGameOver ? 1.05 : 0.68
+        });
+      }
+
+      state.rings.push({
+        x: cx,
+        y: cy,
+        r: layout.coreR * 0.7,
+        maxR: layout.coreR * 4.4,
+        life: 0,
+        maxLife: 0.52,
+        color: isGameOver ? "#ff335f" : color,
+        lineWidth: 5
+      });
+
+      spawnImpactFX(cx, cy, isGameOver ? "#ff335f" : color, isGameOver ? 28 : 40, 1.5);
+    }
+
+    // The skyline, glass grid and fine stars are painted once per viewport.
+    const scenery = document.createElement("canvas");
+    const stars = [];
+    function gradient(g,x,y,ex,ey,...colors) {
+      const ramp = g.createLinearGradient(x,y,ex,ey);
+      colors.forEach((col,i) => ramp.addColorStop(i/(colors.length-1), col));
+      return ramp;
+    }
+    function path(g, color, ...xy) {
+      g.beginPath();
+      g.moveTo(xy[0],xy[1]);
+      for (let i=2;i<xy.length;i+=2) g.lineTo(xy[i],xy[i+1]);
+      g.closePath();
+      g.fillStyle = color;
+      g.fill();
+    }
+    function line(g, color, width, x,y,ex,ey) {
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.beginPath();
+      g.moveTo(x,y);
+      g.lineTo(ex,ey);
+      g.stroke();
+    }
+    function ring(g,x,y,r,color,width=1,a=0,b=TAU) {
+      g.beginPath();
+      g.arc(x,y,r,a,b);
+      g.strokeStyle=color;
+      g.lineWidth=width;
+      g.stroke();
+    }
+    function dot(g,x,y,r,color) {
+      g.beginPath();
+      g.arc(x,y,r,0,TAU);
+      g.fillStyle=color;
+      g.fill();
+    }
+    function glow(g,x,y,rx,ry,color) {
+      g.save();
+      g.translate(x,y);
+      g.scale(rx,ry);
+      const ramp = g.createRadialGradient(0,0,0,0,0,1);
+      ramp.addColorStop(0,color);
+      ramp.addColorStop(1,color.slice(0,7)+"00");
+      g.fillStyle=ramp;
+      g.fillRect(-1,-1,2,2);
+      g.restore();
+    }
+    function glint(g,x,y,r,color) {
+      glow(g,x,y,r*1.4,r*1.4,color+"77");
+      g.save();
+      g.translate(x,y);
+      g.scale(r,r);
+      path(g, "#ffffff", 0,-1,.105,-.1,.86,0,.105,.09,0,1,-.092,.1,-.86,0,-.1,-.09);
+      g.restore();
+    }
+
+    function buildScenery() {
+      const {w,h,H,dpr,coreX:cx,coreY:cy,horizon:hy,outer,baseY} = layout;
+      scenery.width = canvas.width;
+      scenery.height = canvas.height;
+      const g = scenery.getContext("2d",{alpha:false});
+      g.scale(dpr,dpr);
+      let seed = 2705;
+      const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      const pick = colors => colors[Math.floor(rand()*colors.length)];
+
+      g.fillStyle = gradient(g,0,0,0,hy,"#060820","#0e0b32","#121043","#392575","#aa46de");
+      g.fillRect(0,0,w,h);
+      glow(g,cx,0,w*.75,H*.14,"#30308a42");
+      glow(g,0,cy,w*.67,H*.39,"#055ad153");
+      glow(g,w,cy,w*.63,H*.39,"#9917a459");
+      glow(g,cx,cy,w*.76,H*.42,"#05092aaa");
+      glow(g,cx,hy,w*.65,H*.13,"#ed6effb5");
+      glow(g,0,hy*.94,w*.8,H*.21,"#1466ffb0");
+      for (let i=0;i<220;i++) {
+        const x = rand()*w, y = rand()*hy;
+        const r = (.22+rand()**3*.9)*Math.min(1,H/570);
+        g.globalAlpha = .19+.63*rand();
+        dot(g,x,y,r,pick(["#d7e7ff","#9b83ff","#4ad5ff","#ffd0fc"]));
+      }
+      stars.length=0;
+      for (let i=0;i<32;i++) {
+        stars.push({x:rand()*w, y:rand()*hy, r:(.8+rand()*3)*Math.min(H/600,1), phase:rand()*TAU});
+      }
+      for (let i=0;i<17;i++) {
+        const x = rand()*w, y = hy*(.08+rand()*.81);
+        const len = (rand()*.2+.04)*w;
+        const color = pick(["#ffaaff","#b6cfff","#7a7bff"]);
+        g.globalAlpha = .2 + rand()*.46;
+        line(g,gradient(g,x,y,x+len,y-len*.63,color,color+"00"),.6+rand(),x,y,x+len,y-len*.63);
+        dot(g,x,y,.9,color);
+      }
+      g.globalAlpha=1;
+      // Diffuse orbital light stays behind pins, away from the score.
+      glow(g,cx,cy,outer*1.58,outer*1.58,"#070433ea");
+      glow(g,cx-outer*.32,cy-outer*.12,outer*1.06,outer*1.1,"#124edbb5");
+      glow(g,cx+outer*.39,cy+outer*.12,outer*1.02,outer*1.04,"#8123c293");
+      for (const [i,alpha] of [[1.48,.085],[1.25,.14],[1.04,.2],[.94,.2],[.78,.13]]) {
+        g.globalAlpha=alpha;
+        ring(g,cx,cy,outer*i,gradient(g,0,cy,w,cy,"#54d4ff","#5856e8","#fa66ff"),1);
+      }
+      g.globalAlpha=1;
+
+      // Three parallax planes of rooftop aerials, lit windows and strip lights.
+      const s = Math.min(w/390,H/680);
+      const blues = ["#3276fb","#684cf5","#4685ff","#09befc"];
+      const pinks = ["#9a49ee","#e537d3","#f140a7","#6a51ff"];
+      for (let layer=0;layer<3;layer++) {
+        const near = layer === 2;
+        for (let left=-12*s;left<w;) {
+          const bw = (7+rand()*13)*(1+layer*.65)*s;
+          const x = left+bw/2, t = Math.min(1,Math.abs(x/cx-1));
+          const high = (.04+.065*t+.16*t*t)*H;
+          const bh = high*(.44+rand()*.53)*[1,.92,.85][layer];
+          const y = hy-bh;
+          const tint = pick(x<cx ? blues : pinks);
+          const edge = x<cx ? left+bw-3*s : left;
+          const walls = ["#3e2a92","#241860","#100e36"];
+          const wall = gradient(g,left,y,left,hy,walls[layer],near ? "#070825" : "#221556");
+          g.globalAlpha = .53 + .23*layer;
+          g.fillStyle = wall;
+          g.fillRect(left,y,bw,bh);
+          g.fillRect(x-bw*.33,y-bw*.2,bw*.71,bw*.27);
+          if (rand() < .58) {
+            const ax = x + bw*(rand()-.5)*.48, ay = y - (.2+rand())*bw;
+            line(g,walls[layer],1.75*s,ax,ay,ax,y);
+            line(g,tint+"cc",.65*s,ax,ay,ax,y);
+            glow(g,ax,ay,5*s,5*s,"#ff2c7fd9");
+            dot(g,ax,ay,s,"#ff9ecb");
+          }
+          g.fillStyle = tint + "40";
+          g.fillRect(edge,y,3*s,bh);
+          g.fillStyle = tint + "a8";
+          g.fillRect(left,y,bw,s);
+          for (let wy=y+4*s; wy<hy; wy+=4.8*s) {
+            if (rand() < .19) continue;
+            if (rand() < .17) {
+              g.fillStyle = tint+"8c";
+              g.fillRect(left+2*s,wy,bw-4*s,1.25*s);
+            } else {
+              for (let wx=left+3*s;wx<left+bw-3*s;wx+=4.3*s) {
+                if (rand()<.55) continue;
+                g.fillStyle = rand()<.17 ? "#e99affc7" : tint+"b2";
+                g.fillRect(wx,wy,s*2,s*1.5);
+              }
+            }
+          }
+          if (near && t>.4) {
+            const k = edge+s;
+            glow(g,k,y+bh*.35,12*s,bh*.76,tint+"bf");
+            line(g,tint,2*s,k,y,k,y+bh*.78);
+            line(g,"#fdefff",.65*s,k,y,k,y+bh*.5);
+            if (bw>23*s) {
+              g.fillStyle="#09092e";
+              g.fillRect(x-5*s,y+6*s,10*s,bh*.7);
+              for (let j=0;j<3 && j*7*s<bh*.48;j++) {
+                const bi = y+10*s+j*7*s;
+                path(g,tint,x-3*s,bi,x+3*s,bi-3*s,x+3*s,bi+1*s,x-3*s,bi+4*s);
+              }
+            }
+          }
+          left+=bw+rand()*s;
+        }
+      }
+      g.globalAlpha=1;
+      glow(g,cx,hy,w*.41,H*.121,"#412c99d4");
+      glow(g,cx,hy,w*.4,H*.06,"#ec46ff8c");
+
+      // Perspective grid and a reflected strip of horizon light.
+      const depth = h-hy;
+      g.fillStyle=gradient(g,0,hy,0,h,"#261768","#100d38","#070722","#06051a");
+      g.fillRect(0,hy,w,depth);
+      for (let i=-16;i<=16;i++) {
+        const dx = i*w*.27;
+        const color = i>0 ? "#b14dff" : "#277fff";
+        line(g,gradient(g,0,hy,0,h,color+"94",color+"63",color+"00"),1,cx+dx*.023,hy,cx+dx,h);
+      }
+      const rail = gradient(g,0,hy,w,hy,"#20cbff","#684ffc","#f233fd");
+      for (let i=0;i<12;i++) {
+        const f = (Math.pow(1.38,i)-1)/34;
+        if (f>1) break;
+        g.globalAlpha=.52*(1-f);
+        line(g,rail,.8+s*f,0,hy+depth*f,w,hy+depth*f);
+      }
+      g.globalAlpha=1;
+      glow(g,cx,hy,w*.46,depth*.64,"#6e27ff87");
+      glow(g,0,hy,w*.68,depth*.19,"#104dfff0");
+      glow(g,w,hy,w*.68,depth*.19,"#ff08cb9e");
+      line(g,rail,1.65,0,hy,w,hy);
+      glow(g,cx,hy,w*.39,7*s,"#ff97fdcc");
+      g.fillStyle=gradient(g,0,baseY,0,h,"#07072500","#07072566","#07061ae3");
+      g.fillRect(0,baseY,w,h-baseY);
+    }
+
+    // Cache the cut-glass shell and rotating facets separately so that
+    // reflections stay in the same place as the city lights.
+    const crystal = document.createElement("canvas");
+    const facets = document.createElement("canvas");
+    let crystalTheme;
+    function buildCrystal(theme) {
+      crystalTheme = theme;
+      crystal.width = crystal.height = Math.ceil(layout.coreR * layout.dpr * 3.6);
+      const g = crystal.getContext("2d");
+      g.translate(crystal.width/2, crystal.height/2);
+      g.scale(crystal.width/360,crystal.height/360);
+      const a = theme.primary, b = theme.secondary;
+      glow(g,-44,-22,136,145,a+"86");
+      glow(g,49,22,131,147,b+"81");
+      glow(g,0,0,149,149,theme.deep+"eb");
+      const glass = g.createConicGradient(-2.22,0,0);
+      [a, "#f3ffff", "#8b75ff",b,"#ffe4fe",b,"#8733ff",theme.deep,a,"#f3ffff",a].forEach((c,i)=>glass.addColorStop(i/10,c));
+      dot(g,0,0,101,glass);
+      // Only this annulus turns. Light direction, lens and digits stay fixed.
+      facets.width = facets.height = Math.ceil(layout.coreR * layout.dpr * 2.04);
+      const cut = facets.getContext("2d");
+      cut.translate(facets.width/2,facets.height/2);
+      cut.scale(facets.width/204,facets.height/204);
+      cut.beginPath();
+      cut.arc(0,0,98.4,0,TAU);
+      cut.arc(0,0,81.5,0,TAU,true);
+      cut.clip();
+      cut.globalAlpha = .86;
+      const point = (r,t) => [Math.cos(t)*r,Math.sin(t)*r];
+      for (let i=0; i<18; i++) {
+        const t = (i+.15)*TAU/18, step = TAU/18;
+        const p = point(100,t), q = point(100,t+step);
+        const u = point(78,t-step*.19), v = point(78,t+step*.81);
+        const m = point(89,t+step*.35);
+        path(cut,gradient(cut,...p,...v,"#ffffffa8","#390dd170"),...p,...q,...m);
+        path(cut,gradient(cut,...p,...u,"#3c01a232","#080f68de"),...p,...m,...u);
+        path(cut,gradient(cut,...q,...m,"#e5f6ff8c","#2065ff6b"),...m,...q,...v);
+        path(cut,i%3 ? "#281dbc91" : "#fafbff94",...m,...v,...u);
+        line(cut,"#ffffff7a",.7,...u,...p);
+        line(cut,"#ffffff45",.5,...p,...m);
+      }
+      const facetShade = g.createRadialGradient(0,0,74,0,0,101);
+      ["#030f52ea","#08076546","#1107a811","#ecfaff54","#fffaffee"].forEach((color,i)=>facetShade.addColorStop(i/4,color));
+      dot(g,0,0,101,facetShade);
+      ring(g,0,0,101,glass,1.9);
+      ring(g,0,0,98.6,"#ffffffd9",1.25);
+      ring(g,0,0,92.8,"#ffffff6b",.7);
+      dot(g,0,0,80,"#0c0a43");
+      ring(g,0,0,81,glass,1.1);
+      dot(g,0,0,72,gradient(g,-58,-62,50,58,"#112981","#080e39","#1b0948"));
+      ring(g,0,0,71,"#686aff99",1.2);
+      const lens = g.createRadialGradient(-7,-6,12,0,0,71);
+      lens.addColorStop(0,"#101854");
+      lens.addColorStop(.72,"#14094238");
+      lens.addColorStop(1,"#674bff60");
+      dot(g,0,0,71,lens);
+      glow(g,-25,-36,48,32,a+"30");
+      glow(g,32,44,42,26,b+"28");
+      // Faint internal refractions along the lens.
+      g.save();
+      g.beginPath(); g.arc(0,0,69,0,TAU); g.clip();
+      g.fillStyle=gradient(g,-40,-68,-12,-19,"#efffff41","#eeffff00");
+      g.beginPath(); g.ellipse(-19,-52,66,30,-.34,0,TAU); g.fill();
+      for (let y=-66;y<=65;y+=4) line(g,"#9eaeff09",.61,-70,y,70,y);
+      g.restore();
+      ring(g,0,0,67,"#d3eeff47",.75,3.48,4.96);
+      ring(g,0,0,68,"#f7cfff61",.78,.34,1.26);
+
+    }
+
+    // Bevelled digits for the central countdown, independent of installed fonts.
+    const digits = [
+      "M8 0H36L44 8V54L36 62H8L0 54V8ZM14 12V50H30V12Z",
+      "M0 10L16 0H27V62H12V16L0 22Z",
+      "M0 8L8 0H36L44 8V29L35 37H14V50H44V62H0V33L8 25H30V12H14V18H0Z",
+      "M0 0H36L44 8V25L38 31L44 37V54L36 62H0V50H30V37H9V25H30V12H0Z",
+      "M18 0H33L15 37H28V21H41V37H46V49H41V62H28V49H0V37Z",
+      "M0 0H44V12H14V24H36L44 32V54L36 62H0V50H30V36H0Z",
+      "M8 0H41V12H14V24H36L44 32V54L36 62H8L0 54V8ZM14 36V50H30V36Z",
+      "M0 0H44V13L23 62H7L29 12H0Z",
+      "M8 0H36L44 8V25L38 31L44 37V54L36 62H8L0 54V37L6 31L0 25V8ZM14 12V25H30V12ZM14 37V50H30V37Z",
+      "M8 0H36L44 8V54L36 62H2V50H30V38H8L0 30V8ZM14 12V26H30V12Z"
+    ].map(d => new Path2D(d));
+
+    function countdown(remaining) {
+      const chars = String(remaining).split("");
+      const r = layout.coreR;
+      const width = ch => ch==="1" ? 27 : 44;
+      const totalWidth = chars.reduce((sum,ch)=>sum+width(ch)+7,-7);
+      const scale = (r < 52 ? 1.05 : .94)*(1+state.core.flash*.08);
+      ctx.save();
+      ctx.transform(scale,0,-.086,scale,0,0);
+      ctx.translate(-totalWidth/2-1, r < 52 ? -31 : -41);
+      for (const ch of chars) {
+        const p = digits[ch];
+        ctx.save();
+        ctx.translate(0,3);
+        ctx.fillStyle="#2750c9";
+        ctx.fill(p,"evenodd");
+        ctx.restore();
+        ctx.fillStyle=gradient(ctx,0,22,0,62,"#ffffff","#ecffff","#91efff");
+        ctx.fill(p,"evenodd");
+        ctx.translate(width(ch)+7,0);
+      }
+      ctx.restore();
+      if (r<52) return;
+      ctx.fillStyle="#c8edff";
+      ctx.textAlign="center";
+      ctx.textBaseline="middle";
+      ctx.font='800 15px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+      ctx.fillText("剩 余",0,40);
+      line(ctx,"#4bdcff",1.8,-34,40,-23,40);
+      line(ctx,"#ee84ff",1.8,23,40,34,40);
+    }
+
+    function drawLauncher(theme, clock) {
+      const {coreX:x,coreY,coreR,launcherTipY:tip,launcherLen:len,baseY:y,pinHeadR:r,outer,tiny}=layout;
+      const c=state.core;
+      const top=coreY+c.recoilY+coreR*c.scale;
+      const blocked = laneBlocked();
+      const a = blocked ? "#ff536e" : theme.primary;
+      const b = theme.secondary;
+      const reload=state.launcherReload;
+      const breath=.5+.5*Math.sin(clock*4);
+
+      // Guide and upward moving markers. Keep arrows below the tail orbit.
+      ctx.save();
+      ctx.setLineDash([len*.065,len*.077]);
+      ctx.lineDashOffset=clock*len*.84;
+      line(ctx,gradient(ctx,x,tip,x,top,a+"fe","#e7f5ffbe",a+"5e"),Math.max(1,len*.02), x,tip-5,x,top);
+      ctx.restore();
+      const arrowY=tip-(tip-coreY-outer)*.45;
+      const size=Math.min((tip-coreY-outer)*.24,len*.12);
+      for (let i=0;i<2;i++) {
+        const py=arrowY-(i+breath*.4)*size;
+        ctx.globalAlpha=(i===0 ? .95:.62)-breath*.2;
+        path(ctx,i ? a : "#d9ffff",x-size,py+size*.64,x,py,x+size,py+size*.64,x+size,py+size,x,py+size*.39,x-size,py+size);
+      }
+      ctx.globalAlpha=1;
+
+      // The emitter ring is elliptical in perspective, with counter-rotating rails.
+      const pad=Math.min(len*1.19, layout.w*.28);
+      ctx.save();
+      ctx.translate(x,y+len*.045);
+      ctx.scale(pad/100,pad*(tiny ? .165 : .21)/100);
+      glow(ctx,0,0,149,178,a+"60");
+      dot(ctx,0,13,97,"#08072b");
+      const metal=gradient(ctx,-100,0,100,0,theme.deep,"#09092a","#2835b8","#0f0a49","#811fbe");
+      dot(ctx,0,24,95,metal);
+      ring(ctx,0,26,94,b+"a1",2.4,0,Math.PI);
+      dot(ctx,0,0,100,"#120e48");
+      const rail=gradient(ctx,-100,0,100,0,"#37eaff","#2a47ed","#df44ff");
+      ring(ctx,0,0,98,rail,2.4);
+      ring(ctx,0,0,89,rail,6.5);
+      ring(ctx,0,0,77,a+"78",1.5);
+      ring(ctx,0,0,63,a,3);
+      glow(ctx,0,0,84,84,a+"aa");
+      for (let i=0;i<6;i++) {
+        const f=clock*.63+i*TAU/6;
+        ring(ctx,0,0,89,i%2===0 ? "#72fdff" : "#ff83f7",7.4,f,f+.46);
+        ring(ctx,0,0,70,a,3.5,-f,-f+.72);
+      }
+      ring(ctx,0,0,49+breath*9,"#caffff",2.5);
+      ctx.restore();
+      glow(ctx,x,y,pad*.93,len*.084,"#94ffffbc");
+      glow(ctx,x,y,pad*.67,len*.6,a+"74");
+      const beam=gradient(ctx,x,y,x,tip,a+"66",a+"00");
+      path(ctx,beam,x-pad*.43,y,x-pad*.18,tip,x+pad*.18,tip,x+pad*.43,y);
+      for (let i=0;i<12;i++) {
+        const f=(clock*.66+i*.377)%1;
+        const u=x+Math.sin(i*17)*pad*(.25+i%3*.07);
+        const v=y-f*len*.85;
+        ctx.globalAlpha=Math.sin(f*Math.PI)*.79;
+        line(ctx,i%3===0 ? b : a,1.3,u,v,u,v+len*(.025+i%3*.024));
+      }
+      ctx.globalAlpha=1;
+
+      if (state.shot) {
+        const py=tipAt(state.shot.age/FLIGHT);
+        const l=Math.min(y-py,len*2.2);
+        const trail=gradient(ctx,x,py,x,py+l,"#ffffff",theme.primary,theme.primary+"00");
+        path(ctx,trail,x-r*.42,py,x+r*.42,py,x,py+l);
+        glow(ctx,x,py+l*.3,len*.17,l*.68,theme.primary+"b3");
+        glint(ctx,x,py,r*1.34,theme.primary);
+      }
+
+      // Charged pin. The arrowhead and the base share the same vertical axis.
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.globalAlpha=reload;
+      const k=len/100;
+      ctx.scale(k,k*(.76+.24*reload));
+      glow(ctx,0,-48,22,79,a+"d0");
+      line(ctx,a,6,0,-83,0,0);
+      line(ctx,"#ffffff",2.65,0,-90,0,0);
+      path(ctx,"#1657b3",0,-104,12,-73,0,-80,-12,-73);
+      path(ctx,a,0,-104,11,-76,0,-83,-11,-76);
+      path(ctx,"#ffffff",0,-104,0,-83,-11,-76);
+      path(ctx,"#ffffff",0,-104,3,-83,-3,-83);
+      glint(ctx,0,-102,5+breath*3,a);
+      path(ctx,"#fff",0,-26,7,-17,0,-12,-7,-17);
+      orb(0,0,14,a,true);
+      ring(ctx,0,0,17,a,1.4);
+      ctx.restore();
+    }
+
+    function drawEffects() {
+      const {coreX,coreR,coreY}=layout;
+      for (const r of state.rings) {
+        const t=r.life/r.maxLife;
+        const rad=r.r+(r.maxR-r.r)*(1-(1-t)**2);
+        ctx.globalAlpha=(1-t)*.68;
+        ring(ctx,r.x,r.y,rad,r.color,r.lineWidth*(1-t*.7));
+        if (t<.6) ring(ctx,r.x,r.y,rad*.8,"#fff",.78);
+      }
+      for (const p of state.particles) {
+        const f=1-p.life/p.maxLife;
+        ctx.globalAlpha=f;
+        if (p.spark) {
+          glint(ctx,p.x,p.y,p.size*(2.4+f),p.color);
+          continue;
+        }
+        const len=Math.min(.056*f,p.life);
+        const x=p.x-p.vx*len, y=p.y-p.vy*len;
+        line(ctx,p.color,p.size*1.4*f,p.x,p.y,x,y);
+        dot(ctx,p.x,p.y,p.size*.95*f,"#fff");
+      }
+      ctx.globalAlpha=1;
+      for (const s of state.shards) {
+        ctx.save();
+        ctx.globalAlpha=1-s.life/s.maxLife;
+        ctx.translate(s.x,s.y);
+        ctx.rotate(s.angle);
+        const l=s.len;
+        if (s.poly) {
+          path(ctx,s.color,.8*l,0,-.4*l,l*.42,-.47*l,-.4*l);
+          path(ctx,"#ffffff7d",.8*l,0,-.44*l,0,-.47*l,-.4*l);
+        } else line(ctx,s.color,2.4,-l*.5,0,l*.5,0);
+        ctx.restore();
+      }
+      if (state.phase==="playing" && state.core.flash>0) {
+        const f=state.core.flash, color=state.pinned[state.pinned.length-1].color;
+        const y=coreY+state.core.recoilY+coreR*state.core.scale;
+        ctx.globalAlpha=f;
+        glow(ctx,coreX,y,coreR,coreR*.19,color+"cc");
+        glow(ctx,coreX,y,coreR*.85,coreR*.055,"#ffffff");
+        glint(ctx,coreX,y,coreR*.48*f,color);
+        ctx.globalAlpha=1;
+      }
+    }
+    // World layers use physical CSS pixel positions. The sphere's local radius is 100.
+    function drawCore(theme) {
+      const {coreX:cx,coreY,coreR:r} = layout, c=state.core;
+      if (crystalTheme !== theme) buildCrystal(theme);
+      ctx.save();
+      ctx.translate(cx,coreY+c.recoilY);
+      const k=r*c.scale/100;
+      ctx.scale(k*(1+.65*c.squash), k*(1-.55*c.squash));
+      ctx.drawImage(crystal,-180,-180,360,360);
+
+      const hot = state.phase === "shattering";
+      const primary = hot ? "#ff335f" : theme.primary;
+      const secondary = hot ? "#ff6846" : theme.secondary;
+      ctx.save();
+      ctx.rotate(c.angle);
+      ctx.drawImage(facets,-102,-102,204,204);
+      ctx.restore();
+      glint(ctx,-77,-63,16,primary);
+      glint(ctx,86,51,11,secondary);
+      glint(ctx,46,-85,6,"#ffbdfb");
+      glint(ctx,-64,66,5,primary);
+      const step=TAU/state.pinsNeeded;
+      for (let i=0; i<state.pinsNeeded; i++) {
+        const from = i*step-DOWN, lit = i < state.pinsOnCore;
+        const color = state.pinsNeeded-state.pinsOnCore <= 3 ? "#ffdc51" : primary;
+        ring(ctx,0,0,76,lit ? color : "#605cca9c",4.1,from+.026,from+step-.026);
+        if (lit) ring(ctx,0,0,76,"#ffffff99",1,from+.026,from+step-.026);
+      }
+      // Two asymmetric fins give an unambiguous rotation cue even before pin one.
+      ctx.save();
+      ctx.rotate(c.angle);
+      for (const color of [primary,secondary]) {
+        const d=c.dir;
+        ctx.save();
+        ctx.scale(1,d);
+        const radius=110+c.pulse*9;
+        ring(ctx,0,0,radius,color+"43",8,-1.73,-.06);
+        ring(ctx,0,0,radius,color,3.1,-1.75,-.045);
+        ring(ctx,0,0,radius,"#ffffffbc",1,-1.46,-.035);
+        ring(ctx,0,0,radius+5,color+"aa",1.4,-1.53,-.5);
+        path(ctx,color,radius-6,-10,radius+6,-10,radius,7);
+        glow(ctx,radius,-3,14,15,color+"8f");
+        for (let i=0;i<3;i++) ring(ctx,0,0,radius,color,2,-1.89-i*.105,-1.83-i*.105);
+        ctx.restore();
+        ctx.rotate(Math.PI);
+      }
+      ctx.restore();
+      if (c.reverseFlash>0 || c.reverseIn<.28) {
+        const f = c.reverseFlash || (1-c.reverseIn/.28);
+        ctx.globalAlpha = f;
+        ring(ctx,0,0,121,"#ff498e",2.5);
+        for (let i=0; i<12; i++) ring(ctx,0,0,126,"#ffe19c",3.5,i*TAU/12,i*TAU/12+.18);
+        ctx.globalAlpha = 1;
+      }
+      if (c.flash>0) {
+        ctx.globalAlpha=c.flash;
+        glow(ctx,0,85,108,95,primary+"bd");
+        ring(ctx,0,0,102,"#ffffff",3.2);
+        ctx.globalAlpha=1;
+      }
+      if (hot) {
+        dot(ctx,0,0,100,"#df10447f");
+        for (let i=0;i<7;i++) {
+          ctx.rotate(TAU/7);
+          path(ctx,"#ffe0dd",0,0,50,12,48,4,100,0,43,-1,46,7);
+        }
+      } else {
+        countdown(state.pinsNeeded-state.pinsOnCore);
+      }
+      ctx.restore();
+    }
+
+    function drawOrbit() {
+      const {coreX:x,coreY:y,outer} = layout;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.scale(outer,outer);
+      const r=1.042;
+      for (let i=0; i<100; i++) {
+        const angle=i*TAU/100;
+        const color = Math.cos(angle)>0 ? "#f48cff" : "#8bdeff";
+        const major=i%5===0;
+        const len=major ? .036 : .014;
+        const dx=Math.cos(angle),dy=Math.sin(angle);
+        line(ctx,color+(major?"8c":"66"),major ? .009 : .005,dx*r,dy*r,dx*(r-len),dy*(r-len));
+      }
+      for (const color of ["#ff81ff","#51edff"]) {
+        ring(ctx,0,0,1.087,color+"68",.005,-.46,.46);
+        for (let j=-1;j<=1;j++) ring(ctx,0,0,1.087,color+"ae",.012,j*.4-.04,j*.4+.04);
+        ctx.rotate(Math.PI);
+      }
+      ctx.restore();
+    }
+
+    function orb(x,y,r,color,hot=false) {
+      glow(ctx,x,y,r*2.5,r*2.5,color+"91");
+      dot(ctx,x,y,r*1.05,"#0c184b");
+      dot(ctx,x,y,r,color);
+      dot(ctx,x,y,r*.83,gradient(ctx,x-r,y-r,x+r*.3,y+r,"#ffffff",color,"#122c86"));
+      ring(ctx,x,y,r*.94,"#efffff",Math.max(.85,r*.095));
+      dot(ctx,x,y,r*(hot ? .67 : .46),"#ffffff");
+      dot(ctx,x-r*.4,y-r*.4,r*.14,"#ffffff");
+    }
+
+    function drawPins() {
+      const {coreX, coreY,coreR, pinLen,pinHeadR:r}=layout, c=state.core;
+      ctx.save();
+      ctx.translate(coreX,coreY+c.recoilY);
+      ctx.scale(c.scale,c.scale);
+      for (const p of state.pinned) {
+        const t = p.localAngle+c.angle;
+        const col = state.phase==="shattering" && state.failedPin===p ? "#ff244b" : p.color;
+        const end = coreR+pinLen;
+        const pop = Math.sin(Math.PI*p.pop)*(1-p.pop);
+        ctx.save();
+        ctx.rotate(t);
+        line(ctx,"#080629c5",r*.54,coreR,0,end,0);
+        line(ctx,col,r*.34,coreR,0,end,0);
+        line(ctx,"#fff",r*.135,coreR,0,end,0);
+        if (p.isHazard) {
+          ctx.translate(end,0);
+          ctx.scale(r,r);
+          glow(ctx,0,0,3,3,"#ff103fbf");
+          path(ctx,"#ff3052",-1.36,0,0,-1.08,1.36,0,0,1.08);
+          path(ctx,"#fffbe9",-.75,0,0,-.55,.8,0,0,.55);
+        } else {
+          orb(end,0,r*(1+.22*pop),col,p.pop<.72);
+          if (p.pop<1) ring(ctx,end,0,r*(1+1.35*p.pop),col+"79",1.6*(1-p.pop));
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      const {dpr,coreX,coreY}=layout;
+      const theme = getTheme();
+      const live = state.phase === "ready" || state.phase === "playing";
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.drawImage(scenery,0,0);
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      const clock = reduceMotion.matches ? 0 : state.time;
+      for (const star of stars) {
+        ctx.globalAlpha=.27+.25*Math.sin(star.phase+clock*2);
+        glint(ctx,star.x,star.y,star.r,"#c8dcff");
+      }
+      ctx.globalAlpha=1;
+      ctx.save();
+      if (!reduceMotion.matches && state.shake) {
+        const a=state.shake**2*9;
+        ctx.translate(Math.sin(clock*170)*a,Math.cos(clock*120)*a);
+      }
+      if (live) drawLauncher(theme,clock);
+      if (live || state.phase==="shattering") {
+        drawOrbit();
+        drawPins();
+        drawCore(theme);
+      }
+      drawEffects();
+      ctx.restore();
+      if (state.flash>0) {
+        ctx.globalAlpha=state.flash*(reduceMotion.matches ? .25 : 1);
+        ctx.fillStyle=state.phase==="bursting" ? theme.primary : "#ff1656";
+        ctx.fillRect(0,0,layout.w,layout.h);
+        ctx.globalAlpha=1;
+      }
+    }
+    computeLayout();
+    resetRun();
+    render();
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(computeLayout).observe(stage);
+    window.addEventListener("resize",computeLayout);
+    let lastTime = performance.now();
+    document.addEventListener("visibilitychange", () => { lastTime = performance.now(); });
+    function frame(now) {
+      const dt = clamp((now-lastTime)/1000, 0, .08);
+      lastTime = now;
+      if (!document.hidden) {
+        update(dt);
+        render();
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

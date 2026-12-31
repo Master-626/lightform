@@ -155,7 +155,7 @@ const coverObserver = new IntersectionObserver((entries) => {
 })
 const cards = works.map((work, i) => {
   const card = document.createElement('a')
-  card.className = 'work'
+  card.className = work.portrait ? 'work portrait' : 'work'
   card.href = link(work)
   card.innerHTML = `
     <div class="cover"><img src="${poster(work)}" width="864" height="486" loading="lazy" alt="${work.alt}"></div>
@@ -216,7 +216,7 @@ function loadWork(launch = true) {
   $('.standalone').href = $('.fullscreen').href = url
   quality.setAttribute('aria-checked', lite)
   stage.replaceChildren()
-  stage.style.backgroundImage = `url("${still(current)}")`
+  stage.style.backgroundImage = `url("${still(current, current.portrait)}")`
   if (!launch) {
     const button = document.createElement('button')
     button.className = 'pill primary start'
