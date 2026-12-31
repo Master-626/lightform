@@ -33,3 +33,12 @@ Twelve works joined the exhibition after the first sixteen. Each was designed af
 | Polaris | [A-Starry-Sky](https://github.com/Dante83/A-Starry-Sky#enabling-aurora-borealis), [Erosion](https://github.com/ctkrug/erosion), [Three.js](https://github.com/mrdoob/three.js) |
 | Bamboo Veil | [Shan, Shui](https://github.com/LingDong-/shan-shui-inf#readme), [three-volumetric-pass](https://github.com/Ameobea/three-volumetric-pass#readme) |
 | Helion | [postprocessing](https://github.com/pmndrs/postprocessing), [webgl-noise](https://github.com/ashima/webgl-noise), [d3-geo](https://github.com/d3/d3-geo) |
+
+## Neon Core Pin · 钉爆霓虹球
+
+Two MIT-licensed browser games informed the integration checks for [Neon Core Pin](works/neon-core-pin/). The game, artwork and sound effects come from the supplied standalone HTML file. No code or assets were imported from either reference.
+
+| GitHub project | What to check in Lightform |
+| --- | --- |
+| [Core Ball Webgame](https://github.com/Hanazar-Games/Core-Ball-Webgame) | Its [canvas input handlers](https://github.com/Hanazar-Games/Core-Ball-Webgame/blob/main/src/app.js) support pointer and keyboard play. Make the game canvas reachable by Tab inside the gallery frame and check that Space fires a pin without scrolling the page. |
+| [Needles](https://github.com/Icatme/needles) | Its [collision rules](https://github.com/Icatme/needles/blob/main/js/core/AngularCollisionRules.js) use chord distance to measure clearance from pins and obstacles. Check both a pin collision and the second crystal’s red spikes. Neon Core Pin also checks the moving tip as it crosses the ring. |

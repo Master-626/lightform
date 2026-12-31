@@ -583,6 +583,24 @@ export const works = [
       ['Space', 'Play or pause'],
     ],
   },
+  {
+    slug: 'neon-core-pin',
+    name: 'Neon Core Pin · 钉爆霓虹球',
+    theme: 'Play',
+    medium: 'One-tap timing game',
+    stills: ['cover', 'first-shot', 'seven-pins', 'second-core'],
+    portrait: 'first-shot',
+    alt: 'Glowing pins around a spinning crystal above a neon city.',
+    description:
+      'Land twelve pins to shatter the first crystal. The first five find a gap for you. After that, watch for reversals and wait when the launcher turns red. Squeeze through a narrow gap for 50 extra points.',
+    techniques: ['Canvas 2D', 'Collision prediction', 'Web Audio'],
+    controls: [
+      ['Tap / Click', 'Fire a pin'],
+      ['Space / ↑ / W', 'Fire with the keyboard'],
+      ['Enter / Space', 'Retry after a collision'],
+      ['Speaker', 'Toggle sound'],
+    ],
+  },
 ]
 
 export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss']

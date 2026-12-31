@@ -1,10 +1,10 @@
-[![Lightform — 34 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
+[![Lightform — 35 interactive real-time rendering works](docs/contact-sheet.jpg)](docs/reel.mp4)
 
 # Lightform
 
 **Live demo:** https://master-626.github.io/lightform/
 
-Orbit a spinning black hole, fly past a golden-hour summit or stir a cloud of glowing plankton. **Lightform** is an open-source exhibition of thirty-four interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
+Orbit a spinning black hole, fly past a golden-hour summit or stir a cloud of glowing plankton. **Lightform** is an open-source exhibition of thirty-five interactive rendering experiments for the browser. Each work pairs a live scene with a guide to its controls and the techniques behind the image. Everything runs from static files, including the shaders, fonts and preview clips.
 
 [Contact sheet](docs/contact-sheet.jpg) · [32-second reel of the original collection](docs/reel.mp4) · [Design references](REFERENCES.md)
 
@@ -17,6 +17,8 @@ python3 serve.py
 ```
 
 Open [the exhibition](http://127.0.0.1:8000/) or jump straight to [Alpenglow](http://127.0.0.1:8000/#work/alpenglow). Pass a port with `python3 serve.py 8080` if needed. Use HTTP because the demos load ES modules, shader files and binary assets with browser requests. A recent WebGL 2 browser with hardware acceleration is recommended. The gallery, clips and stills also work without WebGL.
+
+Play [Neon Core Pin · 钉爆霓虹球](http://127.0.0.1:8000/#work/neon-core-pin) in the gallery or open its [standalone HTML file](works/neon-core-pin/index.html) directly while offline. Tap or press Space to fire. Land twelve pins to break the first crystal. Wait for a gap when the launcher turns red.
 
 ## Gallery
 
@@ -39,8 +41,8 @@ Select a title to open the folder containing its standalone `index.html`. In the
 | ![Hover racing](works/game/previews/poster.webp) | ![Aurora over an Arctic fjord](works/aurora-glacier-fjord/previews/poster.webp) | ![Misty bamboo valley](works/ancient-bamboo-mist/previews/poster.webp) | ![Orbital Dyson ring](works/dyson-ring-megastructure/previews/poster.webp) |
 | **[29 · Steady Hands](works/rage-tower-duel/)** | **[30 · Glass Bridge](works/rage-glass-bridge/)** | **[31 · Sky Island](works/rage-slingshot-island/)** | **[32 · Caustic Cathedral](works/caustic-cathedral/)** |
 | ![Precision stacking duel](works/rage-tower-duel/previews/poster.webp) | ![Glass bridge crossing](works/rage-glass-bridge/previews/poster.webp) | ![Floating island duel](works/rage-slingshot-island/previews/poster.webp) | ![Sunlight through a submerged rose window](works/caustic-cathedral/previews/poster.webp) |
-| **[33 · Subsurface Imperial Jade](works/subsurface-jade/)** | **[34 · Ferrofluid Crown](works/ferrofluid-crown/)** | | |
-| ![Carved jade dragon and lotus](works/subsurface-jade/previews/poster.webp) | ![Magnetic ferrofluid crown](works/ferrofluid-crown/previews/poster.webp) | | |
+| **[33 · Subsurface Imperial Jade](works/subsurface-jade/)** | **[34 · Ferrofluid Crown](works/ferrofluid-crown/)** | **[35 · Neon Core Pin](works/neon-core-pin/)** | |
+| ![Carved jade dragon and lotus](works/subsurface-jade/previews/poster.webp) | ![Magnetic ferrofluid crown](works/ferrofluid-crown/previews/poster.webp) | ![Glowing pins around a spinning crystal](works/neon-core-pin/previews/poster.webp) | |
 
 The canyon flight keeps its original title *Umbra*. The newer spinning black hole is listed as **Kerr Umbra**, and the earlier black-hole simulator is listed by its first preset, **Event Horizon**.
 
@@ -75,7 +77,7 @@ The canyon flight keeps its original title *Umbra*. The newer spinning black hol
 
 ## Maintaining the collection
 
-[The catalog](catalog.mjs) holds the display order, slugs, captions, controls and image keys. Each demo lives in `works/<slug>/`. Its first listed still supplies the gallery poster. A single iframe hosts the active work and is removed on exit.
+[The catalog](catalog.mjs) holds the display order, slugs, captions, controls and image keys. Each demo lives in `works/<slug>/`. Its first listed still supplies the gallery poster. Set `portrait` to a vertical still key to use a 9:16 player with that image while the game loads. A single iframe hosts the active work and is removed on exit.
 
 These optional tools use Node.js 20 or newer. The HTTP check expects the local server to be running. The media script also needs FFmpeg with libx264, libwebp, drawtext and WOFF2 font support.
 
