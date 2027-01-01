@@ -817,60 +817,6 @@ kbd {
   object-fit: cover;
   transition: transform 0.5s;
 }
-/* Portrait games keep a wide cover for the gallery and tall stills for the viewer. */
-.portrait .detail-layout {
-  --player-width: clamp(370px, 43svh, 540px);
-}
-.portrait .stage {
-  width: 100%;
-  aspect-ratio: 9/16;
-  max-height: max(360px, 78svh);
-  margin-inline: auto;
-}
-.portrait .work-heading {
-  display: block;
-  container-type: inline-size;
-}
-.portrait #title {
-  font-size: clamp(26px, 9.4cqi, 54px);
-}
-.portrait #title,
-.portrait .work-name {
-  word-break: keep-all;
-}
-.portrait .stills > div {
-  grid-template-columns: 3.16fr; /* (16/9) / (9/16) */
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 0.6em;
-}
-.portrait .stills img {
-  aspect-ratio: auto;
-  max-height: none;
-}
-@media (min-width: 881px) {
-  .portrait .detail-layout {
-    grid-template-columns: min(var(--player-width), 52%) minmax(0, 510px);
-    justify-content: center;
-    column-gap: clamp(40px, 5vw, 100px);
-  }
-  .portrait .work-notes {
-    grid-area: 2/2;
-  }
-  .portrait .stills {
-    grid-area: 3/2;
-  }
-}
-@media (max-width: 880px) {
-  .portrait .player {
-    order: -1;
-    width: min(100%, var(--player-width));
-    margin: 0 auto 1em;
-  }
-  .portrait .stage {
-    max-height: max(320px, 100svh - var(--head) - 90px);
-  }
-}
 /* Overlays */
 html:has(dialog[open]) {
   overflow: hidden;
@@ -1399,6 +1345,16 @@ dialog::backdrop {
     margin-top: 0.5em;
   }
 }
+.portrait .detail-layout {
+  --player-width: clamp(370px, 43svh, 540px);
+}
+.portrait .work-heading {
+  display: block;
+  container-type: inline-size;
+}
+.portrait .work-name {
+  word-break: keep-all;
+}
 /* Portrait games keep the play area and the touch controls in one viewport. */
 .portrait .stage {
   width: 100%;
@@ -1411,6 +1367,8 @@ dialog::backdrop {
   word-break: keep-all;
 }
 .portrait .stills > div {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.7em;
 }
@@ -1425,6 +1383,7 @@ dialog::backdrop {
   .portrait .detail-layout {
     grid-template-columns: clamp(370px, 46svh, min(46%, 540px)) minmax(0, 30em);
     justify-content: center;
+    column-gap: clamp(40px, 5vw, 100px);
   }
   .portrait .work-notes {
     grid-area: 2/2;
@@ -1439,8 +1398,9 @@ dialog::backdrop {
     font-size: clamp(24px, 8.25vw, 38px);
   }
   .portrait .player {
+    order: -1;
     width: min(100%, 440px);
-    margin-inline: auto;
+    margin: 0 auto 1em;
   }
   .portrait .stage {
     max-height: max(330px, calc(100svh - 255px));

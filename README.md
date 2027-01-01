@@ -43,9 +43,9 @@ Select a title to open the folder containing its standalone `index.html`. In the
 | ![Hover racing](works/game/previews/poster.webp) | ![Aurora over an Arctic fjord](works/aurora-glacier-fjord/previews/poster.webp) | ![Misty bamboo valley](works/ancient-bamboo-mist/previews/poster.webp) | ![Orbital Dyson ring](works/dyson-ring-megastructure/previews/poster.webp) |
 | **[29 · Steady Hands](works/rage-tower-duel/)** | **[30 · Glass Bridge](works/rage-glass-bridge/)** | **[31 · Sky Island](works/rage-slingshot-island/)** | **[32 · Caustic Cathedral](works/caustic-cathedral/)** |
 | ![Precision stacking duel](works/rage-tower-duel/previews/poster.webp) | ![Glass bridge crossing](works/rage-glass-bridge/previews/poster.webp) | ![Floating island duel](works/rage-slingshot-island/previews/poster.webp) | ![Sunlight through a submerged rose window](works/caustic-cathedral/previews/poster.webp) |
-| **[33 · Subsurface Imperial Jade](works/subsurface-jade/)** | **[34 · Ferrofluid Crown](works/ferrofluid-crown/)** | **[35 · Anvil Spark Forge · 一锤定音](works/anvil-forge/)** | **[36 · Neon Core Pin](works/neon-core-pin/)** |
+| **[33 · Subsurface Imperial Jade](works/subsurface-jade/)** | **[34 · Ferrofluid Crown](works/ferrofluid-crown/)** | **[35 · Anvil Spark Forge · 一锤定音](works/anvil-forge/)** | **[36 · Neon Core Pin · 钉爆霓虹球](works/neon-core-pin/)** |
 | ![Carved jade dragon and lotus](works/subsurface-jade/previews/poster.webp) | ![Magnetic ferrofluid crown](works/ferrofluid-crown/previews/poster.webp) | ![A hammer poised over glowing steel](works/anvil-forge/previews/poster.webp) | ![Glowing pins around a spinning crystal](works/neon-core-pin/previews/poster.webp) |
-| **[37 · Koi Nocturne](works/koi-nocturne/)** | | | |
+| **[37 · Koi Nocturne · 鲤鱼夜曲](works/koi-nocturne/)** | | | |
 | ![Long-finned koi circling among blossoms](works/koi-nocturne/previews/poster.webp) | | | |
 
 The canyon flight keeps its original title *Umbra*. The newer spinning black hole is listed as **Kerr Umbra**, and the earlier black-hole simulator is listed by its first preset, **Event Horizon**.
