@@ -881,6 +881,9 @@ dialog::backdrop {
   background: #050506;
   border-radius: 8px;
 }
+.portrait .media-content img {
+  aspect-ratio: auto;
+}
 .media-nav {
   gap: 1.5em;
   justify-content: center;
@@ -1340,6 +1343,67 @@ dialog::backdrop {
   }
   #about .text-link {
     margin-top: 0.5em;
+  }
+}
+.portrait .detail-layout {
+  --player-width: clamp(370px, 43svh, 540px);
+}
+.portrait .work-heading {
+  display: block;
+  container-type: inline-size;
+}
+.portrait .work-name {
+  word-break: keep-all;
+}
+/* Portrait games keep the play area and the touch controls in one viewport. */
+.portrait .stage {
+  width: 100%;
+  margin-inline: 0;
+  aspect-ratio: 9/16;
+  max-height: max(420px, calc(100svh - var(--head) - 106px));
+}
+.portrait #title {
+  font-size: clamp(36px, 2.85vw, 50px);
+  word-break: keep-all;
+}
+.portrait .stills > div {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.7em;
+}
+.portrait .stills img {
+  aspect-ratio: 1;
+  max-height: none;
+}
+.portrait .media-content img {
+  aspect-ratio: auto;
+}
+@media (min-width: 881px) {
+  .portrait .detail-layout {
+    grid-template-columns: clamp(370px, 46svh, min(46%, 540px)) minmax(0, 30em);
+    justify-content: center;
+    column-gap: clamp(40px, 5vw, 100px);
+  }
+  .portrait .work-notes {
+    grid-area: 2/2;
+  }
+  .portrait .stills {
+    grid-area: 3/2;
+    margin-top: 1.9em;
+  }
+}
+@media (max-width: 880px) {
+  .portrait #title {
+    font-size: clamp(24px, 8.25vw, 38px);
+  }
+  .portrait .player {
+    order: -1;
+    width: min(100%, 440px);
+    margin: 0 auto 1em;
+  }
+  .portrait .stage {
+    max-height: max(330px, calc(100svh - 255px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

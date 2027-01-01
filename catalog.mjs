@@ -583,9 +583,64 @@ export const works = [
       ['Space', 'Play or pause'],
     ],
   },
+  {
+    slug: 'anvil-forge',
+    name: 'Anvil Spark Forge · 一锤定音',
+    theme: 'Play',
+    medium: 'One-tap forging game',
+    portrait: 'sunset-forge',
+    stills: ['sunset-forge', 'first-strike', 'double-strike', 'shattered-blade'],
+    alt: 'A black and gold hammer poised over glowing steel against a mountain sunset.',
+    description:
+      'Strike when the white diamond enters the gold frame to keep the steel hot. Aim for the center to build a perfect streak and multiply your score. When the frame turns blue, strike again on the rebound.',
+    techniques: ['Layered Canvas 2D', 'Spark physics', 'Web Audio'],
+    controls: [
+      ['Tap / Click', 'Strike or retry'],
+      ['Space / Enter / ↓', 'Play by keyboard'],
+      ['M', 'Toggle sound'],
+    ],
+  },
+  {
+    slug: 'neon-core-pin',
+    name: 'Neon Core Pin · 钉爆霓虹球',
+    theme: 'Play',
+    medium: 'One-tap timing game',
+    stills: ['cover', 'first-shot', 'seven-pins', 'second-core'],
+    portrait: 'first-shot',
+    alt: 'Glowing pins around a spinning crystal above a neon city.',
+    description:
+      'Land twelve pins to shatter the first crystal. The first five find a gap for you. After that, watch for reversals and wait when the launcher turns red. Squeeze through a narrow gap for 50 extra points.',
+    techniques: ['Canvas 2D', 'Collision prediction', 'Web Audio'],
+    controls: [
+      ['Tap / Click', 'Fire a pin'],
+      ['Space / ↑ / W', 'Fire with the keyboard'],
+      ['Enter / Space', 'Retry after a collision'],
+      ['Speaker', 'Toggle sound'],
+    ],
+  },
+  {
+    slug: 'koi-nocturne',
+    name: 'Koi Nocturne',
+    theme: 'Nature',
+    medium: 'Long-finned koi',
+    stills: ['vermilion', 'golden-pearl', 'moonrise', 'wisteria'],
+    alt: 'Vermilion and blue koi trailing silk-like fins through dark water dotted with blossoms.',
+    description:
+      'Drag a trail of gold across the pond. The koi turn towards your hand, their long fins still tracing the last bend. Let go to feed them a pearl of light and watch it travel down their scales to the tips of their tails.',
+    techniques: ['Parametric fins', 'Ripple refraction', 'Multiscale bloom'],
+    controls: [
+      ['Drag', 'Guide the koi'],
+      ['Click / Tap', 'Drop a pearl of light'],
+      ['Enter', 'Feed at the centre'],
+      ['1 – 3', 'Change palette'],
+      ['Space', 'Play or pause'],
+      ['S', 'Save a clean image'],
+      ['H', 'Hide or show controls'],
+    ],
+  },
 ]
 
-export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss']
+export const featured = ['blackhole-lensing', 'alpenglow', 'volumetric-storm', 'bioluminescent-abyss', 'koi-nocturne']
 export const number = (n) => String(n).padStart(2, '0')
 export const base = (work) => `works/${work.slug}/`
 export const still = (work, shot = work.stills[0]) => `${base(work)}previews/final-${shot}.webp`
