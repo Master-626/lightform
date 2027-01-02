@@ -19,8 +19,10 @@
 - 无头 Chrome 中依次打开了全部 37 件作品的详情页；三件新作品还在 390 × 844 模拟手机视口中检查，无页面报错或横向溢出。
 - 总览图和分享图已更新为 37 件作品。
 
-合并后的截图：
+### 合并后的作品页布局
 
-- 一锤定音：[桌面](review-shots/combined-anvil-forge.jpg)，[手机](review-shots/combined-anvil-forge-mobile.jpg)
-- 钉爆霓虹球：[桌面](review-shots/combined-neon-core-pin.jpg)，[手机](review-shots/combined-neon-core-pin-mobile.jpg)
-- 鲤鱼夜曲：[桌面](review-shots/combined-koi-nocturne.jpg)，[手机](review-shots/combined-koi-nocturne-mobile.jpg)
+| 作品 | 桌面 | 手机 |
+| --- | --- | --- |
+| 一锤定音（35 / 37） | 左侧是竖屏锤砧画面，右侧是操作说明和四张剧照 | 首屏可见完整锤砧画面和「点击开锤」按钮 |
+| 钉爆霓虹球（36 / 37） | 第一关开局，水晶中央显示剩余 12 针，右侧列出操作说明 | 首屏可见水晶、发射台和「点击发射」提示 |
+| 鲤鱼夜曲（37 / 37） | 红蓝双鲤在横屏画面中环游，下方排列四张静帧 | 标题下方是双鲤竖幅画面，操作说明在画面下方 |
