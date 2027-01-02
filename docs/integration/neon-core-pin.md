@@ -17,15 +17,15 @@
 - 用游戏内的标题、水晶和城市背景排成横版[海报](../../works/neon-core-pin/previews/poster.webp)，录制 [7 秒静音预览](../../works/neon-core-pin/previews/preview.mp4)。作品页另有开局、七连击和第二关三张竖屏游戏截图。
 - 同步更新首页、About、分享元数据、[README](../../README.md)、[总览图](../../docs/contact-sheet.jpg)、[分享图](../../docs/og.jpg) 和[链接检查](../../scripts/check-links.mjs)。保留原合集短片。两份 GitHub 实现的参考点见 [REFERENCES.md](../../REFERENCES.md)。
 
-## 无头 Chrome 截图
+## 无头 Chrome 验收记录
 
 | 画面 | 图片像素 | 检查重点 |
 | --- | --- | --- |
-| [完整画廊](../../review-shots/gallery.jpg) | 1440 × 4958 | 首页计数、全部 35 张卡片与末行顺序 |
-| [Play 筛选](../../review-shots/gallery-play.jpg) | 1680 × 876 | 8 张游戏卡片，第 35 件在右下角 |
-| [桌面作品页](../../review-shots/neon-core-pin.png) | 1440 × 1058 | 竖屏开局、操作说明、四张静帧 |
-| [手机作品页](../../review-shots/neon-core-pin-mobile.png) | 780 × 1688 | 390 × 844 模拟触屏，已钉入 7 针 |
-| [离线结算](../../review-shots/offline-retry.png) | 864 × 1536 | 本地文件进入第二关，撞刺后可立即重开 |
+| 完整画廊 | 1440 × 4958 | 首页计数、全部 35 张卡片与末行顺序 |
+| Play 筛选 | 1680 × 876 | 8 张游戏卡片，第 35 件在右下角 |
+| 桌面作品页 | 1440 × 1058 | 竖屏开局、操作说明、四张静帧 |
+| 手机作品页 | 780 × 1688 | 390 × 844 模拟触屏，已钉入 7 针 |
+| 离线结算 | 864 × 1536 | 本地文件进入第二关，撞刺后可立即重开 |
 
 ## 验证
 

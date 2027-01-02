@@ -31,13 +31,13 @@
 - [水面](../../works/koi-nocturne/pond.js) 以半宽半高绘制池底，用五级降采样扩散亮部。最多八组波纹的斜率同时驱动折射和月光高光。[金屑与落花](../../works/koi-nocturne/motes.js) 由点图元生成，投喂的亮光会同时点亮鳍边的金屑。
 - 参考了 [Koi no Yume 的转弯限制](https://github.com/sloemo01/koi-no-yume/blob/main/src/fish.js)、[WebGL Water 的水面法线](https://github.com/evanw/webgl-water/blob/master/water.js) 和 [jQuery Ripples 的折射与高光](https://github.com/sirxemic/jquery.ripples/blob/master/src/main.js)。[完整参考与许可](../../works/koi-nocturne/REFERENCES.md) 逐项记录采用的思路。未引入外部源码、模型、贴图或录屏。
 
-## 无头 Chrome 截图与预览
+## 无头 Chrome 验收记录与预览
 
-| 场景 | 视口与截图 |
+| 场景 | 视口与操作 |
 | --- | --- |
-| [桌面 · 朱红双鲤](../../review-shots/koi-nocturne-desktop.png) | 1920 × 1080，DPR 1 |
-| [手机 · 竖屏巡游](../../review-shots/koi-nocturne-mobile.png) | 390 × 844，DPR 2，输出 780 × 1688 |
-| [手机 · 藤紫触控拖动](../../review-shots/koi-nocturne-touch.png) | 同一手机视口，切换色钮后通过触控拖到池心 |
+| 桌面 · 朱红双鲤 | 1920 × 1080，DPR 1 |
+| 手机 · 竖屏巡游 | 390 × 844，DPR 2，输出 780 × 1688 |
+| 手机 · 藤紫触控拖动 | 同一手机视口，切换色钮后通过触控拖到池心 |
 
 截图使用 Chrome 的 WebGL 2 渲染结果，控制动画帧时间以固定构图。[海报](../../works/koi-nocturne/previews/poster.webp) 和四张 1920 × 1080 静帧来自同一场景。[无声预览](../../works/koi-nocturne/previews/preview.mp4) 含点击和拖动，H.264，960 × 540，24 帧/秒，8 秒，约 3.7 MB。[总览图](../../docs/contact-sheet.jpg) 和 [分享图](../../docs/og.jpg) 已更新，原合集短片保持原样。
 

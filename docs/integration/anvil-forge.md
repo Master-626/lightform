@@ -17,18 +17,18 @@
 - [海报](../../works/anvil-forge/previews/poster.webp)和[静音预览](../../works/anvil-forge/previews/preview.mp4)取自游戏在 Chrome 中绘制的锤砧场景。四张剧照包括一张横版封面和三张竖屏实录。GitHub 同类实现及参考点见 [REFERENCES.md](../../REFERENCES.md)，没有引入第三方游戏代码或素材。
 - [README](../../README.md)、首页说明与元数据、About、链接检查器、[作品总览图](../../docs/contact-sheet.jpg)和[分享图](../../docs/og.jpg)均已更新为 35。原始 16 件作品的回顾短片保持不变。
 
-## 无头 Chrome 截图
+## 无头 Chrome 验收记录
 
 使用 Google Chrome 157.0.8103.78。手机视口为 390 × 844，设备像素比为 2。
 
-| 截图 | 核对内容 |
+| 场景 | 核对内容 |
 | --- | --- |
-| [完整画廊](../../review-shots/gallery-all.jpg) | 首页计数、35 张卡片和末行顺序 |
-| [Play 分类](../../review-shots/gallery.png) | 8 个可玩作品与第 35 号海报 |
-| [桌面作品页](../../review-shots/anvil-forge.png) | 35 / 35、竖屏游戏、操作说明和四张剧照 |
-| [手机作品页](../../review-shots/anvil-forge-mobile.png) | 竖屏开局与完整详情页 |
-| [离线双响](../../review-shots/offline-double.png) | 七次完美命中，得分 3050 |
-| [离线结算](../../review-shots/offline-result.png) | 偏晚落锤、失误距离、成绩和重开按钮 |
+| 完整画廊 | 首页计数、35 张卡片和末行顺序 |
+| Play 分类 | 8 个可玩作品与第 35 号海报 |
+| 桌面作品页 | 35 / 35、竖屏游戏、操作说明和四张剧照 |
+| 手机作品页 | 竖屏开局与完整详情页 |
+| 离线双响 | 七次完美命中，得分 3050 |
+| 离线结算 | 偏晚落锤、失误距离、成绩和重开按钮 |
 
 ## 合并前验证
 
